@@ -1,0 +1,20 @@
+use laravel::http::middleware::Throttle;
+use laravel::prelude::*;
+
+use crate::http::handlers::{share_completions, share_downloads, share_parts, shares};
+
+pub fn routes(route: &mut Router) {
+    route
+        .post("/shares", shares::store)
+        .middleware(Throttle::per_minute(20).bucket("create"));
+
+    route
+        .middleware(Throttle::per_minute(600).bucket("shares"))
+        .group(|route| {
+            route.get("/shares/{id}", shares::show);
+            route.delete("/shares/{id}", shares::destroy);
+            route.post("/shares/{id}/parts", share_parts::store);
+            route.post("/shares/{id}/completion", share_completions::store);
+            route.post("/shares/{id}/downloads", share_downloads::store);
+        });
+}

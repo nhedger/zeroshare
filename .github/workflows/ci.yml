@@ -1,0 +1,59 @@
+name: CI
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+    rust:
+        name: Rust
+        runs-on: ubuntu-latest
+        env:
+            CARGO_TERM_COLOR: always
+            CARGO_INCREMENTAL: 0
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: dtolnay/rust-toolchain@stable
+              with:
+                  components: rustfmt, clippy
+
+            - name: Check formatting
+              run: cargo fmt --all --check
+
+            - uses: Swatinem/rust-cache@v2
+              with:
+                  cache-on-failure: true
+
+            - name: Lint
+              run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+            # Building it alone catches dependency features that only the server enables.
+            - name: Build the client
+              run: cargo build --package zeroshare --locked
+
+            - name: Start the database and bucket
+              run: |
+                  docker compose up --detach --wait database bucket
+                  for attempt in $(seq 30); do
+                      docker compose run --rm create-bucket && exit 0
+                      sleep 1
+                  done
+                  exit 1
+
+            - name: Prepare the environment
+              working-directory: crates/server
+              run: |
+                  cp .env.example .env
+                  cargo run --locked -- key:generate
+
+            - name: Test
+              run: cargo test --workspace --locked

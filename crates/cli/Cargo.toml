@@ -1,0 +1,26 @@
+[package]
+name = "zeroshare"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow = "1"
+base64.workspace = true
+bytes = "1"
+clap = { version = "4", features = ["derive", "env"] }
+humantime = "2"
+indicatif = "0.17"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+rpassword = "7"
+serde.workspace = true
+serde_json.workspace = true
+tempfile = "3"
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "signal", "sync", "time"] }
+walkdir = "2"
+zeroshare-crypto.workspace = true
+zeroshare-protocol.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,219 @@
+//! These tests upload to the real bucket from `compose.yaml`.
+
+use app::services::ObjectStore;
+use app::shares;
+use laravel::testing::prelude::*;
+use zeroshare_protocol::{CreatedShare, Download, SignedPart, Token};
+
+const CONTENT: &[u8] = b"pretend this is ciphertext";
+
+struct Upload {
+    id: String,
+    owner: Token,
+    access: Token,
+}
+
+impl Upload {
+    async fn start(app: &Application, max_downloads: Option<u32>) -> Self {
+        let (owner, access) = (Token::generate().unwrap(), Token::generate().unwrap());
+        let created = app
+            .post("/api/shares")
+            .json(new_share(&owner, &access, max_downloads))
+            .await
+            .assert_created()
+            .json();
+        let created: CreatedShare = serde_json::from_value(created).unwrap();
+
+        Self {
+            id: created.id,
+            owner,
+            access,
+        }
+    }
+
+    async fn finished(app: &Application, max_downloads: Option<u32>) -> Self {
+        let upload = Self::start(app, max_downloads).await;
+        let response = put(&upload.part_url(app).await, CONTENT).await;
+        assert!(response.status().is_success(), "{}", response.status());
+        let etag = response.headers()["etag"].to_str().unwrap().to_owned();
+
+        app.post(upload.path("/completion"))
+            .token(upload.owner.expose())
+            .json(json!({ "parts": [{ "number": 1, "etag": etag }] }))
+            .await
+            .assert_no_content();
+
+        upload
+    }
+
+    async fn part_url(&self, app: &Application) -> String {
+        let parts = app
+            .post(self.path("/parts"))
+            .token(self.owner.expose())
+            .json(json!({ "numbers": [1] }))
+            .await
+            .assert_ok()
+            .json();
+        let parts: Vec<SignedPart> = serde_json::from_value(parts).unwrap();
+
+        parts[0].url.clone()
+    }
+
+    fn path(&self, suffix: &str) -> String {
+        format!("/api/shares/{}{suffix}", self.id)
+    }
+
+    async fn stored_size(&self, app: &Application) -> Option<i64> {
+        let store = app.resolve::<ObjectStore>().await;
+        store.size(&format!("shares/{}", self.id)).await.unwrap()
+    }
+}
+
+fn new_share(owner: &Token, access: &Token, max_downloads: Option<u32>) -> serde_json::Value {
+    json!({
+        "manifest": "c2VhbGVk",
+        "size": CONTENT.len(),
+        "access_hash": access.hash(),
+        "owner_hash": owner.hash(),
+        "expires_in": 3600,
+        "max_downloads": max_downloads,
+    })
+}
+
+async fn put(url: &str, body: &'static [u8]) -> reqwest::Response {
+    reqwest::Client::new().put(url).body(body).send().await.unwrap()
+}
+
+#[laravel::test]
+async fn a_finished_upload_can_be_downloaded(app: Application) {
+    let upload = Upload::finished(&app, None).await;
+
+    app.get(upload.path(""))
+        .token(upload.access.expose())
+        .await
+        .assert_ok()
+        .assert_json(json!({ "manifest": "c2VhbGVk", "size": CONTENT.len(), "downloads_left": null }));
+
+    let download = app
+        .post(upload.path("/downloads"))
+        .token(upload.access.expose())
+        .await
+        .assert_ok()
+        .json();
+    let download: Download = serde_json::from_value(download).unwrap();
+    let content = reqwest::get(download.url).await.unwrap().bytes().await.unwrap();
+    assert_eq!(content, CONTENT);
+}
+
+#[laravel::test]
+async fn part_urls_only_accept_the_declared_size(app: Application) {
+    let upload = Upload::start(&app, None).await;
+
+    let response = put(
+        &upload.part_url(&app).await,
+        b"pretend this is ciphertext, and then some",
+    )
+    .await;
+
+    assert_eq!(response.status(), 403);
+}
+
+#[laravel::test]
+async fn an_unfinished_upload_cannot_be_downloaded(app: Application) {
+    let upload = Upload::start(&app, None).await;
+
+    app.get(upload.path(""))
+        .token(upload.access.expose())
+        .await
+        .assert_not_found();
+    app.post(upload.path("/downloads"))
+        .token(upload.access.expose())
+        .await
+        .assert_not_found();
+}
+
+#[laravel::test]
+async fn each_token_only_grants_its_own_role(app: Application) {
+    let upload = Upload::finished(&app, None).await;
+
+    app.get(upload.path("")).await.assert_not_found();
+    app.get(upload.path(""))
+        .token(upload.owner.expose())
+        .await
+        .assert_not_found();
+    app.delete(upload.path(""))
+        .token(upload.access.expose())
+        .await
+        .assert_not_found();
+    app.post(upload.path("/parts"))
+        .token(upload.access.expose())
+        .json(json!({ "numbers": [1] }))
+        .await
+        .assert_not_found();
+}
+
+#[laravel::test]
+async fn downloads_stop_at_the_limit(app: Application) {
+    let upload = Upload::finished(&app, Some(1)).await;
+
+    app.post(upload.path("/downloads"))
+        .token(upload.access.expose())
+        .await
+        .assert_ok();
+    app.post(upload.path("/downloads"))
+        .token(upload.access.expose())
+        .await
+        .assert_not_found();
+}
+
+#[laravel::test]
+async fn owners_can_delete_a_share_and_its_content(app: Application) {
+    let upload = Upload::finished(&app, None).await;
+    assert!(upload.stored_size(&app).await.is_some());
+
+    app.delete(upload.path(""))
+        .token(upload.owner.expose())
+        .await
+        .assert_no_content();
+
+    assert_eq!(upload.stored_size(&app).await, None);
+    app.assert_database_empty("shares").await;
+}
+
+#[laravel::test]
+async fn pruning_removes_expired_shares_and_keeps_the_rest(app: Application) -> laravel::Result<()> {
+    let upload = Upload::finished(&app, None).await;
+
+    shares::prune().await?;
+    app.get(upload.path("")).token(upload.access.expose()).await.assert_ok();
+
+    app.travel(2.hours());
+    app.get(upload.path(""))
+        .token(upload.access.expose())
+        .await
+        .assert_not_found();
+    shares::prune().await?;
+
+    assert_eq!(upload.stored_size(&app).await, None);
+    app.assert_database_empty("shares").await;
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn shares_beyond_the_limits_are_rejected(app: Application) {
+    let token = Token::generate().unwrap();
+
+    for (field, value) in [
+        ("size", json!(u64::MAX)),
+        ("expires_in", json!(u64::MAX)),
+        ("manifest", json!("not base64!")),
+        ("access_hash", json!("short")),
+        ("max_downloads", json!(0)),
+    ] {
+        let mut share = new_share(&token, &token, None);
+        share[field] = value;
+        app.post("/api/shares").json(share).await.assert_unprocessable();
+    }
+    app.assert_database_empty("shares").await;
+}

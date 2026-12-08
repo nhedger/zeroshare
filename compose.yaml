@@ -1,0 +1,38 @@
+name: zeroshare
+
+services:
+  database:
+    image: public.ecr.aws/docker/library/postgres:18-alpine
+    environment:
+      POSTGRES_DB: zeroshare
+      POSTGRES_PASSWORD: zeroshare
+    ports: ["127.0.0.1:5442:5432"]
+    volumes: [database:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 2s
+      retries: 20
+
+  bucket:
+    image: ghcr.io/rustfs/rustfs:1.0.7
+    environment:
+      RUSTFS_ACCESS_KEY: zeroshare-dev
+      RUSTFS_SECRET_KEY: zeroshare-dev-secret
+    ports: ["127.0.0.1:9100:9000"]
+    volumes: [bucket:/data]
+
+  # Exits with an error, and is restarted, until the bucket service accepts requests.
+  create-bucket:
+    image: public.ecr.aws/aws-cli/aws-cli:latest
+    depends_on: [bucket]
+    restart: on-failure:30
+    environment:
+      AWS_ACCESS_KEY_ID: zeroshare-dev
+      AWS_SECRET_ACCESS_KEY: zeroshare-dev-secret
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_ENDPOINT_URL: http://bucket:9000
+    command: ["s3api", "create-bucket", "--bucket", "zeroshare"]
+
+volumes:
+  database:
+  bucket:

@@ -1,0 +1,30 @@
+[package]
+name = "zeroshare-server"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+# Laravel expects the library to be named `app`.
+[lib]
+name = "app"
+
+[dependencies]
+aws-config = { version = "1", default-features = false, features = ["rt-tokio"] }
+aws-sdk-s3 = { version = "1", default-features = false, features = ["rt-tokio", "http-1x"] }
+aws-smithy-http-client = { version = "1", default-features = false, features = ["rustls-ring"] }
+base64.workspace = true
+getrandom.workspace = true
+laravel-rust = { version = "0.3", default-features = false, features = ["database-postgres", "minijinja", "s3"] }
+mimalloc = "0.1"
+serde.workspace = true
+serde_json.workspace = true
+tokio = { workspace = true, features = ["macros"] }
+tracing = "0.1"
+zeroshare-protocol.workspace = true
+
+[dev-dependencies]
+reqwest = { version = "0.12", default-features = false }
+
+[lints]
+workspace = true

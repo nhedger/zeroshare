@@ -1,0 +1,96 @@
+use zeroshare_crypto::{ChunkPosition, CryptoError, Protection, ShareKeys, ShareSecret};
+
+fn keys() -> ShareKeys {
+    ShareSecret::generate(Protection::Link)
+        .unwrap()
+        .derive_keys(None)
+        .unwrap()
+}
+
+#[test]
+fn a_link_fragment_restores_the_same_keys() {
+    let secret = ShareSecret::generate(Protection::Link).unwrap();
+    let sealed = secret.derive_keys(None).unwrap().seal_manifest(b"names").unwrap();
+
+    let restored: ShareSecret = secret.to_fragment().parse().unwrap();
+
+    assert_eq!(
+        restored.derive_keys(None).unwrap().open_manifest(&sealed).unwrap(),
+        b"names"
+    );
+}
+
+#[test]
+fn a_passphrase_is_required_and_must_match() {
+    let secret = ShareSecret::generate(Protection::LinkAndPassphrase).unwrap();
+    let sealed = secret
+        .derive_keys(Some("correct"))
+        .unwrap()
+        .seal_manifest(b"names")
+        .unwrap();
+    let restored: ShareSecret = secret.to_fragment().parse().unwrap();
+
+    assert_eq!(restored.derive_keys(None).unwrap_err(), CryptoError::PassphraseRequired);
+    let wrong = restored.derive_keys(Some("wrong")).unwrap();
+    assert_eq!(wrong.open_manifest(&sealed), Err(CryptoError::Decrypt));
+    assert_ne!(
+        wrong.access_token(),
+        restored.derive_keys(Some("correct")).unwrap().access_token()
+    );
+    assert_eq!(
+        restored
+            .derive_keys(Some("correct"))
+            .unwrap()
+            .open_manifest(&sealed)
+            .unwrap(),
+        b"names"
+    );
+}
+
+#[test]
+fn chunks_cannot_be_altered_reordered_truncated_or_moved_between_shares() {
+    let keys = keys();
+    let mut sealed = b"chunk".to_vec();
+    keys.seal_chunk(3, ChunkPosition::Middle, &mut sealed).unwrap();
+
+    let mut opened = sealed.clone();
+    keys.open_chunk(3, ChunkPosition::Middle, &mut opened).unwrap();
+    assert_eq!(opened, b"chunk");
+
+    let mut altered = sealed.clone();
+    altered[0] ^= 1;
+    assert_eq!(
+        keys.open_chunk(3, ChunkPosition::Middle, &mut altered),
+        Err(CryptoError::Decrypt)
+    );
+    assert_eq!(
+        keys.open_chunk(2, ChunkPosition::Middle, &mut sealed.clone()),
+        Err(CryptoError::Decrypt)
+    );
+    assert_eq!(
+        keys.open_chunk(3, ChunkPosition::Last, &mut sealed.clone()),
+        Err(CryptoError::Decrypt)
+    );
+    assert_eq!(
+        self::keys().open_chunk(3, ChunkPosition::Middle, &mut sealed),
+        Err(CryptoError::Decrypt)
+    );
+}
+
+#[test]
+fn malformed_fragments_are_rejected() {
+    let fragment = ShareSecret::generate(Protection::Link).unwrap().to_fragment();
+
+    for malformed in ["", "AQ", "not base64!", &fragment[..fragment.len() - 4]] {
+        assert_eq!(
+            malformed.parse::<ShareSecret>().unwrap_err(),
+            CryptoError::MalformedSecret,
+            "{malformed:?}"
+        );
+    }
+    let future = format!("Ag{}", &fragment[2..]);
+    assert!(matches!(
+        future.parse::<ShareSecret>(),
+        Err(CryptoError::UnsupportedVersion(_))
+    ));
+}
