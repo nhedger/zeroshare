@@ -10,10 +10,15 @@ export function AdminNav() {
 
     return (
         <Navbar aria-label={t('admin.sections')} className="-ml-3">
-            <Navbar.Item href="/admin" icon={ChartBarIcon} current={path === '/admin'}>
+            <Navbar.Item href="/admin" icon={ChartBarIcon} current={path === '/admin'} className="after:hidden">
                 {t('admin.overview')}
             </Navbar.Item>
-            <Navbar.Item href="/admin/accounts" icon={UsersIcon} current={path.startsWith('/admin/accounts')}>
+            <Navbar.Item
+                href="/admin/accounts"
+                icon={UsersIcon}
+                current={path.startsWith('/admin/accounts')}
+                className="after:hidden"
+            >
                 {t('admin.accounts')}
             </Navbar.Item>
         </Navbar>
