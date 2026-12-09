@@ -76,7 +76,7 @@ pub async fn show(Params(id): Params<u64>) -> laravel::Result<Page> {
             "id": share_id::encode(dropbox.id)?,
             "title": dropbox.title,
             "uploads": uploads.count().await?,
-            "size": uploads.sum(Share::size).await?.unwrap_or(0),
+            "size": uploads.sum::<i64>(Share::size).await?.unwrap_or(0),
             "notifies": dropbox.email.is_some(),
             "createdAt": dropbox.created_at.to_string(),
             "expiresAt": dropbox.expires_at.to_string(),

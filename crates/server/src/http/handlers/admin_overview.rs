@@ -24,9 +24,9 @@ pub async fn show() -> laravel::Result<Page> {
     });
     let storage = json!({
         "liveShares": live.count().await?,
-        "liveBytes": live.sum(Share::size).await?.unwrap_or(0),
+        "liveBytes": live.sum::<i64>(Share::size).await?.unwrap_or(0),
         // Everything still in the bucket, including expired shares and uploads that the hourly clean-up hasn't removed yet.
-        "storedBytes": Share::query().sum(Share::size).await?.unwrap_or(0),
+        "storedBytes": Share::query().sum::<i64>(Share::size).await?.unwrap_or(0),
         "uploading": Share::query().filter(Share::status.eq(ShareStatus::Uploading)).count().await?,
         "liveDropboxes": Dropbox::query().filter(Dropbox::expires_at.gt(now)).count().await?,
     });
@@ -35,7 +35,7 @@ pub async fn show() -> laravel::Result<Page> {
         "sharesThisWeek": sent.clone().filter(Share::created_at.gt(week_ago)).count().await?,
         "byAccountsThisWeek": sent.clone().filter(Share::created_at.gt(week_ago)).filter(Share::user_id.is_not_null()).count().await?,
         "toDropboxesThisWeek": sent.clone().filter(Share::created_at.gt(week_ago)).filter(Share::dropbox_id.is_not_null()).count().await?,
-        "bytesThisWeek": sent.filter(Share::created_at.gt(week_ago)).sum(Share::size).await?.unwrap_or(0),
+        "bytesThisWeek": sent.filter(Share::created_at.gt(week_ago)).sum::<i64>(Share::size).await?.unwrap_or(0),
     });
 
     Ok(inertia::render(

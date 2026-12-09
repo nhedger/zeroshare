@@ -1,5 +1,5 @@
 use app::mail::{AccountDeleted, AccountSuspended};
-use app::models::{ApiToken, User};
+use app::models::{ApiToken, Share, ShareStatus, User};
 
 use laravel::mail;
 use laravel::model::{create, update};
@@ -73,6 +73,19 @@ async fn admins_see_how_the_server_is_used(app: Application) {
         .json(new_share())
         .await
         .assert_created();
+    create!(Share {
+        status: ShareStatus::Ready,
+        manifest: "c2VhbGVk",
+        size: 5_000_000_000,
+        object_key: "shares/sent",
+        upload_id: "finished",
+        access_hash: Token::generate().unwrap().hash().to_string(),
+        owner_hash: Token::generate().unwrap().hash().to_string(),
+        user_id: someone.id,
+        expires_at: laravel::now().plus(1.hours()),
+    })
+    .await
+    .unwrap();
 
     app.get("/admin")
         .acting_as(&admin)
@@ -82,7 +95,11 @@ async fn admins_see_how_the_server_is_used(app: Application) {
         .component("admin/Overview")
         .equals("accounts.total", 2)
         .equals("accounts.tokens", 1)
-        .equals("storage.uploading", 1);
+        .equals("storage.uploading", 1)
+        .equals("storage.liveShares", 1)
+        .equals("storage.liveBytes", 5_000_000_000_i64)
+        .equals("storage.storedBytes", 5_000_000_064_i64)
+        .equals("activity.bytesThisWeek", 5_000_000_000_i64);
 }
 
 #[laravel::test(app = admin_app)]
