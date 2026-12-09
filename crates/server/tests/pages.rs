@@ -163,12 +163,21 @@ async fn guests_keep_their_history_where_they_may_send(app: Application) {
 }
 
 #[laravel::test]
-async fn the_install_scripts_are_served_as_text(app: Application) {
-    for (path, binary) in [("/install.sh", "\"$install_dir/zs\""), ("/install.ps1", "'zs.exe'")] {
-        app.get(path)
-            .await
-            .assert_ok()
-            .assert_header_contains("content-type", "text/plain")
-            .assert_see(binary);
-    }
+async fn the_installer_suits_the_shell_that_asks(app: Application) {
+    app.get("/install")
+        .header("user-agent", "curl/8.7.1")
+        .await
+        .assert_ok()
+        .assert_header_contains("content-type", "text/plain")
+        .assert_header("vary", "user-agent")
+        .assert_see("\"$install_dir/zs\"");
+    app.get("/install")
+        .header(
+            "user-agent",
+            "Mozilla/5.0 (Windows NT 10.0; Microsoft Windows 10.0.26100; en-US) PowerShell/7.5.0",
+        )
+        .await
+        .assert_ok()
+        .assert_header_contains("content-type", "text/plain")
+        .assert_see("'zs.exe'");
 }

@@ -10,13 +10,13 @@ The `zs` command does everything the web client does, from a terminal. Its links
 Every zeroshare server serves an install script, which downloads the latest release from GitHub and checks it against its checksum. On macOS and Linux, it installs `zs` in `~/.local/bin`:
 
 ```bash
-curl -fsSL https://share.example.com/install.sh | sh
+curl -fsSL https://share.example.com/install | sh
 ```
 
 On Windows, it installs `zs.exe` in `%LOCALAPPDATA%\Programs\zeroshare` and adds it to your `PATH`:
 
 ```powershell
-irm https://share.example.com/install.ps1 | iex
+irm https://share.example.com/install | iex
 ```
 
 Then, if the server has accounts, sign in:

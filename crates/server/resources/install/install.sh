@@ -1,7 +1,7 @@
 #!/bin/sh
 # Installs the zeroshare command-line client on macOS or Linux:
 #
-#   curl -fsSL https://zeroshare.app/install.sh | sh
+#   curl -fsSL https://zeroshare.app/install | sh
 #
 # ZEROSHARE_INSTALL_DIR picks the folder (default: ~/.local/bin), and ZEROSHARE_VERSION a release, such as v0.1.0.
 
@@ -18,7 +18,7 @@ fail() {
 case $(uname -s) in
     Darwin) os=apple-darwin ;;
     Linux) os=unknown-linux-musl ;;
-    *) fail "this script is for macOS and Linux; on Windows, use install.ps1" ;;
+    *) fail "this script is for macOS and Linux; on Windows, run irm <server>/install | iex in PowerShell" ;;
 esac
 
 case $(uname -m) in

@@ -4,7 +4,7 @@ use laravel::prelude::*;
 
 use crate::http::handlers::{
     account, account_dropboxes, account_history, account_shares, api_tokens, cli_approvals, dropbox_pages, history,
-    locale, sessions, share_pages, sign_in_codes, sign_in_links, social_logins,
+    install_script, locale, sessions, share_pages, sign_in_codes, sign_in_links, social_logins,
 };
 use crate::http::middleware::{accounts_enabled, email_links_enabled, signed_in_if_required};
 
@@ -16,13 +16,7 @@ pub fn routes(route: &mut Router) {
     route.get("/d/{id}/files", dropbox_pages::files);
     route.get("/history", history::show).middleware(signed_in_if_required);
     route.put("/locale", locale::update);
-    // As plain text, which `irm | iex` runs; PowerShell may take an unknown type for bytes.
-    route.get("/install.sh", async || {
-        include_str!("../../resources/install/install.sh")
-    });
-    route.get("/install.ps1", async || {
-        include_str!("../../resources/install/install.ps1")
-    });
+    route.get("/install", install_script::show);
 
     route.middleware(accounts_enabled).group(accounts);
 

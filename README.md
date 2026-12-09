@@ -93,7 +93,7 @@ The web client and its emails come in English, French, German, Spanish and Itali
 
 ## Command-line client
 
-Install `zs` with the script your server serves, which downloads the latest GitHub release: `curl -fsSL https://share.example.com/install.sh | sh` on macOS and Linux, or `irm https://share.example.com/install.ps1 | iex` on Windows. Pushing a tag such as `v0.1.0` builds and publishes a release.
+Install `zs` with the script your server serves, which downloads the latest GitHub release: `curl -fsSL https://share.example.com/install | sh` on macOS and Linux, or `irm https://share.example.com/install | iex` on Windows. Pushing a tag such as `v0.1.0` builds and publishes a release.
 
 | Command | |
 | --- | --- |

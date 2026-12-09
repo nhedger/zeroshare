@@ -10,6 +10,7 @@ pub mod dropbox_pages;
 pub mod dropbox_uploads;
 pub mod dropboxes;
 pub mod history;
+pub mod install_script;
 pub mod locale;
 pub mod sessions;
 pub mod share_completions;

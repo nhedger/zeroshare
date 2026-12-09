@@ -1,6 +1,6 @@
 # Installs the zeroshare command-line client on Windows:
 #
-#   irm https://zeroshare.app/install.ps1 | iex
+#   irm https://zeroshare.app/install | iex
 #
 # $env:ZEROSHARE_INSTALL_DIR picks the folder (default: %LOCALAPPDATA%\Programs\zeroshare), and
 # $env:ZEROSHARE_VERSION a release, such as v0.1.0.

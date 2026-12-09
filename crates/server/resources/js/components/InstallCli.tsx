@@ -68,8 +68,8 @@ export function InstallCli() {
                             title={t('cli.install')}
                             command={
                                 platform === 'windows'
-                                    ? `irm ${origin}/install.ps1 | iex`
-                                    : `curl -fsSL ${origin}/install.sh | sh`
+                                    ? `irm ${origin}/install | iex`
+                                    : `curl -fsSL ${origin}/install | sh`
                             }
                         />
                         {accounts ? (
@@ -100,7 +100,7 @@ export function InstallCli() {
 /** Instructions for a coding agent, in English, which agents follow best; they answer in the user's language. */
 function agentPrompt(origin: string, accounts: boolean): string {
     const steps = [
-        `Install it. On macOS or Linux, run \`curl -fsSL ${origin}/install.sh | sh\`. On Windows, run \`irm ${origin}/install.ps1 | iex\` in PowerShell.`,
+        `Install it. On macOS or Linux, run \`curl -fsSL ${origin}/install | sh\`. On Windows, run \`irm ${origin}/install | iex\` in PowerShell.`,
         "Make sure `zs` is on my PATH. If the installer says its folder isn't, add it to my shell's profile.",
         accounts
             ? `Run \`zs login --server ${origin}\`. It prints a code and opens my browser. Tell me to check that the code matches and approve it there, then wait for it to finish: it saves the server and a token, so nothing else needs setting up. Never ask me for a token or password.`
