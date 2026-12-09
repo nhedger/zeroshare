@@ -118,9 +118,7 @@ Create the application with the root directory `crates/server`, then attach a Po
 
 ```bash
 # Build
-npm ci --audit false
-npm run build
-cargo build --release --locked --target-dir target
+./cloud-build.sh
 
 # Deploy
 zeroshare-server migrate --force
@@ -128,5 +126,3 @@ zeroshare-server migrate --force
 # Start
 zeroshare-server
 ```
-
-The build needs its own target directory because Cloud looks for the program in the root directory, not in the workspace's. `rust-toolchain.toml` adds the WebAssembly target.
