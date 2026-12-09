@@ -1,0 +1,5 @@
+[toolchain]
+channel = "stable"
+components = ["clippy", "rustfmt"]
+# For the web client's encryption.
+targets = ["wasm32-unknown-unknown"]

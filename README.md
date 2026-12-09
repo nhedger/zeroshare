@@ -31,7 +31,7 @@ $ zeroshare get 'https://share.example.com/s/SThwqg#YhVu…'
 
 ## Development
 
-You need Rust 1.99 or later with the `wasm32-unknown-unknown` target, Node.js 22.18 or later, and Docker. Start PostgreSQL (port 5442) and [RustFS](https://rustfs.com), an S3-compatible store (port 9100):
+You need Rust 1.99 or later, Node.js 22.18 or later, and Docker. Start PostgreSQL (port 5442) and [RustFS](https://rustfs.com), an S3-compatible store (port 9100):
 
 ```bash
 docker compose up -d
@@ -118,7 +118,6 @@ Create the application with the root directory `crates/server`, then attach a Po
 
 ```bash
 # Build
-rustup target add wasm32-unknown-unknown
 npm ci --audit false
 npm run build
 cargo build --release --locked --target-dir target
@@ -130,4 +129,4 @@ zeroshare-server migrate --force
 zeroshare-server
 ```
 
-The build needs its own target directory because Cloud looks for the program in the root directory, not in the workspace's.
+The build needs its own target directory because Cloud looks for the program in the root directory, not in the workspace's. `rust-toolchain.toml` adds the WebAssembly target.

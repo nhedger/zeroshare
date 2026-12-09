@@ -22,10 +22,9 @@ jobs:
         steps:
             - uses: actions/checkout@v7
 
-            - uses: dtolnay/rust-toolchain@stable
-              with:
-                  components: rustfmt, clippy
-                  targets: wasm32-unknown-unknown
+            # Installs what rust-toolchain.toml asks for.
+            - name: Install Rust
+              run: rustup toolchain install
 
             - name: Check formatting
               run: cargo fmt --all --check
