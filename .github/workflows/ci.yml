@@ -54,6 +54,9 @@ jobs:
 
             - name: Check and test the web client
               working-directory: crates/server
+              env:
+                  # The tests load the Laravel Vite plugin, which takes them for a development server.
+                  LARAVEL_BYPASS_ENV_CHECK: 1
               run: |
                   npm run check
                   npm test
