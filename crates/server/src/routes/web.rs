@@ -4,7 +4,7 @@ use laravel::prelude::*;
 
 use crate::http::handlers::{
     account, account_dropboxes, account_history, account_shares, api_tokens, cli_approvals, dropbox_pages, history,
-    install_script, locale, sessions, share_pages, sign_in_codes, sign_in_links, social_logins,
+    install_script, locale, privacy, sessions, share_pages, sign_in_codes, sign_in_links, social_logins, terms,
 };
 use crate::http::middleware::{accounts_enabled, email_links_enabled, signed_in_if_required};
 
@@ -17,6 +17,8 @@ pub fn routes(route: &mut Router) {
     route.get("/history", history::show).middleware(signed_in_if_required);
     route.put("/locale", locale::update);
     route.get("/install", install_script::show);
+    route.get("/privacy", privacy::show);
+    route.get("/terms", terms::show);
 
     route.middleware(accounts_enabled).group(accounts);
 

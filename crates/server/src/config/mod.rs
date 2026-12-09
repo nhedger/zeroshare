@@ -10,4 +10,4 @@ pub use accounts::{Accounts, GITLAB, INFOMANIAK, SignInProvider};
 pub use brand::{Brand, BrandProps};
 pub use claims::RequiredClaim;
 pub use oidc::{OIDC_IDS, oidc_providers};
-pub use shares::Shares;
+pub use shares::{Limits, Shares};

@@ -4,24 +4,43 @@ use laravel::prelude::*;
 
 use super::sessions;
 use crate::accounts;
-use crate::config::{Accounts, Shares};
+use crate::config::{Accounts, Limits, Shares};
 use crate::models::User;
 
 pub async fn create(auth: Auth<User>, session: Session) -> laravel::Result<Response> {
     if let Some(sign_in) = sign_in_first(&auth, &session, "/").await? {
         return Ok(sign_in.into_response());
     }
-    let limits = laravel::config().section::<Shares>().clone();
+    let (limits, account_limits) = visitor_limits(&auth).await?;
 
     Ok(inertia::render(
         "Send",
         props! {
             maxSize => limits.max_size,
             maxExpiry => limits.max_expiry,
+            accountLimits => account_limits,
             sending => sending(&auth).await?,
         },
     )
     .into_response())
+}
+
+/// The limits for whoever opens the page, and an account's, when signing in would raise them.
+///
+/// Guests who can send where there's an upload token have it, and so an account's limits.
+pub async fn visitor_limits(auth: &Auth<User>) -> laravel::Result<(Limits, Option<Limits>)> {
+    let config = laravel::config();
+    let (shares, accounts) = (config.section::<Shares>(), config.section::<Accounts>());
+    let signed_in = auth
+        .user()
+        .await?
+        .is_some_and(|user| accounts::may_send(&user, accounts));
+    if signed_in || shares.upload_token.is_some() {
+        return Ok((shares.account_limits(), None));
+    }
+    let raised = accounts.enabled(&config) && shares.account_limits() != shares.guest_limits();
+
+    Ok((shares.guest_limits(), raised.then(|| shares.account_limits())))
 }
 
 /// Where only accounts may send, sends guests to sign in, then back to `path`.

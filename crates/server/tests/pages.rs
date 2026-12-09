@@ -181,3 +181,28 @@ async fn the_installer_suits_the_shell_that_asks(app: Application) {
         .assert_header_contains("content-type", "text/plain")
         .assert_see("'zs.exe'");
 }
+
+#[laravel::test]
+async fn the_privacy_policy_and_terms_are_in_french_or_else_in_english(app: Application) {
+    let pages = [
+        ("/privacy", "privacy", "fr", "<h2>Ce que nous ne pouvons pas voir</h2>"),
+        ("/privacy", "privacy", "de", "<h2>What we can't see</h2>"),
+        ("/terms", "terms", "fr", "<h2>Ce qui est interdit</h2>"),
+        ("/terms", "terms", "en", "<h2>What you may not do</h2>"),
+    ];
+    for (path, page, language, heading) in pages {
+        let lang = if language == "fr" { "fr" } else { "en" };
+        app.get(path)
+            .header("accept-language", language)
+            .await
+            .assert_ok()
+            .assert_inertia()
+            .component("Legal")
+            .equals("page", page)
+            .equals("lang", lang)
+            .satisfies("html", |html: String| {
+                let says_french_prevails = html.contains("The French version is authoritative");
+                html.contains(heading) && !html.contains("Shown at") && says_french_prevails == (lang == "en")
+            });
+    }
+}

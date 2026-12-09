@@ -37,8 +37,8 @@ pub struct NewDropbox {
 pub async fn store(input: ValidRequest<NewDropbox>) -> laravel::Result<Created<CreatedDropbox>> {
     let (input, request) = input.into_parts();
     let config = laravel::config();
-    let limits = config.section::<Shares>();
     let sender = accounts::sender(&request).await?;
+    let limits = sender.limits(config.section::<Shares>());
 
     if input.expires_in > limits.max_expiry {
         laravel::abort!(422, "Dropboxes may last at most {} seconds.", limits.max_expiry);

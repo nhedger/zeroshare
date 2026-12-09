@@ -23,6 +23,7 @@ laravel-rust = { version = "0.3", default-features = false, features = [
     "s3",
 ] }
 mimalloc = "0.1"
+pulldown-cmark = { version = "0.13.6", default-features = false, features = ["html"] }
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true

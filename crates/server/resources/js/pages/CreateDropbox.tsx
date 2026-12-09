@@ -10,11 +10,14 @@ import { Layout } from '../components/Layout';
 import { formatDate } from '../format';
 import { useTransfer } from '../hooks';
 import { defaultLifetime, lifetimes } from '../lifetimes';
-import { type Sending, useShared } from '../shared';
+import { type Limits, type Sending, useShared } from '../shared';
+import { SignInForMore } from '../components/SignInForMore';
 import { SignInPrompt } from '../components/SignInPrompt';
 
 interface Props {
     maxExpiry: number;
+    /** An account's limits, for a guest where signing in would raise theirs. */
+    accountLimits: Limits | null;
     sending: Sending;
 }
 
@@ -27,7 +30,7 @@ interface Created {
 
 type State = { step: 'choosing'; error?: string } | { step: 'creating' } | { step: 'created'; dropbox: Created };
 
-export default function CreateDropbox({ maxExpiry, sending }: Props) {
+export default function CreateDropbox({ maxExpiry, accountLimits, sending }: Props) {
     const { t } = useTranslation();
     const { accounts } = useShared();
     const { pass } = sending;
@@ -98,6 +101,13 @@ export default function CreateDropbox({ maxExpiry, sending }: Props) {
                                 </Select.Option>
                             ))}
                         </Select>
+                        {accountLimits && (
+                            <SignInForMore
+                                limits={{ maxSize: accountLimits.maxSize, maxExpiry }}
+                                accountLimits={accountLimits}
+                                only="expiry"
+                            />
+                        )}
                         {needsUploadToken && (
                             <Input
                                 label={t('common.uploadToken')}

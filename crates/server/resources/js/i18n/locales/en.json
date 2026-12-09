@@ -34,7 +34,10 @@
         "language": "Language",
         "send": "Send",
         "receive": "Receive",
-        "menu": "Menu"
+        "menu": "Menu",
+        "privacy": "Privacy",
+        "terms": "Terms",
+        "legal": "Legal"
     },
     "copy": {
         "copied": "Copied",
@@ -366,5 +369,14 @@
         "warning_other": "Approve only a code you got from running zs login yourself: zs can then send files as you. Codes last {{count}} minutes.",
         "doneTitle": "zs is signed in",
         "doneIntro": "You can close this tab and go back to your terminal. You can revoke it from your account page."
+    },
+    "limits": {
+        "signInForBoth": "<in>Sign in</in> to send up to {{size}} at a time, with links that last up to {{duration}}.",
+        "signInForSize": "<in>Sign in</in> to send up to {{size}} at a time.",
+        "signInForExpiry": "<in>Sign in</in> for links that last up to {{duration}}."
+    },
+    "legal": {
+        "privacy": "Privacy policy",
+        "terms": "Terms of use"
     }
 }

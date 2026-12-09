@@ -34,7 +34,10 @@
         "language": "Sprache",
         "send": "Senden",
         "receive": "Empfangen",
-        "menu": "Menü"
+        "menu": "Menü",
+        "privacy": "Datenschutz",
+        "terms": "Nutzungsbedingungen",
+        "legal": "Rechtliches"
     },
     "copy": {
         "copied": "Kopiert",
@@ -366,5 +369,14 @@
         "warning_other": "Geben Sie nur einen Code frei, den Sie selbst mit zs login erhalten haben: zs kann dann in Ihrem Namen Dateien senden. Ein Code gilt {{count}} Minuten.",
         "doneTitle": "zs ist angemeldet",
         "doneIntro": "Sie können diesen Tab schließen und zu Ihrem Terminal zurückkehren. Auf Ihrer Kontoseite können Sie den Zugang widerrufen."
+    },
+    "limits": {
+        "signInForBoth": "<in>Melden Sie sich an</in>, um bis zu {{size}} auf einmal zu senden, mit Links, die bis zu {{duration}} gültig sind.",
+        "signInForSize": "<in>Melden Sie sich an</in>, um bis zu {{size}} auf einmal zu senden.",
+        "signInForExpiry": "<in>Melden Sie sich an</in> für Links, die bis zu {{duration}} gültig sind."
+    },
+    "legal": {
+        "privacy": "Datenschutzerklärung",
+        "terms": "Nutzungsbedingungen"
     }
 }

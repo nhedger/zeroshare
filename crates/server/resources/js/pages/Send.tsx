@@ -16,13 +16,16 @@ import { formatDate, formatNumber, formatSize } from '../format';
 import { remember } from '../history';
 import { useFragment, useLeaveWarning, useTransfer } from '../hooks';
 import { defaultLifetime, lifetimes } from '../lifetimes';
-import { type Sending, useShared } from '../shared';
+import { type Limits, type Sending, useShared } from '../shared';
 import type { SourceFile } from '../transfer/messages';
+import { SignInForMore } from '../components/SignInForMore';
 import { SignInPrompt } from '../components/SignInPrompt';
 
 interface Props {
     maxSize: number;
     maxExpiry: number;
+    /** An account's limits, for a guest where signing in would raise theirs. */
+    accountLimits?: Limits | null;
     /** Missing on a dropbox's page, which anyone may send to. */
     sending?: Sending;
     /** Sends to this dropbox, whose address is in the link's fragment, instead of making a link. */
@@ -58,7 +61,7 @@ export default function Send(props: Props) {
     return <SendFiles key={fragment} {...props} fragment={fragment} />;
 }
 
-function SendFiles({ maxSize, maxExpiry, sending, dropbox, fragment }: Props & { fragment: string }) {
+function SendFiles({ maxSize, maxExpiry, accountLimits, sending, dropbox, fragment }: Props & { fragment: string }) {
     const { t } = useTranslation();
     const toDropbox = dropbox !== undefined;
     const { accounts } = useShared();
@@ -276,6 +279,13 @@ function SendFiles({ maxSize, maxExpiry, sending, dropbox, fragment }: Props & {
                                     {t('send.tooLarge', { size: formatSize(size), max: formatSize(maxSize) })}
                                 </ErrorMessage>
                             )}
+                            {tooLarge && accountLimits && size <= accountLimits.maxSize && (
+                                <SignInForMore
+                                    limits={{ maxSize, maxExpiry }}
+                                    accountLimits={accountLimits}
+                                    only="size"
+                                />
+                            )}
                             {state.error && <ErrorMessage>{state.error}</ErrorMessage>}
                             <Button
                                 type="submit"
@@ -299,6 +309,7 @@ function SendFiles({ maxSize, maxExpiry, sending, dropbox, fragment }: Props & {
                     <Text>
                         <Trans i18nKey="send.wantFiles" components={{ to: <Link href="/dropbox" /> }} />
                     </Text>
+                    {accountLimits && <SignInForMore limits={{ maxSize, maxExpiry }} accountLimits={accountLimits} />}
                     <Features maxSize={maxSize} maxExpiry={maxExpiry} />
                 </>
             )}

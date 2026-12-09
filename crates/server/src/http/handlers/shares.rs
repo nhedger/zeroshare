@@ -10,8 +10,8 @@ use zeroshare_protocol::{CreatedShare, MAX_MANIFEST_LENGTH, SEALED_SECRET_SIZE, 
 
 use super::{find_available, find_dropbox_for_sender, find_owned};
 use crate::accounts;
-use crate::config::Shares;
-use crate::models::{Share, ShareStatus, share_id};
+use crate::config::{Limits, Shares};
+use crate::models::{Dropbox, Share, ShareStatus, share_id};
 use crate::services::ObjectStore;
 use crate::shares;
 use crate::titles;
@@ -37,7 +37,7 @@ pub struct NewShare {
     title: Option<String>,
 }
 
-/// Where a new share goes, and the rules it follows there.
+/// Where a new share goes, and the rules it follows there, which it has been checked against.
 struct Destination {
     dropbox_id: Option<u64>,
     user_id: Option<u64>,
@@ -51,9 +51,7 @@ pub async fn store(
     input: ValidRequest<NewShare>,
 ) -> laravel::Result<Created<CreatedShare>> {
     let (input, request) = input.into_parts();
-    let config = laravel::config();
-    let limits = config.section::<Shares>();
-    check_limits(&input, limits)?;
+    check_input(&input)?;
     let destination = destination(&input, &request).await?;
 
     let key = new_object_key()?;
@@ -113,13 +111,7 @@ pub async fn destroy(
     Ok(NoContent)
 }
 
-fn check_limits(input: &NewShare, limits: &Shares) -> laravel::Result<()> {
-    if input.size > limits.max_size {
-        laravel::abort!(422, "Shares may be at most {} bytes.", limits.max_size);
-    }
-    if input.expires_in > limits.max_expiry {
-        laravel::abort!(422, "Shares may last at most {} seconds.", limits.max_expiry);
-    }
+fn check_input(input: &NewShare) -> laravel::Result<()> {
     if input.manifest.len() > MAX_MANIFEST_LENGTH || STANDARD.decode(&input.manifest).is_err() {
         laravel::abort!(422, "The manifest is too large or isn't base64.");
     }
@@ -138,6 +130,11 @@ async fn destination(input: &NewShare, request: &Request) -> laravel::Result<Des
     let Some(dropbox) = &input.dropbox else {
         laravel::abort_if(input.sealed_secret.is_some(), 422)?;
         let sender = accounts::sender(request).await?;
+        let limits = sender.limits(laravel::config().section::<Shares>());
+        check_size(input.size, limits)?;
+        if input.expires_in > limits.max_expiry {
+            laravel::abort!(422, "Shares may last at most {} seconds.", limits.max_expiry);
+        }
 
         return Ok(Destination {
             dropbox_id: None,
@@ -151,6 +148,7 @@ async fn destination(input: &NewShare, request: &Request) -> laravel::Result<Des
     };
 
     let dropbox = find_dropbox_for_sender(dropbox, request).await?;
+    check_size(input.size, dropbox_limits(&dropbox))?;
     let sealed_secret = input.sealed_secret.clone().filter(|sealed| {
         STANDARD
             .decode(sealed)
@@ -167,6 +165,25 @@ async fn destination(input: &NewShare, request: &Request) -> laravel::Result<Des
         max_downloads: None,
         expires_at: dropbox.expires_at,
     })
+}
+
+/// The limits for uploads to a dropbox, which follow its owner's: an account's, or a guest's.
+pub fn dropbox_limits(dropbox: &Dropbox) -> Limits {
+    let config = laravel::config();
+    let shares = config.section::<Shares>();
+    if dropbox.user_id.is_some() {
+        shares.account_limits()
+    } else {
+        shares.guest_limits()
+    }
+}
+
+fn check_size(size: u64, limits: Limits) -> laravel::Result<()> {
+    if size > limits.max_size {
+        laravel::abort!(422, "Shares may be at most {} bytes.", limits.max_size);
+    }
+
+    Ok(())
 }
 
 /// Generates a key that no other object has, even if share numbers ever start over.

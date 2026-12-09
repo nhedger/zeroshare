@@ -12,6 +12,7 @@ pub mod dropboxes;
 pub mod history;
 pub mod install_script;
 pub mod locale;
+pub mod privacy;
 pub mod sessions;
 pub mod share_completions;
 pub mod share_downloads;
@@ -21,6 +22,7 @@ pub mod shares;
 pub mod sign_in_codes;
 pub mod sign_in_links;
 pub mod social_logins;
+pub mod terms;
 
 use laravel::prelude::*;
 use zeroshare_protocol::{Token, TokenHash};

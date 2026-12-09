@@ -136,8 +136,10 @@ Beyond Laravel's own settings, the server reads:
 | `ZEROSHARE_BRAND_NAME` | | Your name in the header and page titles, in place of zeroshare's. Pages then say "Powered by zeroshare" at the bottom. |
 | `ZEROSHARE_BRAND_LOGO`, `ZEROSHARE_BRAND_LOGO_DARK` | | Your logo in the header, as an `https://` or `data:image/` URL, and optionally another for dark mode. Pages may load images from its host. |
 | `ZEROSHARE_ACCENT` | teal | The color of buttons and links, as a hex color such as `#4f46e5`. Pages use it as given on buttons in light mode, darken it for links until they're readable on white, lighten it for dark mode, and pick white or near-black text for buttons. |
-| `ZEROSHARE_MAX_SIZE` | 50 GB | The largest share, in bytes. |
-| `ZEROSHARE_MAX_EXPIRY` | 30 days | The longest lifetime, in seconds. |
+| `ZEROSHARE_MAX_SIZE` | 50 GB | The largest share without an account, in bytes. |
+| `ZEROSHARE_MAX_EXPIRY` | 30 days | The longest lifetime without an account, in seconds. |
+| `ZEROSHARE_ACCOUNT_MAX_SIZE` | `ZEROSHARE_MAX_SIZE` | The largest share for signed-in accounts and the upload token, in bytes. |
+| `ZEROSHARE_ACCOUNT_MAX_EXPIRY` | `ZEROSHARE_MAX_EXPIRY` | The longest lifetime for signed-in accounts and the upload token, in seconds. |
 | `MAIL_MAILER`, `RESEND_API_KEY`, `MAIL_FROM_ADDRESS` | `log` | How to email sign-in links and dropbox owners. The default only logs the emails. |
 
 An upload token is 32 random bytes in unpadded URL-safe base64:

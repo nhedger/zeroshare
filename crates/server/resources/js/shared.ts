@@ -28,6 +28,12 @@ export interface SignInProvider {
 }
 
 /** What a page needs to know before it sends, from `share_pages::sending`. */
+/** How large a share may be, in bytes, and how long it may live, in seconds. */
+export interface Limits {
+    maxSize: number;
+    maxExpiry: number;
+}
+
 export interface Sending {
     /** A pass to send as the signed-in account. */
     pass: string | null;

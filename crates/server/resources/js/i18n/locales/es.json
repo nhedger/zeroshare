@@ -35,7 +35,10 @@
         "language": "Idioma",
         "send": "Enviar",
         "receive": "Recibir",
-        "menu": "Menú"
+        "menu": "Menú",
+        "privacy": "Privacidad",
+        "terms": "Condiciones",
+        "legal": "Legal"
     },
     "copy": {
         "copied": "Copiado",
@@ -379,5 +382,14 @@
         "warning_other": "Aprueba solo un código que hayas obtenido ejecutando zs login tú mismo: zs podrá enviar archivos en tu nombre. Los códigos duran {{count}} minutos.",
         "doneTitle": "zs ha iniciado sesión",
         "doneIntro": "Puedes cerrar esta pestaña y volver a tu terminal. Puedes revocarlo desde la página de tu cuenta."
+    },
+    "limits": {
+        "signInForBoth": "<in>Inicia sesión</in> para enviar hasta {{size}} a la vez, con enlaces que duran hasta {{duration}}.",
+        "signInForSize": "<in>Inicia sesión</in> para enviar hasta {{size}} a la vez.",
+        "signInForExpiry": "<in>Inicia sesión</in> para tener enlaces que duran hasta {{duration}}."
+    },
+    "legal": {
+        "privacy": "Política de privacidad",
+        "terms": "Condiciones de uso"
     }
 }

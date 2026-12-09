@@ -4,6 +4,7 @@ mod app;
 pub mod cli_logins;
 pub mod config;
 mod console;
+mod content;
 pub mod dropboxes;
 pub mod http;
 pub mod locale;

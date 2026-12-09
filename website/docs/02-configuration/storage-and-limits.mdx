@@ -27,8 +27,12 @@ These values match the local RustFS bucket from `compose.yaml`. Keep the bucket 
 
 | Variable | Default | |
 | --- | --- | --- |
-| `ZEROSHARE_MAX_SIZE` | 50 GB (`50000000000`) | The largest share, in bytes. Sizes are shown in decimal units, so a round number of GB reads best. |
-| `ZEROSHARE_MAX_EXPIRY` | 30 days (`2592000`) | The longest lifetime of a share or dropbox, in seconds. |
+| `ZEROSHARE_MAX_SIZE` | 50 GB (`50000000000`) | The largest share without an account, in bytes. Sizes are shown in decimal units, so a round number of GB reads best. |
+| `ZEROSHARE_MAX_EXPIRY` | 30 days (`2592000`) | The longest lifetime of a share or dropbox made without an account, in seconds. |
+| `ZEROSHARE_ACCOUNT_MAX_SIZE` | `ZEROSHARE_MAX_SIZE` | The largest share for signed-in accounts and whoever has the upload token, in bytes. |
+| `ZEROSHARE_ACCOUNT_MAX_EXPIRY` | `ZEROSHARE_MAX_EXPIRY` | The longest lifetime for signed-in accounts and whoever has the upload token, in seconds. |
+
+Accounts can have higher limits than guests. Guests then see what signing in would let them send, and uploads to a dropbox follow the limits of whoever created it: an account's, or a guest's.
 
 ## Mail
 

@@ -6,7 +6,7 @@ use laravel::time::{Timestamp, ToSpan};
 use serde::{Deserialize, Serialize};
 use zeroshare_protocol::Token;
 
-use crate::config::{Accounts, Shares};
+use crate::config::{Accounts, Limits, Shares};
 use crate::dropboxes;
 use crate::models::{ApiToken, Dropbox, Share, User};
 use crate::services::ObjectStore;
@@ -30,6 +30,13 @@ impl Sender {
         match self {
             Self::Account(user_id) => Some(*user_id),
             Self::Anyone | Self::Operator => None,
+        }
+    }
+
+    pub fn limits(&self, shares: &Shares) -> Limits {
+        match self {
+            Self::Anyone => shares.guest_limits(),
+            Self::Operator | Self::Account(_) => shares.account_limits(),
         }
     }
 }

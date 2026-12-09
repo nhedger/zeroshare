@@ -1,5 +1,12 @@
 import { Avatar, Button, Callout, Dropdown, Heading, Link, Navbar, Text } from '@fluxui-dev/react';
-import { ArrowRightStartOnRectangleIcon, Bars3Icon, LockClosedIcon, UserCircleIcon } from '@fluxui-dev/react/icons';
+import {
+    ArrowRightStartOnRectangleIcon,
+    Bars3Icon,
+    ChevronUpDownIcon,
+    LanguageIcon,
+    LockClosedIcon,
+    UserCircleIcon,
+} from '@fluxui-dev/react/icons';
 import { router, usePage } from '@inertiajs/react';
 import type { MouseEvent, ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
@@ -184,11 +191,21 @@ export function Layout({
                 )}
                 <div className="mt-8 space-y-6">{children}</div>
             </main>
-            <footer className="flex flex-col items-center gap-2 pt-6">
-                <Text size="sm" className="inline-flex items-center gap-1">
+            <footer className="flex flex-col items-center gap-3 pt-6 text-xs text-zinc-500 sm:flex-row sm:justify-between dark:text-zinc-400">
+                <p className="inline-flex items-center gap-1">
                     <Trans i18nKey="layout.poweredBy" components={{ brand: <PoweredBy /> }} />
-                </Text>
-                <Languages />
+                </p>
+                <div className="flex items-center gap-4">
+                    <nav aria-label={t('layout.legal')} className="flex items-center gap-4">
+                        <a href="/privacy" className={FOOTER_LINK} {...visitOnPress('/privacy')}>
+                            {t('layout.privacy')}
+                        </a>
+                        <a href="/terms" className={FOOTER_LINK} {...visitOnPress('/terms')}>
+                            {t('layout.terms')}
+                        </a>
+                    </nav>
+                    <Languages />
+                </div>
             </footer>
         </div>
     );
@@ -203,43 +220,41 @@ function PoweredBy({ children }: { children?: ReactNode }) {
     );
 }
 
+const FOOTER_LINK = 'underline-offset-4 hover:text-zinc-800 hover:underline dark:hover:text-white';
+
 /** Switches the page's language, and has the server remember it for its own messages. */
 function Languages() {
     const { t } = useTranslation();
     const current = currentLocale();
+    const choose = (code: string) =>
+        void i18next
+            .changeLanguage(code)
+            .then(() => router.put('/locale', { locale: code }, { preserveScroll: true, preserveState: true }));
 
     return (
-        <nav aria-label={t('layout.language')}>
-            <ul className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-[11px] leading-none">
-                {LOCALES.map(({ code, name }) => (
-                    <li key={code} lang={code}>
-                        {code === current ? (
-                            <span aria-current="true" className="font-medium text-zinc-800 dark:text-white">
-                                {name}
-                            </span>
-                        ) : (
-                            <button
-                                type="button"
-                                className="text-zinc-500 underline-offset-4 hover:text-zinc-800 hover:underline dark:text-zinc-400 dark:hover:text-white"
-                                onClick={() =>
-                                    void i18next
-                                        .changeLanguage(code)
-                                        .then(() =>
-                                            router.put(
-                                                '/locale',
-                                                { locale: code },
-                                                { preserveScroll: true, preserveState: true },
-                                            ),
-                                        )
-                                }
-                            >
-                                {name}
-                            </button>
-                        )}
-                    </li>
-                ))}
-            </ul>
-        </nav>
+        <Dropdown align="end">
+            <Dropdown.Trigger>
+                <Button
+                    variant="ghost"
+                    size="xs"
+                    icon={LanguageIcon}
+                    iconTrailing={ChevronUpDownIcon}
+                    aria-label={t('layout.language')}
+                    className="-mr-2 text-zinc-500 dark:text-zinc-400"
+                >
+                    {LOCALES.find(({ code }) => code === current)?.name}
+                </Button>
+            </Dropdown.Trigger>
+            <Dropdown.Menu>
+                <Dropdown.RadioGroup value={current} onValueChange={(code: string) => choose(code)}>
+                    {LOCALES.map(({ code, name }) => (
+                        <Dropdown.Radio key={code} value={code} lang={code}>
+                            {name}
+                        </Dropdown.Radio>
+                    ))}
+                </Dropdown.RadioGroup>
+            </Dropdown.Menu>
+        </Dropdown>
     );
 }
 
