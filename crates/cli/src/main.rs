@@ -2,6 +2,7 @@
 
 mod api;
 mod archive;
+mod dropbox;
 mod link;
 mod receive;
 mod send;
@@ -18,7 +19,7 @@ use zeroshare_crypto::Protection;
 use zeroshare_protocol::Token;
 
 use crate::api::Api;
-use crate::link::{DeleteLink, ShareLink};
+use crate::link::{DeleteLink, DropboxLink, DropboxOwnerLink, ShareLink};
 
 /// Share files that only the people with the link can read.
 #[derive(Debug, Parser)]
@@ -39,6 +40,58 @@ enum Command {
         /// The delete link, or `-` to read it from standard input.
         link: String,
     },
+    /// Receive files: create a dropbox, and list, download, or delete what it received.
+    #[command(subcommand)]
+    Dropbox(DropboxCommand),
+}
+
+#[derive(Debug, Subcommand)]
+enum DropboxCommand {
+    /// Create a dropbox, and print the link to give to senders.
+    Create(CreateDropboxArgs),
+    /// List the files a dropbox received.
+    List {
+        /// The dropbox owner's link, or `-` to read it from standard input.
+        link: String,
+    },
+    /// Download what a dropbox received, into a folder per upload.
+    Get {
+        /// The dropbox owner's link, or `-` to read it from standard input.
+        link: String,
+        /// Only download this upload, by the ID that `list` shows.
+        #[arg(long)]
+        upload: Option<String>,
+        /// The folder to save into.
+        #[arg(short, long, default_value = ".")]
+        output: PathBuf,
+    },
+    /// Delete a dropbox and everything in it, or a single upload.
+    Delete {
+        /// The dropbox owner's link, or `-` to read it from standard input.
+        link: String,
+        /// Only delete this upload, by the ID that `list` shows.
+        #[arg(long)]
+        upload: Option<String>,
+    },
+}
+
+#[derive(Debug, Args)]
+struct CreateDropboxArgs {
+    /// The zeroshare server to create the dropbox on.
+    #[arg(long, env = "ZEROSHARE_SERVER")]
+    server: Url,
+    /// How long the dropbox and everything sent to it last, such as `1d` or `30d`.
+    #[arg(long, default_value = "7d", value_parser = humantime::parse_duration)]
+    expires: Duration,
+    /// Also require a passphrase to open it, read from `ZEROSHARE_PASSPHRASE` or a prompt.
+    #[arg(long)]
+    passphrase: bool,
+    /// Get an email when something arrives, at most once an hour. The server stores this address.
+    #[arg(long)]
+    email: Option<String>,
+    /// The server's upload token, if it needs one.
+    #[arg(long, env = "ZEROSHARE_UPLOAD_TOKEN", hide_env_values = true)]
+    upload_token: Option<String>,
 }
 
 #[derive(Debug, Args)]
@@ -47,8 +100,11 @@ struct SendArgs {
     #[arg(required = true)]
     paths: Vec<PathBuf>,
     /// The zeroshare server to upload to.
-    #[arg(long, env = "ZEROSHARE_SERVER")]
-    server: Url,
+    #[arg(long, env = "ZEROSHARE_SERVER", required_unless_present = "to")]
+    server: Option<Url>,
+    /// Send to a dropbox instead of making a link, using the link its owner gave you.
+    #[arg(long, conflicts_with_all = ["max_downloads", "passphrase"])]
+    to: Option<String>,
     /// How long the share lasts, such as `1h` or `7d`.
     #[arg(long, default_value = "7d", value_parser = humantime::parse_duration)]
     expires: Duration,
@@ -78,30 +134,116 @@ async fn main() -> Result<()> {
         Command::Send(args) => send(args).await,
         Command::Get(args) => get(args).await,
         Command::Delete { link } => delete(&link).await,
+        Command::Dropbox(command) => dropbox(command).await,
     }
 }
 
 async fn send(args: SendArgs) -> Result<()> {
-    let upload_token = args
-        .upload_token
-        .filter(|token| !token.is_empty())
-        .map(|token| token.parse::<Token>().context("the upload token is malformed"))
-        .transpose()?;
+    let upload_token = parse_upload_token(args.upload_token)?;
     let passphrase = if args.passphrase { Some(new_passphrase()?) } else { None };
+    let (api, dropbox) = match (&args.to, args.server) {
+        (Some(link), _) => {
+            let link: DropboxLink = read_link(link)?.parse()?;
+            let api = Api::new(link.server.clone())?;
+            let dropbox = dropbox::recipient(&api, &link).await?;
+            (api, Some(dropbox))
+        }
+        (None, Some(server)) => (Api::new(server)?, None),
+        (None, None) => bail!("say which server to upload to, with --server or ZEROSHARE_SERVER"),
+    };
+    let to_dropbox = dropbox.is_some();
     let options = send::Options {
         expires: args.expires,
         max_downloads: args.max_downloads,
         passphrase,
         upload_token,
+        dropbox,
     };
 
-    let sent = send::send(&Api::new(args.server)?, &args.paths, options).await?;
+    let sent = send::send(&api, &args.paths, options).await?;
 
-    eprintln!("Expires {}. To delete it sooner, run:", sent.expires_at);
-    eprintln!("  zeroshare delete '{}'\n", sent.delete_link);
-    println!("{}", sent.link);
+    if to_dropbox {
+        eprintln!("Sent. Only the dropbox's owner can open it. To take it back, run:");
+        eprintln!("  zeroshare delete '{}'", sent.delete_link);
+    } else {
+        eprintln!("Expires {}. To delete it sooner, run:", sent.expires_at);
+        eprintln!("  zeroshare delete '{}'\n", sent.delete_link);
+        println!("{}", sent.link);
+    }
 
     Ok(())
+}
+
+async fn dropbox(command: DropboxCommand) -> Result<()> {
+    match command {
+        DropboxCommand::Create(args) => {
+            let options = dropbox::Options {
+                expires: args.expires,
+                passphrase: if args.passphrase { Some(new_passphrase()?) } else { None },
+                email: args.email.filter(|email| !email.is_empty()),
+                upload_token: parse_upload_token(args.upload_token)?,
+            };
+            let created = dropbox::create(&Api::new(args.server)?, options).await?;
+
+            eprintln!(
+                "Expires {}. Keep this link to yourself: it opens what you receive.",
+                created.expires_at
+            );
+            eprintln!("  zeroshare dropbox list '{}'\n", created.owner_link);
+            eprintln!("Give this link to the people who send you files:");
+            println!("{}", created.link);
+        }
+        DropboxCommand::List { link } => {
+            let link: DropboxOwnerLink = read_link(&link)?.parse()?;
+            let opened = dropbox::open(&link, owner_passphrase(&link)?.as_deref()).await?;
+            eprintln!("Expires {}.", opened.contents.expires_at);
+            if opened.uploads.is_empty() {
+                eprintln!("Nothing has arrived yet.");
+            }
+            for upload in &opened.uploads {
+                println!("{}  {}", upload.link.id, upload.created_at);
+                for file in &upload.manifest.files {
+                    println!("  {}  ({} bytes)", printable(&file.path), file.size);
+                }
+            }
+        }
+        DropboxCommand::Get { link, upload, output } => {
+            let link: DropboxOwnerLink = read_link(&link)?.parse()?;
+            let opened = dropbox::open(&link, owner_passphrase(&link)?.as_deref()).await?;
+            let uploads: Vec<_> = opened
+                .uploads
+                .into_iter()
+                .filter(|item| upload.as_ref().is_none_or(|id| &item.link.id == id))
+                .collect();
+            if uploads.is_empty() {
+                bail!("there's nothing to download");
+            }
+            for path in dropbox::download(&uploads, &output).await? {
+                println!("{}", printable(&path.to_string_lossy()));
+            }
+        }
+        DropboxCommand::Delete { link, upload } => {
+            let link: DropboxOwnerLink = read_link(&link)?.parse()?;
+            dropbox::delete(&link, owner_passphrase(&link)?.as_deref(), upload.as_deref()).await?;
+            eprintln!("Deleted.");
+        }
+    }
+
+    Ok(())
+}
+
+fn owner_passphrase(link: &DropboxOwnerLink) -> Result<Option<String>> {
+    match link.secret.protection() {
+        Protection::Link => Ok(None),
+        Protection::LinkAndPassphrase => existing_passphrase("Passphrase: ").map(Some),
+    }
+}
+
+fn parse_upload_token(token: Option<String>) -> Result<Option<Token>> {
+    token
+        .filter(|token| !token.is_empty())
+        .map(|token| token.parse::<Token>().context("the upload token is malformed"))
+        .transpose()
 }
 
 async fn get(args: GetArgs) -> Result<()> {

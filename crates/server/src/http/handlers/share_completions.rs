@@ -7,7 +7,7 @@ use zeroshare_protocol::{UploadedPart, part_count};
 use super::find_owned;
 use crate::models::ShareStatus;
 use crate::services::ObjectStore;
-use crate::shares;
+use crate::{dropboxes, shares};
 
 #[laravel::input]
 #[validate(anyone)]
@@ -62,10 +62,17 @@ pub async fn store(
         laravel::abort!(422, "The uploaded content doesn't have the declared size.");
     }
 
+    let dropbox_id = share.dropbox_id;
     update!(share {
         status: ShareStatus::Ready
     })
     .await?;
+
+    if let Some(dropbox_id) = dropbox_id
+        && let Err(error) = dropboxes::notify(dropbox_id).await
+    {
+        tracing::error!(dropbox_id, %error, "could not email the dropbox's owner");
+    }
 
     Ok(NoContent)
 }

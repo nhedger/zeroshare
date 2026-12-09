@@ -16,6 +16,21 @@ $ zeroshare get 'https://share.example.com/s/SThwqg#YhVu…'
 ./photos
 ```
 
+To receive files instead, create a dropbox. Anyone with its link can send you files, and only you can open them:
+
+```console
+$ zeroshare dropbox create
+Expires 2026-12-15T22:11:22Z. Keep this link to yourself: it opens what you receive.
+  zeroshare dropbox list 'https://share.example.com/d/gMyaKj/files#9d_4…'
+
+Give this link to the people who send you files:
+https://share.example.com/d/gMyaKj#ISlC…
+
+$ zeroshare send --to 'https://share.example.com/d/gMyaKj#ISlC…' contract.pdf
+$ zeroshare dropbox get 'https://share.example.com/d/gMyaKj/files#9d_4…'
+./eiCfWb/contract.pdf
+```
+
 ## Layout
 
 | Crate | What it is |
@@ -79,8 +94,13 @@ npm test
 | `zeroshare send <paths>...` | Encrypts and uploads files and folders, and prints a link. |
 | `zeroshare get <link>` | Downloads and decrypts a share. It never overwrites files. |
 | `zeroshare delete <link>` | Deletes a share, using the delete link that `send` printed. |
+| `zeroshare dropbox create` | Creates a dropbox, and prints its link for senders and your private link. |
+| `zeroshare send --to <link> <paths>...` | Sends files to a dropbox. |
+| `zeroshare dropbox list <link>` | Lists what a dropbox received, using your private link. |
+| `zeroshare dropbox get <link>` | Downloads what a dropbox received, into a folder per upload. |
+| `zeroshare dropbox delete <link>` | Deletes a dropbox and everything in it, or one upload with `--upload <id>`. |
 
-`send` takes `--expires 1h`, `--max-downloads 1`, and `--passphrase`. `get` takes `--output <folder>`. `get` and `delete` read the link from standard input when it's `-`, which keeps it out of your shell history.
+`send` takes `--expires 1h`, `--max-downloads 1`, and `--passphrase`. `dropbox create` takes `--expires`, `--passphrase`, and `--email <address>`, to get a note when something arrives. `get` and `dropbox get` take `--output <folder>`. Commands that take a link read it from standard input when it's `-`, which keeps it out of your shell history.
 
 | Variable | |
 | --- | --- |
@@ -95,9 +115,10 @@ Beyond Laravel's own settings, the server reads:
 | Variable | Default | |
 | --- | --- | --- |
 | `FILESYSTEM_DISK`, `AWS_*` | | The bucket. See `crates/server/.env.example`. |
-| `ZEROSHARE_UPLOAD_TOKEN` | none | The token that senders need. **Without it, anyone who can reach the server can upload.** |
+| `ZEROSHARE_UPLOAD_TOKEN` | none | The token that senders and dropbox owners need. Dropboxes take files without it. **Without it, anyone who can reach the server can upload.** |
 | `ZEROSHARE_MAX_SIZE` | 50 GiB | The largest share, in bytes. |
 | `ZEROSHARE_MAX_EXPIRY` | 30 days | The longest lifetime, in seconds. |
+| `MAIL_MAILER`, `RESEND_API_KEY`, `MAIL_FROM_ADDRESS` | `log` | How to email dropbox owners. The default only logs the emails. |
 
 An upload token is 32 random bytes in unpadded URL-safe base64:
 
@@ -109,7 +130,7 @@ openssl rand -base64 32 | tr '+/' '-_' | tr -d '='
 - Run `npm ci` and `npm run build` in `crates/server` before deploying, and deploy `public/build` with the server.
 - Run `bucket:cors` once, and again whenever `APP_URL` changes. It replaces the bucket's CORS rules with one that lets the web client use it.
 - Keep the bucket private. Clients must be able to reach its endpoint, because they transfer directly to and from it.
-- Run `schedule:run` every minute. It's what deletes expired shares.
+- Run `schedule:run` every minute. It's what deletes expired shares and dropboxes.
 - Add a bucket lifecycle rule that aborts incomplete multipart uploads after two days, as a safety net.
 
 ### On Laravel Cloud

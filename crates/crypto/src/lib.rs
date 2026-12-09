@@ -1,10 +1,15 @@
 //! End-to-end encryption for zeroshare: everything the server must never be able to undo.
 //!
+//! A share is encrypted with keys derived from the secret in its link. A dropbox has a key pair,
+//! and each upload to it is a share whose secret is sealed to the dropbox's public key.
+//!
 //! See `docs/DESIGN.md` for the construction and its threat model.
 
+mod dropbox;
 mod keys;
 mod secret;
 
+pub use dropbox::{DropboxAddress, DropboxKeys, DropboxPublicKey, DropboxSecret, SEALED_SECRET_SIZE};
 pub use keys::{ChunkPosition, ShareKeys};
 pub use secret::{Protection, ShareSecret};
 
@@ -51,6 +56,9 @@ pub enum CryptoError {
     /// The operating system couldn't provide randomness.
     #[error("the system's random number generator failed")]
     Random,
+    /// The server sent a dropbox key that the upload link doesn't match.
+    #[error("the server sent the wrong key for this dropbox")]
+    WrongDropboxKey,
     /// The passphrase couldn't be stretched, usually for lack of memory.
     #[error("the passphrase could not be processed")]
     PassphraseHash,

@@ -1,5 +1,13 @@
-import { chunkSize, encryptedChunkSize, encryptedSize, OwnerToken, Sealer } from '../wasm/zeroshare_wasm';
-import { completeShare, createShare, deleteShare, signPart, type UploadedPart } from './api';
+import {
+    checkDropboxKey,
+    chunkSize,
+    dropboxUploadToken,
+    encryptedChunkSize,
+    encryptedSize,
+    OwnerToken,
+    Sealer,
+} from '../wasm/zeroshare_wasm';
+import { completeShare, createShare, deleteShare, showDropbox, signPart, type UploadedPart } from './api';
 import type { Report, SendOptions } from './messages';
 import { isTransient, retryAfter, retrying, TransientError } from './retry';
 import { Source } from './source';
@@ -20,6 +28,16 @@ export async function send(options: SendOptions, report: (report: Report) => voi
         throw new Error('That’s too many files for one share. Put them in an archive, such as a ZIP, first.');
     }
 
+    let uploadToken = options.uploadToken;
+    let dropbox = {};
+    if (options.dropbox) {
+        // The server sends the key, and the link proves that it's the dropbox owner's.
+        uploadToken = dropboxUploadToken(options.dropbox.fragment);
+        const details = await showDropbox(options.dropbox.id, uploadToken, signal);
+        checkDropboxKey(options.dropbox.fragment, details.public_key);
+        dropbox = { dropbox: options.dropbox.id, sealed_secret: sealer.sealTo(details.public_key) };
+    }
+
     const owner = new OwnerToken();
     const ownerToken = owner.token();
     const share = await createShare(
@@ -30,8 +48,9 @@ export async function send(options: SendOptions, report: (report: Report) => voi
             owner_hash: owner.hash(),
             expires_in: options.expiresIn,
             max_downloads: options.maxDownloads,
+            ...dropbox,
         },
-        options.uploadToken,
+        uploadToken,
         signal,
     );
 

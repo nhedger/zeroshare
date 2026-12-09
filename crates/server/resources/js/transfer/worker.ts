@@ -1,6 +1,7 @@
 import init, { needsPassphrase } from '../wasm/zeroshare_wasm';
 import wasmUrl from '../wasm/zeroshare_wasm_bg.wasm?url';
 import type { Command, Report, Request } from './messages';
+import * as dropbox from './dropbox';
 import { OpenShare } from './receive';
 import { send } from './send';
 import { StreamCancelled } from './stream-sink';
@@ -39,6 +40,14 @@ async function run(command: Exclude<Command, { type: 'cancel' }>, signal: AbortS
             return;
         case 'download':
             return share?.download(report, ask, signal);
+        case 'create-dropbox':
+            return dropbox.create(command.options, report, signal);
+        case 'open-dropbox':
+            if (command.passphrase === null && needsPassphrase(command.fragment)) {
+                report({ type: 'passphrase-needed' });
+                return;
+            }
+            return dropbox.open(command.id, command.fragment, command.passphrase, report, signal);
     }
 }
 

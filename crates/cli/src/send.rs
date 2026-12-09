@@ -10,7 +10,8 @@ use indicatif::ProgressBar;
 use tokio::sync::mpsc;
 use tokio::task::{self, JoinSet};
 use zeroshare_crypto::{
-    CHUNK_SIZE, ChunkPosition, Protection, ShareKeys, ShareSecret, TAG_SIZE, chunk_count, encrypted_size,
+    CHUNK_SIZE, ChunkPosition, DropboxPublicKey, Protection, ShareKeys, ShareSecret, TAG_SIZE, chunk_count,
+    encrypted_size,
 };
 use zeroshare_protocol::{CreateShare, CreatedShare, ENCRYPTED_CHUNK_SIZE, MAX_MANIFEST_LENGTH, Token, UploadedPart};
 
@@ -30,6 +31,15 @@ pub struct Options {
     pub max_downloads: Option<u32>,
     pub passphrase: Option<String>,
     pub upload_token: Option<Token>,
+    pub dropbox: Option<Dropbox>,
+}
+
+/// A dropbox to send to, whose key has been checked against its link.
+#[derive(Debug)]
+pub struct Dropbox {
+    pub id: String,
+    pub upload_token: Token,
+    pub key: DropboxPublicKey,
 }
 
 #[derive(Debug)]
@@ -56,6 +66,10 @@ pub async fn send(api: &Api, paths: &[PathBuf], options: Options) -> Result<Sent
         "there are too many files for one share; put them in an archive first"
     );
 
+    let sealed_secret = match &options.dropbox {
+        Some(dropbox) => Some(STANDARD.encode(dropbox.key.seal(&secret)?)),
+        None => None,
+    };
     let owner = Token::generate()?;
     let request = CreateShare {
         manifest: sealed_manifest,
@@ -64,8 +78,14 @@ pub async fn send(api: &Api, paths: &[PathBuf], options: Options) -> Result<Sent
         owner_hash: owner.hash(),
         expires_in: options.expires.as_secs(),
         max_downloads: options.max_downloads,
+        dropbox: options.dropbox.as_ref().map(|dropbox| dropbox.id.clone()),
+        sealed_secret,
     };
-    let share = api.create(&request, options.upload_token.as_ref()).await?;
+    let token = match &options.dropbox {
+        Some(dropbox) => Some(&dropbox.upload_token),
+        None => options.upload_token.as_ref(),
+    };
+    let share = api.create(&request, token).await?;
 
     let encryptor = Encryptor {
         reader,

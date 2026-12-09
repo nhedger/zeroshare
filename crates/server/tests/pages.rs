@@ -23,6 +23,29 @@ async fn a_share_page_does_not_reveal_whether_the_share_exists(app: Application)
 }
 
 #[laravel::test]
+async fn dropbox_pages_render_without_revealing_whether_it_exists(app: Application) {
+    app.get("/dropbox")
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("CreateDropbox")
+        .has("maxExpiry");
+    app.get("/d/nothing")
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Send")
+        .equals("dropbox", "nothing")
+        .equals("needsUploadToken", false);
+    app.get("/d/nothing/files")
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("DropboxFiles")
+        .equals("id", "nothing");
+}
+
+#[laravel::test]
 async fn pages_only_run_their_own_scripts(app: Application) {
     let response = app.get("/").await;
     let policy = response.headers()["content-security-policy"].to_str().unwrap();

@@ -2,7 +2,7 @@ mod allow_web_uploads;
 
 use laravel::schedule::{self, Schedule};
 
-use crate::shares;
+use crate::{dropboxes, shares};
 
 #[schedule::tasks]
 fn schedule(schedule: &mut Schedule) {
@@ -10,6 +10,12 @@ fn schedule(schedule: &mut Schedule) {
     schedule
         .call(shares::prune)
         .name("prune-shares")
+        .hourly()
+        .without_overlapping();
+
+    schedule
+        .call(dropboxes::prune)
+        .name("prune-dropboxes")
         .hourly()
         .without_overlapping();
 }

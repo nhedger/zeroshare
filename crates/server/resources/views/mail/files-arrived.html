@@ -1,0 +1,16 @@
+{% extends "laravel::mail.message" %}
+
+{% block content %}
+    <h1>Someone sent you files</h1>
+    <p>
+        New files arrived in one of your zeroshare dropboxes. They're encrypted, so open them
+        with the dropbox link you kept when you created it.
+    </p>
+    <p>
+        The dropbox and everything in it are deleted on {{ expires_at }}.
+    </p>
+    <p>
+        You get at most one email an hour per dropbox. If you didn't create a dropbox, you can
+        ignore this email.
+    </p>
+{% endblock %}

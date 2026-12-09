@@ -23,9 +23,26 @@ If the upload fails or is cancelled, the client deletes the share. The server re
 
 The command writes files to a temporary folder and moves them into place once everything has been authenticated. The web client is described below.
 
+## Dropboxes
+
+A dropbox receives files from anyone with its upload link, and only its owner can open them. Each upload is an ordinary share whose secret is sealed to the dropbox's public key, so it's downloaded like any other share.
+
+| Step | Request | What happens |
+| --- | --- | --- |
+| 1 | `POST /api/dropboxes` | The owner's client sends the dropbox's public key, two token hashes, its lifetime, and optionally an email address. |
+| 2 | `GET /api/dropboxes/{id}` | A sender's client gets the public key with the upload token, and checks it against the address in its link. |
+| 3 | `POST /api/shares` | The sender uploads a share as usual, with the dropbox's ID and the sealed secret, using the upload token instead of the server's. |
+| 4 | `GET /api/dropboxes/{id}/uploads` | The owner's client lists finished uploads, opens each sealed secret, and downloads each share with its access token. |
+
+Uploads last as long as their dropbox and have no download limit. The owner can delete one upload (`DELETE /api/dropboxes/{id}/uploads/{upload}`) or the dropbox with everything in it (`DELETE /api/dropboxes/{id}`), and each sender keeps a delete link for their own upload. Expired dropboxes are deleted hourly, with their uploads.
+
+When the owner gave an email address, finishing an upload sends a note at most once an hour, without links or details. The server keeps the address until the dropbox is deleted.
+
+The owner's link is `/d/{id}/files#{secret}`, and the upload link is `/d/{id}#{address}`.
+
 ## IDs
 
-A share's ID is its database number, encoded with [Sqids](https://sqids.org) to at least six characters. It's short, not secret: anyone can decode it and estimate how many shares the server has had. Reading a share takes its access token. The object's key in the bucket is random and unrelated to the ID.
+A share's or dropbox's ID is its database number, encoded with [Sqids](https://sqids.org) to at least six characters. It's short, not secret: anyone can decode it and estimate how many shares the server has had. Reading a share takes its access token. The object's key in the bucket is random and unrelated to the ID.
 
 ## Web client
 
@@ -45,6 +62,8 @@ Requests carry one of two bearer tokens. The server stores only their SHA-256 ha
 
 - **Owner token:** random. It uploads, completes, and deletes. The delete link contains it.
 - **Access token:** derived from the share's keys. It reads the manifest and starts downloads, so knowing a share's ID isn't enough, and a wrong passphrase doesn't use up a download.
+- **Dropbox owner token:** derived from the dropbox's secret. It lists and deletes what the dropbox received.
+- **Dropbox upload token:** derived from the address in the upload link. It reads the public key and uploads to the dropbox, even when the server needs an upload token from everyone else.
 
 ## Cryptography
 
@@ -70,9 +89,15 @@ Nonces are deterministic, so **a chunk index must never be encrypted twice with 
 
 **Parts.** A part is a whole number of encrypted chunks: at least 8, and enough to stay within S3's 10,000 parts.
 
+**Dropboxes.** A dropbox has its own 16-byte secret, encoded in the owner's link like a share's. HKDF-SHA256 over it, with the stretched passphrase appended when there is one, gives an X25519 private key (`zeroshare/v1/dropbox-private-key`) and the owner token (`zeroshare/v1/dropbox-owner-token`).
+
+The upload link's address is the first 16 bytes of SHA-256 over `zeroshare/v1/dropbox-address` and the public key, encoded like a share's secret without a passphrase. The server can't substitute a key of its own, because senders check it against the address. The upload token is HKDF over the address, with `info` `zeroshare/v1/dropbox-upload-token`.
+
+Each upload's share secret is sealed with a fresh X25519 key pair: HKDF-SHA256 over the shared secret, salted with the ephemeral and dropbox public keys, with `info` `zeroshare/v1/dropbox-seal-key`, gives a ChaCha20-Poly1305 key. That key is used once, so the nonce is zero. The sealed secret is the ephemeral public key, the encrypted secret, and the tag: 64 bytes. Uploads to a dropbox don't use a passphrase.
+
 ## What the server can learn
 
-The server and bucket see each share's total size, its timing and limits, how often it's downloaded, the size of its manifest, and clients' IP addresses.
+The server and bucket see each share's total size, its timing and limits, how often it's downloaded, the size of its manifest, and clients' IP addresses. For a dropbox, they also see which uploads it received, and its owner's email address if they gave one.
 
 They can't see file contents, names, or individual sizes, or the link's secret or passphrase. Someone who takes over the server or bucket can delete or withhold shares, but can't alter one without the client noticing. This assumes a client that they don't control; see the limits below for the web client.
 
@@ -82,5 +107,6 @@ They can't see file contents, names, or individual sizes, or the link's secret o
 - A download limit counts the URLs that were issued. A recipient can reuse their URL until it lapses, and can always keep the files.
 - Deleting or expiring a share doesn't reach copies that were already downloaded, or the bucket's own backups or versions.
 - The web client is code that the server sends on every visit. Someone who takes over the server can change it to leak keys. The command doesn't have this weakness, so use it when the server isn't trusted.
-- The sender isn't authenticated. Anyone can make a link.
+- The sender isn't authenticated. Anyone can make a link, and anyone with a dropbox's upload link can send to it.
+- A dropbox's email address isn't verified, so someone could enter another person's. They get at most one note an hour per dropbox.
 - The cryptography uses standard constructions, but hasn't been independently audited.

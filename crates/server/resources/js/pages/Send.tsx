@@ -1,4 +1,4 @@
-import { Button, Card, Input, Select, Text } from '@fluxui-dev/react';
+import { Button, Card, Input, Link, Select, Text } from '@fluxui-dev/react';
 import { LockClosedIcon } from '@fluxui-dev/react/icons';
 import { Head } from '@inertiajs/react';
 import { useState } from 'react';
@@ -11,13 +11,16 @@ import { Layout } from '../components/Layout';
 import { Progress } from '../components/Progress';
 import { mergeFiles } from '../files';
 import { countFiles, formatDate, formatLimit, formatSize } from '../format';
-import { useLeaveWarning, useTransfer } from '../hooks';
+import { useFragment, useLeaveWarning, useTransfer } from '../hooks';
+import { defaultLifetime, lifetimes } from '../lifetimes';
 import type { SourceFile } from '../transfer/messages';
 
 interface Props {
     maxSize: number;
     maxExpiry: number;
     needsUploadToken: boolean;
+    /** Sends to this dropbox, whose address is in the link's fragment, instead of making a link. */
+    dropbox?: string;
 }
 
 interface Sent {
@@ -32,27 +35,30 @@ type State =
     | { step: 'sending'; done: number; total: number }
     | { step: 'sent'; share: Sent };
 
-const HOUR = 60 * 60;
-const DAY = 24 * HOUR;
-const LIFETIMES = [
-    { seconds: HOUR, label: '1 hour' },
-    { seconds: DAY, label: '1 day' },
-    { seconds: 7 * DAY, label: '7 days' },
-    { seconds: 30 * DAY, label: '30 days' },
-];
 const DOWNLOAD_LIMITS = [1, 5, 10, 100];
 
-export default function Send({ maxSize, maxExpiry, needsUploadToken }: Props) {
-    const lifetimes = LIFETIMES.filter(({ seconds }) => seconds <= maxExpiry);
-    if (lifetimes.length === 0) {
-        lifetimes.push({ seconds: maxExpiry, label: 'As long as this server allows' });
+export default function Send(props: Props) {
+    const fragment = useFragment();
+    if (props.dropbox !== undefined && fragment === '') {
+        return (
+            <Layout
+                title="This link is incomplete"
+                intro="The part after the # is missing, and files can’t be sent to this dropbox without it. Copy the whole link, or ask its owner for it again."
+            >
+                <Head title="Incomplete link" />
+            </Layout>
+        );
     }
+
+    return <SendFiles key={fragment} {...props} fragment={fragment} />;
+}
+
+function SendFiles({ maxSize, maxExpiry, needsUploadToken, dropbox, fragment }: Props & { fragment: string }) {
+    const toDropbox = dropbox !== undefined;
 
     const [state, setState] = useState<State>({ step: 'choosing' });
     const [files, setFiles] = useState<SourceFile[]>([]);
-    const [expiresIn, setExpiresIn] = useState(
-        () => lifetimes.findLast(({ seconds }) => seconds <= 7 * DAY)?.seconds ?? maxExpiry,
-    );
+    const [expiresIn, setExpiresIn] = useState(() => defaultLifetime(maxExpiry));
     const [maxDownloads, setMaxDownloads] = useState<number | null>(null);
     const [passphrase, setPassphrase] = useState('');
     const [uploadToken, setUploadToken] = useState('');
@@ -81,9 +87,10 @@ export default function Send({ maxSize, maxExpiry, needsUploadToken }: Props) {
             options: {
                 files,
                 expiresIn,
-                maxDownloads,
-                passphrase: passphrase || null,
+                maxDownloads: toDropbox ? null : maxDownloads,
+                passphrase: toDropbox ? null : passphrase || null,
                 uploadToken: uploadToken.trim() || null,
+                dropbox: toDropbox ? { id: dropbox, fragment } : null,
             },
         });
     };
@@ -95,6 +102,9 @@ export default function Send({ maxSize, maxExpiry, needsUploadToken }: Props) {
     };
 
     if (state.step === 'sent') {
+        if (toDropbox) {
+            return <SentToDropbox share={state.share} onStartOver={startOver} />;
+        }
         return <SentShare share={state.share} hasPassphrase={passphrase !== ''} onStartOver={startOver} />;
     }
 
@@ -114,10 +124,14 @@ export default function Send({ maxSize, maxExpiry, needsUploadToken }: Props) {
 
     return (
         <Layout
-            title="Send files that only the recipient can open"
-            intro="They’re encrypted in your browser before they’re uploaded. The key is in the link you share, and this server never sees it."
+            title={toDropbox ? 'Send files to this dropbox' : 'Send files that only the recipient can open'}
+            intro={
+                toDropbox
+                    ? 'They’re encrypted in your browser before they’re uploaded, so that only the dropbox’s owner can open them. Not even you can, once they’re sent.'
+                    : 'They’re encrypted in your browser before they’re uploaded. The key is in the link you share, and this server never sees it.'
+            }
         >
-            <Head title="" />
+            <Head title={toDropbox ? 'Send to a dropbox' : ''} />
             <form
                 className="space-y-6"
                 onSubmit={(event) => {
@@ -138,41 +152,45 @@ export default function Send({ maxSize, maxExpiry, needsUploadToken }: Props) {
 
                 {files.length > 0 && (
                     <>
-                        <div className="grid gap-6 sm:grid-cols-2">
-                            <Select
-                                label="Expires after"
-                                value={String(expiresIn)}
-                                onValueChange={(value) => setExpiresIn(Number(value))}
-                            >
-                                {lifetimes.map(({ seconds, label }) => (
-                                    <Select.Option key={seconds} value={seconds}>
-                                        {label}
-                                    </Select.Option>
-                                ))}
-                            </Select>
-                            <Select
-                                label="Download limit"
-                                value={String(maxDownloads ?? '')}
-                                onValueChange={(value) => setMaxDownloads(Number(value) || null)}
-                            >
-                                <Select.Option value="">No limit</Select.Option>
-                                {DOWNLOAD_LIMITS.map((limit) => (
-                                    <Select.Option key={limit} value={limit}>
-                                        {limit === 1 ? '1 download' : `${limit} downloads`}
-                                    </Select.Option>
-                                ))}
-                            </Select>
-                        </div>
-                        <Input
-                            label="Passphrase"
-                            badge="Optional"
-                            descriptionTrailing="Recipients need it as well as the link. Send it to them separately."
-                            value={passphrase}
-                            autoComplete="off"
-                            autoCapitalize="none"
-                            spellCheck={false}
-                            onValueChange={setPassphrase}
-                        />
+                        {!toDropbox && (
+                            <>
+                                <div className="grid gap-6 sm:grid-cols-2">
+                                    <Select
+                                        label="Expires after"
+                                        value={String(expiresIn)}
+                                        onValueChange={(value) => setExpiresIn(Number(value))}
+                                    >
+                                        {lifetimes(maxExpiry).map(({ seconds, label }) => (
+                                            <Select.Option key={seconds} value={seconds}>
+                                                {label}
+                                            </Select.Option>
+                                        ))}
+                                    </Select>
+                                    <Select
+                                        label="Download limit"
+                                        value={String(maxDownloads ?? '')}
+                                        onValueChange={(value) => setMaxDownloads(Number(value) || null)}
+                                    >
+                                        <Select.Option value="">No limit</Select.Option>
+                                        {DOWNLOAD_LIMITS.map((limit) => (
+                                            <Select.Option key={limit} value={limit}>
+                                                {limit === 1 ? '1 download' : `${limit} downloads`}
+                                            </Select.Option>
+                                        ))}
+                                    </Select>
+                                </div>
+                                <Input
+                                    label="Passphrase"
+                                    badge="Optional"
+                                    descriptionTrailing="Recipients need it as well as the link. Send it to them separately."
+                                    value={passphrase}
+                                    autoComplete="off"
+                                    autoCapitalize="none"
+                                    spellCheck={false}
+                                    onValueChange={setPassphrase}
+                                />
+                            </>
+                        )}
                         {needsUploadToken && (
                             <Input
                                 label="Upload token"
@@ -203,7 +221,15 @@ export default function Send({ maxSize, maxExpiry, needsUploadToken }: Props) {
                     </>
                 )}
             </form>
-            {files.length === 0 && <Features maxSize={maxSize} maxExpiry={maxExpiry} />}
+            {files.length === 0 && !toDropbox && (
+                <>
+                    <Text>
+                        Want files from someone else? <Link href="/dropbox">Create a dropbox</Link> and give them its
+                        link.
+                    </Text>
+                    <Features maxSize={maxSize} maxExpiry={maxExpiry} />
+                </>
+            )}
         </Layout>
     );
 }
@@ -246,6 +272,25 @@ function SentShare({
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <Text>To delete the files early, save the delete link for yourself.</Text>
                 <CopyButton label="Copy delete link" text={`${address}#delete.${share.ownerToken}`} />
+            </div>
+        </Layout>
+    );
+}
+
+function SentToDropbox({ share, onStartOver }: { share: Sent; onStartOver: () => void }) {
+    const deleteLink = `${window.location.origin}/s/${share.id}#delete.${share.ownerToken}`;
+
+    return (
+        <Layout title="Your files are sent" intro="Only the dropbox’s owner can open them.">
+            <Head title="Sent" />
+            <div className="flex flex-wrap gap-3">
+                <Button variant="primary" onClick={onStartOver}>
+                    Send more files
+                </Button>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <Text>To take the files back, save the delete link for yourself.</Text>
+                <CopyButton label="Copy delete link" text={deleteLink} />
             </div>
         </Layout>
     );

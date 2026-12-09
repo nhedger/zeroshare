@@ -24,6 +24,8 @@ pub struct Share {
     pub access_hash: String,
     #[serde(skip)]
     pub owner_hash: String,
+    pub dropbox_id: Option<u64>,
+    pub sealed_secret: Option<String>,
     pub max_downloads: Option<i64>,
     #[default]
     pub downloads: i64,

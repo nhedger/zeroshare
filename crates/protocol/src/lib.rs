@@ -16,6 +16,9 @@ pub const MAX_PARTS_PER_REQUEST: usize = 100;
 /// Longest accepted manifest, in base64 characters.
 pub const MAX_MANIFEST_LENGTH: usize = 1024 * 1024;
 
+/// Bytes in a share secret sealed to a dropbox: an X25519 public key, a secret, and a tag.
+pub const SEALED_SECRET_SIZE: usize = 32 + 16 + 16;
+
 /// The body of `POST /api/shares`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CreateShare {
@@ -31,6 +34,14 @@ pub struct CreateShare {
     pub expires_in: u64,
     /// How many downloads to allow, or `None` for no limit.
     pub max_downloads: Option<u32>,
+    /// The dropbox to upload to, whose upload token then authorizes the request instead.
+    ///
+    /// Its uploads last as long as it does, and have no download limit.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dropbox: Option<String>,
+    /// For a dropbox, the share's secret sealed to its public key, in standard base64.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sealed_secret: Option<String>,
 }
 
 /// The response to `POST /api/shares`.
@@ -94,4 +105,62 @@ pub struct ShareDetails {
 pub struct Download {
     /// A temporary URL to `GET` the encrypted content from.
     pub url: String,
+}
+
+/// The body of `POST /api/dropboxes`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CreateDropbox {
+    /// The dropbox's X25519 public key, in unpadded URL-safe base64.
+    pub public_key: String,
+    /// The hash of the token that senders present to upload.
+    pub upload_hash: TokenHash,
+    /// The hash of the token that the owner presents to list, download, and delete.
+    pub owner_hash: TokenHash,
+    /// Seconds until the dropbox and everything in it expire.
+    pub expires_in: u64,
+    /// Where to send a note when something arrives.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub email: Option<String>,
+}
+
+/// The response to `POST /api/dropboxes`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CreatedDropbox {
+    /// The dropbox's public identifier.
+    pub id: String,
+    /// When the dropbox expires, in RFC 3339 format.
+    pub expires_at: String,
+}
+
+/// The response to `GET /api/dropboxes/{id}`, for senders.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct DropboxDetails {
+    /// The key to seal each upload's secret to, which senders check against their link.
+    pub public_key: String,
+    /// When the dropbox expires, in RFC 3339 format.
+    pub expires_at: String,
+}
+
+/// The response to `GET /api/dropboxes/{id}/uploads`, for the owner.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct DropboxContents {
+    /// When the dropbox expires, in RFC 3339 format.
+    pub expires_at: String,
+    /// Whether the owner gets an email when something arrives.
+    pub notifies: bool,
+    /// Finished uploads, oldest first.
+    pub uploads: Vec<DropboxUpload>,
+}
+
+/// One finished upload to a dropbox, which is a share of its own.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct DropboxUpload {
+    /// The share's identifier.
+    pub id: String,
+    /// The share's secret, sealed to the dropbox's public key, in standard base64.
+    pub sealed_secret: String,
+    /// The encrypted content's size in bytes.
+    pub size: u64,
+    /// When the upload started, in RFC 3339 format.
+    pub created_at: String,
 }

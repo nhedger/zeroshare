@@ -55,19 +55,18 @@ impl ShareSecret {
     /// Encodes the secret for a URL fragment. [`FromStr`] reverses it.
     #[must_use]
     pub fn to_fragment(&self) -> String {
-        let protection = match self.protection {
-            Protection::Link => 0,
-            Protection::LinkAndPassphrase => 1,
-        };
-        let mut encoded = Zeroizing::new([0; SECRET_SIZE + 1]);
-        encoded[..SECRET_SIZE].copy_from_slice(self.bytes.as_slice());
-        encoded[SECRET_SIZE] = (VERSION << 1 | protection) << 4;
+        encode_fragment(&self.bytes, self.protection)
+    }
 
-        let mut fragment = URL_SAFE_NO_PAD.encode(encoded.as_slice());
-        // The last byte's low bits are zero, so the character after these is always `A`.
-        fragment.truncate(FRAGMENT_LENGTH);
+    pub(crate) fn from_bytes(bytes: [u8; SECRET_SIZE], protection: Protection) -> Self {
+        Self {
+            bytes: Zeroizing::new(bytes),
+            protection,
+        }
+    }
 
-        fragment
+    pub(crate) fn bytes(&self) -> &[u8; SECRET_SIZE] {
+        &self.bytes
     }
 
     /// Derives the share's keys. With a passphrase this deliberately takes a noticeable time.
@@ -92,36 +91,57 @@ impl FromStr for ShareSecret {
     type Err = CryptoError;
 
     fn from_str(fragment: &str) -> Result<Self, Self::Err> {
-        if fragment.len() != FRAGMENT_LENGTH {
-            return Err(CryptoError::MalformedSecret);
-        }
-        let padded = Zeroizing::new(format!("{fragment}A"));
-        let decoded = URL_SAFE_NO_PAD
-            .decode(padded.as_bytes())
-            .map(Zeroizing::new)
-            .map_err(|_| CryptoError::MalformedSecret)?;
-        let (secret, &[settings]) = decoded
-            .split_first_chunk::<SECRET_SIZE>()
-            .ok_or(CryptoError::MalformedSecret)?
-        else {
-            return Err(CryptoError::MalformedSecret);
-        };
+        let (bytes, protection) = decode_fragment(fragment)?;
 
-        let version = settings >> 5;
-        if version != VERSION {
-            return Err(CryptoError::UnsupportedVersion(version));
-        }
-        let protection = if settings >> 4 & 1 == 0 {
-            Protection::Link
-        } else {
-            Protection::LinkAndPassphrase
-        };
-
-        Ok(Self {
-            bytes: Zeroizing::new(*secret),
-            protection,
-        })
+        Ok(Self { bytes, protection })
     }
+}
+
+/// Encodes 16 bytes, the format's version, and a protection for a URL fragment.
+pub(crate) fn encode_fragment(bytes: &[u8; SECRET_SIZE], protection: Protection) -> String {
+    let protection = match protection {
+        Protection::Link => 0,
+        Protection::LinkAndPassphrase => 1,
+    };
+    let mut encoded = Zeroizing::new([0; SECRET_SIZE + 1]);
+    encoded[..SECRET_SIZE].copy_from_slice(bytes);
+    encoded[SECRET_SIZE] = (VERSION << 1 | protection) << 4;
+
+    let mut fragment = URL_SAFE_NO_PAD.encode(encoded.as_slice());
+    // The last byte's low bits are zero, so the character after these is always `A`.
+    fragment.truncate(FRAGMENT_LENGTH);
+
+    fragment
+}
+
+/// Reverses [`encode_fragment`].
+pub(crate) fn decode_fragment(fragment: &str) -> Result<(Zeroizing<[u8; SECRET_SIZE]>, Protection), CryptoError> {
+    if fragment.len() != FRAGMENT_LENGTH {
+        return Err(CryptoError::MalformedSecret);
+    }
+    let padded = Zeroizing::new(format!("{fragment}A"));
+    let decoded = URL_SAFE_NO_PAD
+        .decode(padded.as_bytes())
+        .map(Zeroizing::new)
+        .map_err(|_| CryptoError::MalformedSecret)?;
+    let (bytes, &[settings]) = decoded
+        .split_first_chunk::<SECRET_SIZE>()
+        .ok_or(CryptoError::MalformedSecret)?
+    else {
+        return Err(CryptoError::MalformedSecret);
+    };
+
+    let version = settings >> 5;
+    if version != VERSION {
+        return Err(CryptoError::UnsupportedVersion(version));
+    }
+    let protection = if settings >> 4 & 1 == 0 {
+        Protection::Link
+    } else {
+        Protection::LinkAndPassphrase
+    };
+
+    Ok((Zeroizing::new(*bytes), protection))
 }
 
 impl fmt::Debug for ShareSecret {

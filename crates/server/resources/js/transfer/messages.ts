@@ -15,6 +15,24 @@ export interface SendOptions {
     maxDownloads: number | null;
     passphrase: string | null;
     uploadToken: string | null;
+    /** Sends to a dropbox instead, using its upload link. */
+    dropbox: { id: string; fragment: string } | null;
+}
+
+export interface DropboxOptions {
+    /** In seconds. */
+    expiresIn: number;
+    passphrase: string | null;
+    email: string | null;
+    uploadToken: string | null;
+}
+
+/** An upload in a dropbox, which is a share of its own. */
+export interface DropboxUpload {
+    id: string;
+    fragment: string;
+    createdAt: string;
+    manifest: Manifest;
 }
 
 /** What the page asks the worker to do. */
@@ -22,6 +40,8 @@ export type Command =
     | { type: 'send'; options: SendOptions }
     | { type: 'open'; id: string; fragment: string; passphrase: string | null }
     | { type: 'download' }
+    | { type: 'create-dropbox'; options: DropboxOptions }
+    | { type: 'open-dropbox'; id: string; fragment: string; passphrase: string | null }
     | { type: 'cancel' };
 
 /** What the worker needs the page to do, because workers can't reach service workers. */
@@ -32,6 +52,14 @@ export type Report =
     | { type: 'progress'; done: number; total: number }
     | { type: 'sent'; id: string; fragment: string; ownerToken: string; expiresAt: string }
     | { type: 'passphrase-needed' }
+    | { type: 'dropbox-created'; id: string; uploadFragment: string; ownerFragment: string; expiresAt: string }
+    | {
+          type: 'dropbox-opened';
+          ownerToken: string;
+          expiresAt: string;
+          notifies: boolean;
+          uploads: DropboxUpload[];
+      }
     | { type: 'opened'; manifest: Manifest; expiresAt: string; downloadsLeft: number | null }
     | { type: 'download-started' }
     /** Without a file, the browser has saved it already. */

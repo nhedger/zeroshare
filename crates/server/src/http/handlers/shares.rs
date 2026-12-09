@@ -4,10 +4,11 @@ use laravel::http::Created;
 use laravel::http::NoContent;
 use laravel::model::create;
 use laravel::prelude::*;
+use laravel::time::Timestamp;
 use laravel::validation::ValidRequest;
-use zeroshare_protocol::{CreatedShare, MAX_MANIFEST_LENGTH, ShareDetails, Token, TokenHash, part_size};
+use zeroshare_protocol::{CreatedShare, MAX_MANIFEST_LENGTH, SEALED_SECRET_SIZE, ShareDetails, TokenHash, part_size};
 
-use super::{find_available, find_owned};
+use super::{authorize_upload, find_available, find_dropbox_for_sender, find_owned};
 use crate::config::Shares;
 use crate::models::{Share, ShareStatus, share_id};
 use crate::services::ObjectStore;
@@ -28,6 +29,16 @@ pub struct NewShare {
     expires_in: u64,
     #[validate(min_value(1))]
     max_downloads: Option<u32>,
+    dropbox: Option<String>,
+    sealed_secret: Option<String>,
+}
+
+/// Where a new share goes, and the rules it follows there.
+struct Destination {
+    dropbox_id: Option<u64>,
+    sealed_secret: Option<String>,
+    max_downloads: Option<i64>,
+    expires_at: Timestamp,
 }
 
 pub async fn store(
@@ -37,8 +48,8 @@ pub async fn store(
     let (input, request) = input.into_parts();
     let config = laravel::config();
     let limits = config.section::<Shares>();
-    authorize_upload(limits, &request)?;
     check_limits(&input, limits)?;
+    let destination = destination(&input, &request, limits).await?;
 
     let key = new_object_key()?;
     let upload_id = store.start_upload(&key).await?;
@@ -50,10 +61,10 @@ pub async fn store(
         upload_id: upload_id.clone(),
         access_hash: input.access_hash,
         owner_hash: input.owner_hash,
-        max_downloads: input.max_downloads.map(i64::from),
-        expires_at: laravel::now()
-            .plus(i64::try_from(input.expires_in)?.seconds())
-            .timestamp(),
+        dropbox_id: destination.dropbox_id,
+        sealed_secret: destination.sealed_secret,
+        max_downloads: destination.max_downloads,
+        expires_at: destination.expires_at,
     })
     .await;
 
@@ -94,15 +105,6 @@ pub async fn destroy(
     Ok(NoContent)
 }
 
-fn authorize_upload(limits: &Shares, request: &Request) -> laravel::Result<()> {
-    let Some(expected) = &limits.upload_token else {
-        return Ok(());
-    };
-    let presented = request.bearer_token().and_then(|token| token.parse::<Token>().ok());
-    let expected: Token = expected.parse()?;
-    laravel::abort_if(!presented.is_some_and(|token| expected.hash().matches(&token)), 401)
-}
-
 fn check_limits(input: &NewShare, limits: &Shares) -> laravel::Result<()> {
     if input.size > limits.max_size {
         laravel::abort!(422, "Shares may be at most {} bytes.", limits.max_size);
@@ -121,6 +123,40 @@ fn check_limits(input: &NewShare, limits: &Shares) -> laravel::Result<()> {
     }
 
     Ok(())
+}
+
+/// Uploads to a dropbox take its upload token and last as long as it does. Others take the server's.
+async fn destination(input: &NewShare, request: &Request, limits: &Shares) -> laravel::Result<Destination> {
+    let Some(dropbox) = &input.dropbox else {
+        laravel::abort_if(input.sealed_secret.is_some(), 422)?;
+        authorize_upload(limits, request)?;
+
+        return Ok(Destination {
+            dropbox_id: None,
+            sealed_secret: None,
+            max_downloads: input.max_downloads.map(i64::from),
+            expires_at: laravel::now()
+                .plus(i64::try_from(input.expires_in)?.seconds())
+                .timestamp(),
+        });
+    };
+
+    let dropbox = find_dropbox_for_sender(dropbox, request).await?;
+    let sealed_secret = input.sealed_secret.clone().filter(|sealed| {
+        STANDARD
+            .decode(sealed)
+            .is_ok_and(|bytes| bytes.len() == SEALED_SECRET_SIZE)
+    });
+    let Some(sealed_secret) = sealed_secret else {
+        laravel::abort!(422, "Uploads to a dropbox need the share's sealed secret.");
+    };
+
+    Ok(Destination {
+        dropbox_id: Some(dropbox.id),
+        sealed_secret: Some(sealed_secret),
+        max_downloads: None,
+        expires_at: dropbox.expires_at,
+    })
 }
 
 /// Generates a key that no other object has, even if share numbers ever start over.

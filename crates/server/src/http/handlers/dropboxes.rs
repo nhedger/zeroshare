@@ -1,0 +1,84 @@
+use base64::Engine;
+use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+use laravel::http::{Created, NoContent};
+use laravel::model::create;
+use laravel::prelude::*;
+use laravel::validation::ValidRequest;
+use zeroshare_protocol::{CreatedDropbox, DropboxDetails, TokenHash};
+
+use super::{authorize_upload, find_dropbox_for_sender, find_owned_dropbox};
+use crate::config::Shares;
+use crate::dropboxes;
+use crate::models::{Dropbox, share_id};
+use crate::services::ObjectStore;
+
+#[laravel::input]
+#[validate(anyone)]
+pub struct NewDropbox {
+    #[validate(required)]
+    public_key: String,
+    #[validate(required)]
+    upload_hash: String,
+    #[validate(required)]
+    owner_hash: String,
+    #[validate(min_value(60))]
+    expires_in: u64,
+    #[validate(email, max_length(254))]
+    email: Option<String>,
+}
+
+pub async fn store(input: ValidRequest<NewDropbox>) -> laravel::Result<Created<CreatedDropbox>> {
+    let (input, request) = input.into_parts();
+    let config = laravel::config();
+    let limits = config.section::<Shares>();
+    authorize_upload(limits, &request)?;
+
+    if input.expires_in > limits.max_expiry {
+        laravel::abort!(422, "Dropboxes may last at most {} seconds.", limits.max_expiry);
+    }
+    let is_key = URL_SAFE_NO_PAD
+        .decode(&input.public_key)
+        .is_ok_and(|bytes| bytes.len() == 32);
+    let are_hashes = [&input.upload_hash, &input.owner_hash]
+        .iter()
+        .all(|hash| hash.parse::<TokenHash>().is_ok());
+    if !is_key || !are_hashes {
+        laravel::abort!(422, "The public key or token hashes are malformed.");
+    }
+
+    let dropbox = create!(Dropbox {
+        public_key: input.public_key,
+        upload_hash: input.upload_hash,
+        owner_hash: input.owner_hash,
+        email: input.email.filter(|email| !email.is_empty()),
+        expires_at: laravel::now()
+            .plus(i64::try_from(input.expires_in)?.seconds())
+            .timestamp(),
+    })
+    .await?;
+
+    Ok(Created(CreatedDropbox {
+        id: share_id::encode(dropbox.id)?,
+        expires_at: dropbox.expires_at.to_string(),
+    }))
+}
+
+pub async fn show(Params(id): Params<String>, request: Request) -> laravel::Result<Json<DropboxDetails>> {
+    let dropbox = find_dropbox_for_sender(&id, &request).await?;
+
+    Ok(Json(DropboxDetails {
+        expires_at: dropbox.expires_at.to_string(),
+        public_key: dropbox.public_key,
+    }))
+}
+
+pub async fn destroy(
+    Params(id): Params<String>,
+    store: Inject<ObjectStore>,
+    request: Request,
+) -> laravel::Result<NoContent> {
+    let dropbox = find_owned_dropbox(&id, &request).await?;
+    dropboxes::remove(dropbox, &store).await?;
+
+    Ok(NoContent)
+}

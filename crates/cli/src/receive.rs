@@ -18,18 +18,9 @@ use crate::progress_bar;
 /// Downloads a share into `output` and returns the paths it saved.
 pub async fn receive(link: &ShareLink, passphrase: Option<&str>, output: &Path) -> Result<Vec<PathBuf>> {
     let api = Api::new(link.server.clone())?;
-    let keys = link.secret.derive_keys(passphrase)?;
+    let (manifest, keys, size) = manifest(&api, link, passphrase).await?;
     let access = Token::from(*keys.access_token());
-
-    let details = api.details(&link.id, &access).await?;
-    let manifest = keys.open_manifest(&STANDARD.decode(details.manifest)?)?;
-    let manifest: Manifest = serde_json::from_slice(&manifest).context("the share's manifest is invalid")?;
-    manifest.validate()?;
     let plaintext_size = manifest.size()?;
-    ensure!(
-        encrypted_size(plaintext_size) == details.size,
-        "the stored content doesn't match the share's manifest"
-    );
 
     // Anything that can fail locally should fail before this uses up a download.
     let writer = Writer::create(&manifest, output)?;
@@ -42,7 +33,22 @@ pub async fn receive(link: &ShareLink, passphrase: Option<&str>, output: &Path) 
         chunks: chunk_count(plaintext_size),
     };
 
-    download(&api, &url, details.size, decryptor).await
+    download(&api, &url, size, decryptor).await
+}
+
+/// Fetches and checks a share's file list, and returns it with the share's keys and encrypted size.
+pub async fn manifest(api: &Api, link: &ShareLink, passphrase: Option<&str>) -> Result<(Manifest, ShareKeys, u64)> {
+    let keys = link.secret.derive_keys(passphrase)?;
+    let details = api.details(&link.id, &Token::from(*keys.access_token())).await?;
+    let manifest = keys.open_manifest(&STANDARD.decode(details.manifest)?)?;
+    let manifest: Manifest = serde_json::from_slice(&manifest).context("the share's manifest is invalid")?;
+    manifest.validate()?;
+    ensure!(
+        encrypted_size(manifest.size()?) == details.size,
+        "the stored content doesn't match the share's manifest"
+    );
+
+    Ok((manifest, keys, details.size))
 }
 
 /// Streams the content through the decryptor, resuming where it stopped when the connection drops.

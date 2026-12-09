@@ -8,7 +8,7 @@ A Laravel for Rust API that opens multipart uploads, signs bucket URLs, and trac
 - `src/routes/` — Route definitions and rate limits (`web.rs`, `api.rs`).
 - `src/http/handlers/` — Request handlers organized by resource.
 - `src/services/object_store.rs` — The bucket. Uses the AWS SDK, because Laravel's disks can't presign multipart uploads.
-- `src/shares.rs` — Removing and pruning shares.
+- `src/shares.rs`, `src/dropboxes.rs` — Removing and pruning shares and dropboxes, and emailing dropbox owners (`src/mail.rs`).
 - `src/models/` — Database models.
 - `src/config/` — Application configuration structs.
 - `src/http/middleware/` — The content security policy and Inertia.

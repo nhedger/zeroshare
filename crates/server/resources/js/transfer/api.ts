@@ -9,6 +9,32 @@ export interface NewShare {
     owner_hash: string;
     expires_in: number;
     max_downloads: number | null;
+    dropbox?: string;
+    sealed_secret?: string;
+}
+
+export interface NewDropbox {
+    public_key: string;
+    upload_hash: string;
+    owner_hash: string;
+    expires_in: number;
+    email: string | null;
+}
+
+export interface CreatedDropbox {
+    id: string;
+    expires_at: string;
+}
+
+export interface DropboxDetails {
+    public_key: string;
+    expires_at: string;
+}
+
+export interface DropboxContents {
+    expires_at: string;
+    notifies: boolean;
+    uploads: { id: string; sealed_secret: string; size: number; created_at: string }[];
 }
 
 export interface CreatedShare {
@@ -35,11 +61,13 @@ export async function createShare(
     uploadToken: string | null,
     signal: AbortSignal,
 ): Promise<CreatedShare> {
-    return (await (await call('POST', '', uploadToken, signal, share)).json()) as CreatedShare;
+    return (await (await call('POST', 'shares', uploadToken, signal, share)).json()) as CreatedShare;
 }
 
 export async function signPart(id: string, owner: string, number: number, signal: AbortSignal): Promise<string> {
-    const response = await retrying(signal, () => call('POST', `/${id}/parts`, owner, signal, { numbers: [number] }));
+    const response = await retrying(signal, () =>
+        call('POST', `shares/${id}/parts`, owner, signal, { numbers: [number] }),
+    );
     const part = ((await response.json()) as { number: number; url: string }[]).find((part) => part.number === number);
     if (!part) {
         throw new Error(`The server didn't sign part ${number}.`);
@@ -54,25 +82,53 @@ export async function completeShare(
     parts: UploadedPart[],
     signal: AbortSignal,
 ): Promise<void> {
-    await retrying(signal, () => call('POST', `/${id}/completion`, owner, signal, { parts }));
+    await retrying(signal, () => call('POST', `shares/${id}/completion`, owner, signal, { parts }));
 }
 
 export async function showShare(id: string, access: string, signal: AbortSignal): Promise<ShareDetails> {
-    const response = await retrying(signal, () => call('GET', `/${id}`, access, signal));
+    const response = await retrying(signal, () => call('GET', `shares/${id}`, access, signal));
 
     return (await response.json()) as ShareDetails;
 }
 
 /** Uses up one of the share's downloads. This isn't retried, so that it uses up only one. */
 export async function startDownload(id: string, access: string, signal: AbortSignal): Promise<string> {
-    const response = await call('POST', `/${id}/downloads`, access, signal);
+    const response = await call('POST', `shares/${id}/downloads`, access, signal);
 
     return ((await response.json()) as { url: string }).url;
 }
 
 export async function deleteShare(id: string, owner: string): Promise<void> {
     const { signal } = new AbortController();
-    await retrying(signal, () => call('DELETE', `/${id}`, owner, signal));
+    await retrying(signal, () => call('DELETE', `shares/${id}`, owner, signal));
+}
+
+/** Creates a dropbox. This isn't retried, because a lost response would leave a second one. */
+export async function createDropbox(
+    dropbox: NewDropbox,
+    uploadToken: string | null,
+    signal: AbortSignal,
+): Promise<CreatedDropbox> {
+    return (await (await call('POST', 'dropboxes', uploadToken, signal, dropbox)).json()) as CreatedDropbox;
+}
+
+export async function showDropbox(id: string, upload: string, signal: AbortSignal): Promise<DropboxDetails> {
+    const response = await retrying(signal, () => call('GET', `dropboxes/${id}`, upload, signal));
+
+    return (await response.json()) as DropboxDetails;
+}
+
+export async function dropboxContents(id: string, owner: string, signal: AbortSignal): Promise<DropboxContents> {
+    const response = await retrying(signal, () => call('GET', `dropboxes/${id}/uploads`, owner, signal));
+
+    return (await response.json()) as DropboxContents;
+}
+
+/** Deletes a dropbox with everything in it, or only one of its uploads. */
+export async function deleteDropbox(id: string, owner: string, upload?: string): Promise<void> {
+    const { signal } = new AbortController();
+    const path = upload === undefined ? `dropboxes/${id}` : `dropboxes/${id}/uploads/${upload}`;
+    await retrying(signal, () => call('DELETE', path, owner, signal));
 }
 
 async function call(
@@ -92,7 +148,7 @@ async function call(
 
     let response: Response;
     try {
-        response = await fetch(`/api/shares${path}`, {
+        response = await fetch(`/api/${path}`, {
             method,
             headers,
             signal,
@@ -112,7 +168,7 @@ async function call(
 async function failure(response: Response): Promise<Error> {
     if (response.status === 404) {
         return new Error(
-            'This share isn’t available. It may have expired, run out of downloads or been deleted, or the link or passphrase is wrong.',
+            'This link doesn’t work anymore. What it points to may have expired, run out of downloads or been deleted, or the link or passphrase is wrong.',
         );
     }
     if (response.status === 401) {
