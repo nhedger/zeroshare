@@ -24,11 +24,10 @@ pub async fn store(
     .await?;
     laravel::abort_if(claimed == 0, 404)?;
 
-    let seconds_left = share.expires_at.as_second() - laravel::now().timestamp().as_second();
-    let lifetime = seconds_left.clamp(1, DOWNLOAD_URL_HOURS * 60 * 60);
-    let url = store
-        .download_url(&share.object_key, Duration::from_secs(lifetime.unsigned_abs()))
-        .await?;
+    // A download that starts just before the share expires may still finish, and resume, with this
+    // URL: the files are kept as long as it works.
+    let lifetime = Duration::from_secs(DOWNLOAD_URL_HOURS.unsigned_abs() * 60 * 60);
+    let url = store.download_url(&share.object_key, lifetime).await?;
 
     Ok(Json(Download { url }))
 }

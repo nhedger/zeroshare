@@ -27,6 +27,7 @@ export default defineConfig({
         tailwindcss(),
     ]),
     worker: { format: 'es' },
+    test: { setupFiles: ['resources/js/test-setup.ts'] },
     server: {
         host: 'localhost',
         // The app writes to storage/, which isn't a change to the frontend.

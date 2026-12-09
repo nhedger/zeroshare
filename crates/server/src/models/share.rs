@@ -25,8 +25,13 @@ pub struct Share {
     #[serde(skip)]
     pub owner_hash: String,
     pub dropbox_id: Option<u64>,
+    pub user_id: Option<u64>,
     pub sealed_secret: Option<String>,
     pub max_downloads: Option<i64>,
+    /// Given by a signed-in sender to find the share in their history. Not encrypted.
+    pub title: Option<String>,
+    /// When the sender cleared it from their history.
+    pub cleared_at: Option<Timestamp>,
     #[default]
     pub downloads: i64,
     pub expires_at: Timestamp,

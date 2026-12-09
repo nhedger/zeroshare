@@ -89,8 +89,14 @@ struct CreateDropboxArgs {
     /// Get an email when something arrives, at most once an hour. The server stores this address.
     #[arg(long)]
     email: Option<String>,
-    /// The server's upload token, if it needs one.
-    #[arg(long, env = "ZEROSHARE_UPLOAD_TOKEN", hide_env_values = true)]
+    /// Your account's token, or the server's upload token, if it needs one.
+    #[arg(
+        long = "token",
+        visible_alias = "upload-token",
+        value_name = "TOKEN",
+        env = "ZEROSHARE_TOKEN",
+        hide_env_values = true
+    )]
     upload_token: Option<String>,
 }
 
@@ -114,8 +120,14 @@ struct SendArgs {
     /// Also require a passphrase, read from `ZEROSHARE_PASSPHRASE` or a prompt.
     #[arg(long)]
     passphrase: bool,
-    /// The server's upload token, if it needs one.
-    #[arg(long, env = "ZEROSHARE_UPLOAD_TOKEN", hide_env_values = true)]
+    /// Your account's token, or the server's upload token, if it needs one.
+    #[arg(
+        long = "token",
+        visible_alias = "upload-token",
+        value_name = "TOKEN",
+        env = "ZEROSHARE_TOKEN",
+        hide_env_values = true
+    )]
     upload_token: Option<String>,
 }
 
@@ -239,10 +251,12 @@ fn owner_passphrase(link: &DropboxOwnerLink) -> Result<Option<String>> {
     }
 }
 
+/// Reads the token, falling back to `ZEROSHARE_UPLOAD_TOKEN`, which older versions read.
 fn parse_upload_token(token: Option<String>) -> Result<Option<Token>> {
     token
+        .or_else(|| std::env::var("ZEROSHARE_UPLOAD_TOKEN").ok())
         .filter(|token| !token.is_empty())
-        .map(|token| token.parse::<Token>().context("the upload token is malformed"))
+        .map(|token| token.parse::<Token>().context("the token is malformed"))
         .transpose()
 }
 
@@ -303,8 +317,9 @@ fn progress_bar(length: u64) -> ProgressBar {
     if !io::stderr().is_terminal() {
         return ProgressBar::hidden();
     }
-    let style = ProgressStyle::with_template("{bar:30} {bytes}/{total_bytes} {bytes_per_sec} {eta}")
-        .expect("the progress template is valid");
+    let style =
+        ProgressStyle::with_template("{bar:30} {decimal_bytes}/{decimal_total_bytes} {decimal_bytes_per_sec} {eta}")
+            .expect("the progress template is valid");
 
     ProgressBar::new(length).with_style(style)
 }

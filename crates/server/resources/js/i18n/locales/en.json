@@ -1,0 +1,337 @@
+{
+    "common": {
+        "cancel": "Cancel",
+        "optional": "Optional",
+        "passphrase": "Passphrase",
+        "email": "Email",
+        "uploadToken": "Upload token",
+        "expiresAfter": "Expires after",
+        "delete": "Delete",
+        "download": "Download",
+        "downloadAsZip": "Download as ZIP",
+        "preparing": "Preparing",
+        "downloadingAndDecrypting": "Downloading and decrypting",
+        "savedAs": "Decrypted and saved as {{name}}.",
+        "signIn": "Sign in",
+        "signOut": "Sign out",
+        "sendMoreFiles": "Send more files",
+        "copyDeleteLink": "Copy delete link",
+        "openDropbox": "Open dropbox",
+        "deleted": "Deleted",
+        "cantBeOpened": "Can’t be opened",
+        "incompleteLink": "Incomplete link",
+        "linkIncomplete": "This link is incomplete",
+        "files_one": "{{n}} file",
+        "files_other": "{{n}} files"
+    },
+    "lifetimes": {
+        "max": "As long as this server allows"
+    },
+    "layout": {
+        "yourAccount": "Your account",
+        "account": "Account",
+        "poweredBy": "Powered by <brand>zeroshare</brand>",
+        "language": "Language",
+        "send": "Send",
+        "receive": "Receive"
+    },
+    "copy": {
+        "copied": "Copied",
+        "failed": "Couldn’t copy"
+    },
+    "dropZone": {
+        "dropHere": "Drop files or folders here, or",
+        "addFiles": "Add files",
+        "chooseFiles": "Choose files",
+        "addFolder": "Add a folder",
+        "chooseFolder": "Choose a folder",
+        "files": "Files",
+        "folder": "Folder"
+    },
+    "fileList": {
+        "label": "Files",
+        "remove": "Remove {{path}}",
+        "more_one": "and {{n}} more",
+        "more_other": "and {{n}} more"
+    },
+    "progress": {
+        "amount": "{{done}} of {{total}}"
+    },
+    "signInPrompt": {
+        "send": {
+            "cantYet": "Your account can’t send files yet. Confirm your email address, or ask this server’s operator whether they accept accounts for it.",
+            "signIn": "Sign in to send files. Anyone can still download, and send to dropboxes."
+        },
+        "createDropbox": {
+            "cantYet": "Your account can’t create a dropbox yet. Confirm your email address, or ask this server’s operator whether they accept accounts for it.",
+            "signIn": "Sign in to create a dropbox. Anyone can still download, and send to dropboxes."
+        }
+    },
+    "signInProviders": {
+        "or": "or continue with",
+        "continueWith": "Continue with {{name}}"
+    },
+    "features": {
+        "heading": "What you get",
+        "encrypted": {
+            "title": "End-to-end encrypted",
+            "text": "File names and contents are encrypted on your device. Only the link can decrypt them."
+        },
+        "folders": {
+            "title": "Whole folders, large files",
+            "text": "Send up to {{size}} at a time. Folders keep their structure."
+        },
+        "expiry": {
+            "title": "Gone when you want",
+            "text": "Files expire after {{duration}} at most. You can also delete them early with a private link."
+        },
+        "downloadLimits": {
+            "title": "Download limits",
+            "text": "Stop the link from working after one download, or after as many as you choose."
+        },
+        "passphrase": {
+            "title": "Optional passphrase",
+            "text": "Add a second lock, so that a leaked link isn’t enough to open your files."
+        },
+        "terminal": {
+            "title": "Works in the terminal",
+            "text": "Send and receive with the zeroshare command. Its links open here, and the other way around."
+        }
+    },
+    "send": {
+        "incompleteIntro": "The part after the # is missing, and files can’t be sent to this dropbox without it. Copy the whole link, or ask its owner for it again.",
+        "title": "Send files",
+        "intro": "Share files and folders with a link. They’re encrypted before they leave your device, so only people with the link can open them.",
+        "dropboxTitle": "Send files to this dropbox",
+        "dropboxIntro": "They’re encrypted in your browser before they’re uploaded, so that only the dropbox’s owner can open them. Not even you can, once they’re sent.",
+        "dropboxHeadTitle": "Send to a dropbox",
+        "sending": {
+            "title_one": "Sending {{n}} file",
+            "title_other": "Sending {{n}} files",
+            "headTitle": "Sending",
+            "intro": "Keep this page open until it’s done.",
+            "progress": "Encrypting and uploading"
+        },
+        "downloadLimit": "Download limit",
+        "noLimit": "No limit",
+        "downloads_one": "{{count}} download",
+        "downloads_other": "{{count}} downloads",
+        "passphraseDescription": "Recipients need it as well as the link. Send it to them separately.",
+        "uploadTokenDescription": "This server only accepts files from people who have one.",
+        "uploadTokenDescriptionWithAccounts": "This server only accepts files from people who have one, or who sign in.",
+        "tooLarge": "These files add up to {{size}}. This server accepts up to {{max}} at a time.",
+        "submit_one": "Send {{n}} file ({{size}})",
+        "submit_other": "Send {{n}} files ({{size}})",
+        "wantFiles": "Want files from someone else? <to>Create a dropbox</to> and give them its link.",
+        "titleBadge": "Optional · not encrypted",
+        "titleDescription": "Helps you find this in your history on other devices. This server can read it, so leave out anything private.",
+        "titleField": "Title"
+    },
+    "sent": {
+        "title": "Your link is ready",
+        "intro": "It works until {{date}}. Anyone with the link can open the files.",
+        "introWithPassphrase": "It works until {{date}}. Anyone with the link and the passphrase can open the files.",
+        "keyExplanation": "The highlighted part is the key. It isn’t stored anywhere else, so keep the whole link: nobody can recover it for you.",
+        "copyLink": "Copy link",
+        "deleteEarly": "To delete the files early, save the delete link for yourself.",
+        "dropbox": {
+            "title": "Your files are sent",
+            "intro": "Only the dropbox’s owner can open them.",
+            "headTitle": "Sent",
+            "takeBack": "To take the files back, save the delete link for yourself."
+        },
+        "inHistory": "You’ll also find this link and its delete link in <to>History</to>."
+    },
+    "receive": {
+        "incompleteIntro": "The part after the # is missing, and the files can’t be decrypted without it. Copy the whole link, or ask the sender for it again.",
+        "unavailableTitle": "These files can’t be opened",
+        "needsPassphrase": "These files need a passphrase",
+        "opening": "Opening the files",
+        "askSender": "Ask the sender for it if you don’t have it.",
+        "headTitle": "Shared files",
+        "openFiles": "Open files",
+        "title_one": "{{n}} file shared with you",
+        "title_other": "{{n}} files shared with you",
+        "downloadOne": "Download ({{size}})",
+        "downloadZip": "Download as ZIP ({{size}})",
+        "saveAgain": "Save again",
+        "limits": {
+            "until": "Available until {{date}}.",
+            "lastDownload": "This was the last download that the sender allowed.",
+            "more_one": "Available until {{date}}, for one more download.",
+            "more_other": "Available until {{date}}, for {{count}} more downloads."
+        },
+        "delete": {
+            "doneTitle": "The files are deleted",
+            "doneIntro": "Their link no longer works.",
+            "title": "Delete these files?",
+            "intro": "The link you shared will stop working. This can’t be undone, and doesn’t affect copies that were already downloaded.",
+            "headTitle": "Delete files",
+            "button": "Delete files"
+        }
+    },
+    "dropbox": {
+        "title": "Receive files",
+        "intro": "Get a link anyone can use to send you files. Only you can open what arrives.",
+        "expiresDescription": "Everything sent to it is deleted then too.",
+        "emailDescription": "Get a note when something arrives, at most once an hour. This server keeps the address until the dropbox expires.",
+        "uploadTokenDescription": "This server only accepts dropboxes from people who have one.",
+        "uploadTokenDescriptionWithAccounts": "This server only accepts dropboxes from people who have one, or who sign in.",
+        "create": "Create dropbox",
+        "created": {
+            "title": "Your dropbox is ready",
+            "intro": "It takes files until {{date}}, and everything in it is deleted then.",
+            "introWithEmail": "It takes files until {{date}}, and everything in it is deleted then. You’ll get an email when something arrives.",
+            "forSenders": "Give this link to the people who send you files",
+            "copyForSenders": "Copy link for senders",
+            "keepPrivate": "Keep this link to yourself",
+            "privateExplanation": "It opens what you receive. It isn’t stored anywhere else, so save it now: nobody can recover it for you.",
+            "copyPrivate": "Copy private link",
+            "warning": "Anyone with the private link can open your files. Don’t give it to senders."
+        },
+        "titleDescription": "Helps you find it in your account. This server can read it, so leave out anything private.",
+        "sections": {
+            "details": "Details",
+            "notifications": "Notifications"
+        }
+    },
+    "dropboxFiles": {
+        "incompleteIntro": "The part after the # is missing, and the dropbox can’t be opened without it. Copy the whole link you saved when you created it.",
+        "deletedTitle": "The dropbox is deleted",
+        "deletedIntro": "So is everything that was sent to it, and its links no longer work.",
+        "unavailableTitle": "This dropbox can’t be opened",
+        "needsPassphrase": "This dropbox needs its passphrase",
+        "opening": "Opening your dropbox",
+        "passphraseHint": "It’s the one you chose when you created the dropbox.",
+        "title": "Your dropbox",
+        "intro": "It takes files until {{date}}, and everything in it is deleted then.",
+        "introWithEmail": "It takes files until {{date}}, and everything in it is deleted then. You get an email when something arrives.",
+        "nothingYet": "Nothing has arrived yet",
+        "uploads_one": "{{count}} upload",
+        "uploads_other": "{{count}} uploads",
+        "refresh": "Refresh",
+        "uploadHeading": "{{files}}, {{size}}",
+        "sentAt": "Sent {{date}}",
+        "deleteDropbox": "Delete this dropbox",
+        "confirmDelete": "Delete the dropbox and everything in it? Its links stop working, and this can’t be undone.",
+        "deleteButton": "Delete dropbox",
+        "keep": "Keep it"
+    },
+    "account": {
+        "title": "Your account",
+        "dropboxes": {
+            "title": "Your dropboxes",
+            "description": "Open them with the private links you saved when you created them.",
+            "empty": "None yet.",
+            "uploads_one": "{{count}} upload",
+            "uploads_other": "{{count}} uploads",
+            "details": "Created {{created}}, expires {{expires}}.",
+            "detailsNotifies": "Created {{created}}, expires {{expires}}. Emails you when files arrive.",
+            "confirmDelete": "Delete this dropbox and everything in it? Its links stop working."
+        },
+        "tokens": {
+            "title": "Command-line tokens",
+            "description": "The zeroshare command sends as your account with one of these, in {{variable}}.",
+            "newToken": "Copy your new token now. It won’t be shown again.",
+            "copy": "Copy token",
+            "usedDetails": "Created {{created}}. Last used {{lastUsed}}.",
+            "unusedDetails": "Created {{created}}. Never used.",
+            "revoke": "Revoke",
+            "confirmRevoke": "Revoke “{{name}}”? Anything using it stops working.",
+            "name": "Token name",
+            "namePlaceholder": "My laptop",
+            "create": "Create token"
+        },
+        "name": {
+            "title": "Your name",
+            "label": "Name",
+            "save": "Save"
+        },
+        "delete": {
+            "title": "Delete your account",
+            "description": "This deletes everything you sent and your dropboxes with what’s in them, right away. It can’t be undone.",
+            "confirmLabel": "Type your email address to confirm",
+            "button": "Delete account"
+        }
+    },
+    "error": {
+        "notFoundTitle": "There’s nothing here",
+        "notFoundIntro": "Check the address, or start over from the home page.",
+        "notFoundHeadTitle": "Not found",
+        "title": "Something went wrong",
+        "headTitle": "Error"
+    },
+    "auth": {
+        "login": {
+            "title": "Sign in",
+            "emailDescription": "We’ll email you a link and a code to sign in with.",
+            "submit": "Email me a sign-in link",
+            "lastUsed": "Last used"
+        },
+        "checkEmail": {
+            "title": "Check your email",
+            "intro": "We sent a sign-in link to {{email}}. Open it, or enter the code from the email here.",
+            "code": "Code from the email",
+            "expiry_one": "The link and code work once, for {{count}} minute. Nothing arrived? <to>Try again</to>.",
+            "expiry_other": "The link and code work once, for {{count}} minutes. Nothing arrived? <to>Try again</to>."
+        },
+        "confirm": {
+            "title": "Sign in to {{name}}",
+            "intro": "as {{email}}"
+        }
+    },
+    "errors": {
+        "couldntStart": "zeroshare couldn’t start. Reload the page, or try a newer browser.",
+        "unsignedPart": "The server didn't sign part {{number}}.",
+        "unreachable": "Can't reach the server. Check your connection and try again.",
+        "linkGone": "This link doesn’t work anymore. What it points to may have expired, run out of downloads or been deleted, or the link or passphrase is wrong.",
+        "notAccepted": "This server didn’t accept you as a sender. Check your upload token, or sign in again.",
+        "serverBusy": "The server is busy or having trouble. Try again in a moment.",
+        "serverStatus": "The server answered with status {{status}}.",
+        "contentEndedEarly": "The content ended early.",
+        "contentTooLong": "The content is longer than it should be.",
+        "noFiles": "This share has no files.",
+        "downloadEndedEarly": "The download ended early.",
+        "storedContentTooLong": "The stored content is longer than it should be.",
+        "downloadKeepsEnding": "The download keeps ending early. Check your connection.",
+        "downloadInterrupted": "The download was interrupted. Check your connection.",
+        "storageBusy": "The storage service is having trouble. Try again in a moment.",
+        "storageRefusedDownload": "The storage service refused the download (status {{status}}).",
+        "storageRefusedUpload": "The storage service refused the upload (status {{status}}).",
+        "tooManyFiles": "That’s too many files for one share. Put them in an archive, such as a ZIP, first.",
+        "unsupportedPartSize": "The server asked for an unsupported part size.",
+        "missingEtag": "The storage bucket’s CORS rules don’t expose the ETag header.",
+        "uploadInterrupted": "The upload was interrupted. Check your connection.",
+        "cantRead": "Can't read {{path}}. It may have been changed, moved or deleted since you chose it.",
+        "privateWindowTooLarge": "This window can’t store a download this large. Open the link in a regular, non-private window, or use the command-line client.",
+        "browserTooLarge": "This browser can’t store a download this large. Free up disk space, or use the command-line client.",
+        "outOfSpace": "The browser ran out of space for this download.",
+        "incompleteStore": "The browser didn’t store the whole download.",
+        "browserStopped": "The browser stopped the download. Try again."
+    },
+    "history": {
+        "title": "History",
+        "intro": "Files you sent from this browser. Their links and keys come from this browser, never from the server.",
+        "empty": "Nothing yet. What you send from this browser shows up here.",
+        "andMore_one": "{{names}} and {{n}} more",
+        "andMore_other": "{{names}} and {{n}} more",
+        "toDropbox": "To a dropbox",
+        "details": "sent {{sent}}, expires {{expires}}",
+        "forget": "Remove from history",
+        "clear": "Clear history",
+        "confirmClear": "Clear your history in this browser? You won’t be able to copy or delete these files from here anymore. They stay until they expire.",
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "expired": "Expired",
+        "expiredDetails": "sent {{sent}}, expired {{expires}}",
+        "introSignedIn": "Files you sent from this browser or with your account. Links and keys come from this browser, never from the server.",
+        "otherDevice": "Sent from another device",
+        "otherDeviceNote": "Its link is only on the device it was sent from.",
+        "deleteFailed": "The files couldn’t be deleted. Try again.",
+        "downloads_one": "{{n}} download",
+        "downloads_other": "{{n}} downloads",
+        "downloadsOf_one": "{{n}} of {{max}} downloads",
+        "downloadsOf_other": "{{n}} of {{max}} downloads",
+        "confirmClearSignedIn": "Clear your history in this browser and in your account? You won’t be able to copy or delete these files from here anymore. They stay until they expire."
+    }
+}

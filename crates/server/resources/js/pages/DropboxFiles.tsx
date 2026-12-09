@@ -2,6 +2,7 @@ import { Button, Card, Heading, Input, Text } from '@fluxui-dev/react';
 import { ArrowDownTrayIcon, ArrowPathIcon, TrashIcon } from '@fluxui-dev/react/icons';
 import { Head } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ErrorMessage } from '../components/ErrorMessage';
 import { FileList } from '../components/FileList';
 import { Layout } from '../components/Layout';
@@ -12,15 +13,13 @@ import { deleteDropbox } from '../transfer/api';
 import type { DropboxUpload } from '../transfer/messages';
 
 export default function DropboxFiles({ id }: { id: string }) {
+    const { t } = useTranslation();
     const fragment = useFragment();
 
     if (fragment === '') {
         return (
-            <Layout
-                title="This link is incomplete"
-                intro="The part after the # is missing, and the dropbox can’t be opened without it. Copy the whole link you saved when you created it."
-            >
-                <Head title="Incomplete link" />
+            <Layout title={t('common.linkIncomplete')} intro={t('dropboxFiles.incompleteIntro')}>
+                <Head title={t('common.incompleteLink')} />
             </Layout>
         );
     }
@@ -48,6 +47,7 @@ type Download =
     | { upload: string; step: 'failed'; error: string };
 
 function OpenDropbox({ id, fragment }: { id: string; fragment: string }) {
+    const { t } = useTranslation();
     const [state, setState] = useState<State>({ step: 'opening' });
     const [contents, setContents] = useState<Contents | null>(null);
     const [download, setDownload] = useState<Download | null>(null);
@@ -96,19 +96,16 @@ function OpenDropbox({ id, fragment }: { id: string; fragment: string }) {
 
     if (state.step === 'deleted') {
         return (
-            <Layout
-                title="The dropbox is deleted"
-                intro="So is everything that was sent to it, and its links no longer work."
-            >
-                <Head title="Deleted" />
+            <Layout title={t('dropboxFiles.deletedTitle')} intro={t('dropboxFiles.deletedIntro')}>
+                <Head title={t('common.deleted')} />
             </Layout>
         );
     }
 
     if (state.step === 'unavailable') {
         return (
-            <Layout title="This dropbox can’t be opened" intro={state.error}>
-                <Head title="Can’t be opened" />
+            <Layout title={t('dropboxFiles.unavailableTitle')} intro={state.error}>
+                <Head title={t('common.cantBeOpened')} />
             </Layout>
         );
     }
@@ -116,10 +113,10 @@ function OpenDropbox({ id, fragment }: { id: string; fragment: string }) {
     if (!contents) {
         return (
             <Layout
-                title={needsPassphrase ? 'This dropbox needs its passphrase' : 'Opening your dropbox'}
-                intro={needsPassphrase ? 'It’s the one you chose when you created the dropbox.' : undefined}
+                title={needsPassphrase ? t('dropboxFiles.needsPassphrase') : t('dropboxFiles.opening')}
+                intro={needsPassphrase ? t('dropboxFiles.passphraseHint') : undefined}
             >
-                <Head title="Your dropbox" />
+                <Head title={t('dropboxFiles.title')} />
                 {needsPassphrase && (
                     <form
                         className="space-y-6"
@@ -130,7 +127,7 @@ function OpenDropbox({ id, fragment }: { id: string; fragment: string }) {
                         }}
                     >
                         <Input
-                            label="Passphrase"
+                            label={t('common.passphrase')}
                             type="password"
                             viewable
                             required
@@ -141,7 +138,7 @@ function OpenDropbox({ id, fragment }: { id: string; fragment: string }) {
                             error={state.step === 'locked' ? state.error : undefined}
                         />
                         <Button type="submit" variant="primary" loading={state.step === 'opening'}>
-                            Open dropbox
+                            {t('common.openDropbox')}
                         </Button>
                     </form>
                 )}
@@ -156,19 +153,17 @@ function OpenDropbox({ id, fragment }: { id: string; fragment: string }) {
 
     return (
         <Layout
-            title="Your dropbox"
-            intro={`It takes files until ${formatDate(contents.expiresAt)}, and everything in it is deleted then.${
-                contents.notifies ? ' You get an email when something arrives.' : ''
-            }`}
+            title={t('dropboxFiles.title')}
+            intro={t(contents.notifies ? 'dropboxFiles.introWithEmail' : 'dropboxFiles.intro', {
+                date: formatDate(contents.expiresAt),
+            })}
         >
-            <Head title="Your dropbox" />
+            <Head title={t('dropboxFiles.title')} />
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <Heading level={2} size="lg">
                     {contents.uploads.length === 0
-                        ? 'Nothing has arrived yet'
-                        : contents.uploads.length === 1
-                          ? '1 upload'
-                          : `${contents.uploads.length} uploads`}
+                        ? t('dropboxFiles.nothingYet')
+                        : t('dropboxFiles.uploads', { count: contents.uploads.length })}
                 </Heading>
                 <Button
                     icon={ArrowPathIcon}
@@ -180,7 +175,7 @@ function OpenDropbox({ id, fragment }: { id: string; fragment: string }) {
                         refresh(passphrase || null);
                     }}
                 >
-                    Refresh
+                    {t('dropboxFiles.refresh')}
                 </Button>
             </div>
             {[...contents.uploads].reverse().map((upload) => (
@@ -222,6 +217,7 @@ function UploadCard({
     onCancel: () => void;
     onDelete: () => Promise<void>;
 }) {
+    const { t } = useTranslation();
     const [deleting, setDeleting] = useState<boolean | { error: string }>(false);
     const { files } = upload.manifest;
     const size = files.reduce((total, file) => total + file.size, 0);
@@ -230,31 +226,31 @@ function UploadCard({
         <Card className="space-y-4">
             <div>
                 <Heading level={3}>
-                    {countFiles(files.length)}, {formatSize(size)}
+                    {t('dropboxFiles.uploadHeading', { files: countFiles(files.length), size: formatSize(size) })}
                 </Heading>
-                <Text>Sent {formatDate(upload.createdAt)}</Text>
+                <Text>{t('dropboxFiles.sentAt', { date: formatDate(upload.createdAt) })}</Text>
             </div>
             <FileList files={files} />
             {download?.step === 'downloading' && (
                 <Progress
-                    label={download.total === 0 ? 'Preparing' : 'Downloading and decrypting'}
+                    label={download.total === 0 ? t('common.preparing') : t('common.downloadingAndDecrypting')}
                     done={download.done}
                     total={download.total}
                 />
             )}
             {download?.step === 'downloaded' && (
                 <Text role="status" variant="strong" className="wrap-anywhere">
-                    Decrypted and saved as {download.name}.
+                    {t('common.savedAs', { name: download.name })}
                 </Text>
             )}
             {download?.step === 'failed' && <ErrorMessage>{download.error}</ErrorMessage>}
             {typeof deleting === 'object' && <ErrorMessage>{deleting.error}</ErrorMessage>}
             <div className="flex flex-wrap gap-3">
                 {download?.step === 'downloading' ? (
-                    <Button onClick={onCancel}>Cancel</Button>
+                    <Button onClick={onCancel}>{t('common.cancel')}</Button>
                 ) : (
                     <Button variant="primary" icon={ArrowDownTrayIcon} disabled={busy} onClick={onDownload}>
-                        {files.length > 1 ? 'Download as ZIP' : 'Download'}
+                        {files.length > 1 ? t('common.downloadAsZip') : t('common.download')}
                     </Button>
                 )}
                 <Button
@@ -267,7 +263,7 @@ function UploadCard({
                         onDelete().catch((error: Error) => setDeleting({ error: error.message }));
                     }}
                 >
-                    Delete
+                    {t('common.delete')}
                 </Button>
             </div>
         </Card>
@@ -275,13 +271,14 @@ function UploadCard({
 }
 
 function DeleteDropbox({ onDelete }: { onDelete: () => Promise<void> }) {
+    const { t } = useTranslation();
     const [state, setState] = useState<'idle' | 'asking' | 'deleting' | { error: string }>('idle');
 
     if (state === 'idle') {
         return (
             <div className="pt-6">
                 <Button variant="subtle" icon={TrashIcon} onClick={() => setState('asking')}>
-                    Delete this dropbox
+                    {t('dropboxFiles.deleteDropbox')}
                 </Button>
             </div>
         );
@@ -289,9 +286,7 @@ function DeleteDropbox({ onDelete }: { onDelete: () => Promise<void> }) {
 
     return (
         <Card className="space-y-4">
-            <Text variant="strong">
-                Delete the dropbox and everything in it? Its links stop working, and this can’t be undone.
-            </Text>
+            <Text variant="strong">{t('dropboxFiles.confirmDelete')}</Text>
             {typeof state === 'object' && <ErrorMessage>{state.error}</ErrorMessage>}
             <div className="flex flex-wrap gap-3">
                 <Button
@@ -303,9 +298,9 @@ function DeleteDropbox({ onDelete }: { onDelete: () => Promise<void> }) {
                         onDelete().catch((error: Error) => setState({ error: error.message }));
                     }}
                 >
-                    Delete dropbox
+                    {t('dropboxFiles.deleteButton')}
                 </Button>
-                <Button onClick={() => setState('idle')}>Keep it</Button>
+                <Button onClick={() => setState('idle')}>{t('dropboxFiles.keep')}</Button>
             </div>
         </Card>
     );

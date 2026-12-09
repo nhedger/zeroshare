@@ -7,7 +7,7 @@ pub struct Shares {
     pub upload_token: Option<String>,
 
     /// The largest encrypted share to accept, in bytes.
-    #[env("ZEROSHARE_MAX_SIZE", default = 53_687_091_200)]
+    #[env("ZEROSHARE_MAX_SIZE", default = 50_000_000_000)]
     pub max_size: u64,
 
     /// The longest a share may live, in seconds.

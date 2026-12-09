@@ -1,0 +1,36 @@
+import { usePage } from '@inertiajs/react';
+
+/** The props that every page gets, from `HandleInertiaRequests::share`. */
+export interface Shared {
+    /** Whether this server offers accounts at all. */
+    accounts: boolean;
+    /** Whether the header links to the history page, which is closed to guests where only accounts can send. */
+    history: boolean;
+    /** The page's language, which `i18n` has loaded. */
+    locale: string;
+    /** The operator's own name and logo, in place of zeroshare's. */
+    brand: { name: string; logo: string | null; logoDark: string | null } | null;
+    user: { name: string | null; email: string; avatar: string } | null;
+    /** A message from the last action, such as a sent link. */
+    status: string | null;
+    [key: string]: unknown;
+}
+
+export function useShared(): Shared {
+    return usePage<Shared>().props;
+}
+
+export interface SignInProvider {
+    id: string;
+    name: string;
+    /** A `data:image/` URL for providers without a built-in icon. */
+    icon: string | null;
+}
+
+/** What a page needs to know before it sends, from `share_pages::sending`. */
+export interface Sending {
+    /** A pass to send as the signed-in account. */
+    pass: string | null;
+    needsUploadToken: boolean;
+    needsAccount: boolean;
+}

@@ -1,3 +1,4 @@
+import { i18next } from '../i18n';
 /** Somewhere to put a decrypted download until the browser saves it. */
 export interface Sink {
     write(bytes: Uint8Array): Promise<void>;
@@ -27,9 +28,7 @@ export async function openSink(size: number): Promise<StoredSink> {
         folder = await root.getDirectoryHandle(FOLDER, { create: true });
     } catch {
         if (size > MAX_MEMORY) {
-            throw new Error(
-                'This window can’t store a download this large. Open the link in a regular, non-private window, or use the command-line client.',
-            );
+            throw new Error(i18next.t('errors.privateWindowTooLarge'));
         }
         return memorySink();
     }
@@ -37,9 +36,7 @@ export async function openSink(size: number): Promise<StoredSink> {
 
     const { quota, usage } = await navigator.storage.estimate();
     if (quota !== undefined && size > quota - (usage ?? 0)) {
-        throw new Error(
-            'This browser can’t store a download this large. Free up disk space, or use the command-line client.',
-        );
+        throw new Error(i18next.t('errors.browserTooLarge'));
     }
 
     const name = crypto.randomUUID();
@@ -77,7 +74,7 @@ export function fileSink(folder: FileSystemDirectoryHandle, pieceSize = 1024 ** 
                 const count = file.write(rest, { at: position });
                 // Chromium returns some errors as huge counts instead of throwing them.
                 if (count <= 0 || count > rest.length) {
-                    throw new Error('The browser ran out of space for this download.');
+                    throw new Error(i18next.t('errors.outOfSpace'));
                 }
                 written += count;
                 position += count;
@@ -88,7 +85,7 @@ export function fileSink(folder: FileSystemDirectoryHandle, pieceSize = 1024 ** 
             closeCurrent();
             const file = new Blob(await Promise.all(pieces.map((piece) => piece.getFile())));
             if (file.size !== total) {
-                throw new Error('The browser didn’t store the whole download.');
+                throw new Error(i18next.t('errors.incompleteStore'));
             }
             return file;
         },

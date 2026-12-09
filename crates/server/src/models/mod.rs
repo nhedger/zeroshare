@@ -1,6 +1,12 @@
+mod api_token;
 mod dropbox;
 mod share;
 pub mod share_id;
+mod sign_in_link;
+mod user;
 
+pub use api_token::ApiToken;
 pub use dropbox::Dropbox;
 pub use share::{Share, ShareStatus};
+pub use sign_in_link::SignInLink;
+pub use user::{GRAVATAR, PICTURE_ORIGINS, User};

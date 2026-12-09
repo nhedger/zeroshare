@@ -1,12 +1,13 @@
 @import 'tailwindcss';
 @import '@fluxui-dev/react/flux.css';
+@import '@fontsource-variable/inter';
 
 @source '../js';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-    --font-sans: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+    --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
 
     --color-accent: var(--color-teal-700);
     --color-accent-content: var(--color-teal-700);
@@ -24,5 +25,29 @@
 @layer base {
     body {
         @apply bg-white text-zinc-800 antialiased dark:bg-zinc-800 dark:text-white;
+    }
+}
+
+/* Squircle avatars: a true squircle where the browser can draw one, rounded corners elsewhere. */
+.squircle {
+    --avatar-radius: 30%;
+    border-radius: 30%;
+}
+
+/* Flux draws a thin ring over avatars with corners of its own; follow the avatar's instead. */
+.squircle::after {
+    border-radius: var(--avatar-radius);
+}
+
+@supports (corner-shape: squircle) {
+    .squircle {
+        --avatar-radius: 50%;
+        border-radius: 50%;
+    }
+
+    .squircle,
+    .squircle *,
+    .squircle::after {
+        corner-shape: squircle;
     }
 }

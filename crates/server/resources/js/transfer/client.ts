@@ -1,3 +1,4 @@
+import { currentLocale, i18next } from '../i18n';
 import type { Command, Report, Request } from './messages';
 import { keepStreamAlive, saveStream } from './save-stream';
 import workerUrl from './worker?worker&url';
@@ -10,6 +11,7 @@ export interface Transfer {
 /** Starts the worker that encrypts, decrypts, and transfers, so that the page stays responsive. */
 export function startTransfer(onReport: (report: Report) => void): Transfer {
     const worker = createWorker();
+    worker.postMessage({ type: 'locale', code: currentLocale() } satisfies Command);
     const left = new AbortController();
     window.addEventListener('pagehide', () => left.abort(), { once: true, signal: left.signal });
     worker.addEventListener('message', ({ data }: MessageEvent<Report | Request>) => {
@@ -26,7 +28,7 @@ export function startTransfer(onReport: (report: Report) => void): Transfer {
         }
     });
     worker.addEventListener('error', () => {
-        onReport({ type: 'failed', message: 'zeroshare couldn’t start. Reload the page, or try a newer browser.' });
+        onReport({ type: 'failed', message: i18next.t('errors.couldntStart') });
     });
 
     return {

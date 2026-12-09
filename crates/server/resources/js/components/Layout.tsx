@@ -1,28 +1,246 @@
-import { Brand, Heading, Text } from '@fluxui-dev/react';
-import { LockClosedIcon } from '@fluxui-dev/react/icons';
-import type { ReactNode } from 'react';
+import { Avatar, Button, Callout, Dropdown, Heading, Link, Navbar, Text } from '@fluxui-dev/react';
+import { ArrowRightStartOnRectangleIcon, LockClosedIcon, UserCircleIcon } from '@fluxui-dev/react/icons';
+import { router, usePage } from '@inertiajs/react';
+import type { MouseEvent, ReactNode } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
+import { currentLocale, i18next, LOCALES } from '../i18n';
+import { useShared } from '../shared';
 
-export function Layout({ title, intro, children }: { title: string; intro?: ReactNode; children?: ReactNode }) {
+export function Layout({
+    title,
+    intro,
+    narrow = false,
+    bare = false,
+    children,
+}: {
+    title: string;
+    intro?: ReactNode;
+    /** Keeps a short form, such as signing in, to a comfortable width. */
+    narrow?: boolean;
+    /** Shows only the logo in the header, for signing in, where the rest would lead away. */
+    bare?: boolean;
+    children?: ReactNode;
+}) {
+    const { t } = useTranslation();
+    const { accounts, brand, history, user, status } = useShared();
+    const path = usePage().url.split(/[?#]/)[0];
+
     return (
         <div className="mx-auto flex min-h-dvh max-w-2xl flex-col px-5 py-6 sm:py-10">
-            <header className="flex">
-                <Brand
-                    name="zeroshare"
-                    logo={<LockClosedIcon variant="micro" />}
-                    logoClassName="bg-accent text-accent-foreground"
-                />
+            <header
+                className={`flex flex-wrap items-center gap-x-4 gap-y-1 ${bare ? 'justify-center' : 'justify-between'}`}
+            >
+                <Link
+                    href="/"
+                    variant="ghost"
+                    className="flex items-center gap-1.5 text-base font-semibold tracking-tight text-zinc-900 dark:text-white"
+                >
+                    {brand?.logo ? (
+                        <>
+                            <img src={brand.logo} alt={brand.name} className="h-7 w-auto max-w-48 dark:hidden" />
+                            <img
+                                src={brand.logoDark ?? brand.logo}
+                                alt={brand.name}
+                                className="hidden h-7 w-auto max-w-48 dark:block"
+                            />
+                        </>
+                    ) : brand ? (
+                        brand.name
+                    ) : (
+                        <>
+                            <LockClosedIcon variant="mini" className="size-4 text-accent" />
+                            zeroshare
+                        </>
+                    )}
+                </Link>
+                {!bare && (
+                    <>
+                        <Navbar className="order-last -mx-2 w-full justify-end sm:order-none sm:mx-0 sm:ml-auto sm:w-auto">
+                            <Navbar.Item
+                                href="/"
+                                current={path === '/'}
+                                className="after:hidden"
+                                {...visitOnPress('/')}
+                            >
+                                {t('layout.send')}
+                            </Navbar.Item>
+                            <Navbar.Item
+                                href="/dropbox"
+                                current={path === '/dropbox'}
+                                className="after:hidden"
+                                {...visitOnPress('/dropbox')}
+                            >
+                                {t('layout.receive')}
+                            </Navbar.Item>
+                            {history && (
+                                <Navbar.Item
+                                    href="/history"
+                                    current={path === '/history'}
+                                    className="after:hidden"
+                                    {...visitOnPress('/history')}
+                                >
+                                    {t('history.title')}
+                                </Navbar.Item>
+                            )}
+                        </Navbar>
+                        {accounts &&
+                            (user ? (
+                                <Dropdown align="end">
+                                    <Dropdown.Trigger>
+                                        <button
+                                            type="button"
+                                            aria-label={t('layout.yourAccount')}
+                                            className="squircle flex cursor-pointer transition hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                                        >
+                                            <Avatar
+                                                src={user.avatar}
+                                                name={user.name ?? undefined}
+                                                alt=""
+                                                size="sm"
+                                                className="squircle"
+                                            />
+                                        </button>
+                                    </Dropdown.Trigger>
+                                    <Dropdown.Menu>
+                                        <div className="flex items-center gap-3 px-2 py-1.5">
+                                            <Avatar
+                                                src={user.avatar}
+                                                name={user.name ?? undefined}
+                                                alt=""
+                                                size="sm"
+                                                className="squircle"
+                                            />
+                                            <div className="min-w-0">
+                                                {user.name && (
+                                                    <Text variant="strong" className="truncate">
+                                                        {user.name}
+                                                    </Text>
+                                                )}
+                                                <Text size="sm" className="truncate">
+                                                    {user.email}
+                                                </Text>
+                                            </div>
+                                        </div>
+                                        <Dropdown.Separator />
+                                        <Dropdown.Item href="/account" icon={UserCircleIcon}>
+                                            {t('layout.account')}
+                                        </Dropdown.Item>
+                                        <Dropdown.Separator />
+                                        <Dropdown.Item
+                                            icon={ArrowRightStartOnRectangleIcon}
+                                            onClick={() => router.post('/logout')}
+                                        >
+                                            {t('common.signOut')}
+                                        </Dropdown.Item>
+                                    </Dropdown.Menu>
+                                </Dropdown>
+                            ) : (
+                                <Button href="/login" variant="ghost" size="sm">
+                                    {t('common.signIn')}
+                                </Button>
+                            ))}
+                    </>
+                )}
             </header>
-            <main className="flex-1 py-10 sm:py-16">
-                <Heading level={1} size="2xl" className="text-balance">
+            <main
+                className={
+                    narrow
+                        ? 'mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10 sm:pb-24'
+                        : 'flex-1 py-10 sm:py-16'
+                }
+            >
+                {status && (
+                    <Callout variant="success" className="mb-8" role="status">
+                        {status}
+                    </Callout>
+                )}
+                <Heading level={1} size="2xl" className={narrow ? 'text-center text-balance' : 'text-balance'}>
                     {title}
                 </Heading>
                 {intro && (
-                    <Text size="lg" className="mt-2 max-w-prose wrap-anywhere">
+                    <Text size="lg" className={`mt-2 max-w-prose wrap-anywhere ${narrow ? 'text-center' : ''}`}>
                         {intro}
                     </Text>
                 )}
                 <div className="mt-8 space-y-6">{children}</div>
             </main>
+            <footer className="flex flex-col items-center gap-2 pt-6">
+                <Text size="sm" className="inline-flex items-center gap-1">
+                    <Trans i18nKey="layout.poweredBy" components={{ brand: <PoweredBy /> }} />
+                </Text>
+                <Languages />
+            </footer>
         </div>
     );
+}
+
+function PoweredBy({ children }: { children?: ReactNode }) {
+    return (
+        <>
+            <LockClosedIcon variant="micro" className="size-3 text-accent" />
+            <span className="font-semibold text-zinc-700 dark:text-zinc-300">{children}</span>
+        </>
+    );
+}
+
+/** Switches the page's language, and has the server remember it for its own messages. */
+function Languages() {
+    const { t } = useTranslation();
+    const current = currentLocale();
+
+    return (
+        <nav aria-label={t('layout.language')}>
+            <ul className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-[11px] leading-none">
+                {LOCALES.map(({ code, name }) => (
+                    <li key={code} lang={code}>
+                        {code === current ? (
+                            <span aria-current="true" className="font-medium text-zinc-800 dark:text-white">
+                                {name}
+                            </span>
+                        ) : (
+                            <button
+                                type="button"
+                                className="text-zinc-500 underline-offset-4 hover:text-zinc-800 hover:underline dark:text-zinc-400 dark:hover:text-white"
+                                onClick={() =>
+                                    void i18next
+                                        .changeLanguage(code)
+                                        .then(() =>
+                                            router.put(
+                                                '/locale',
+                                                { locale: code },
+                                                { preserveScroll: true, preserveState: true },
+                                            ),
+                                        )
+                                }
+                            >
+                                {name}
+                            </button>
+                        )}
+                    </li>
+                ))}
+            </ul>
+        </nav>
+    );
+}
+
+/** The link a mouse press started a visit to, so that its click doesn't start another. */
+let pressed: string | null = null;
+
+/** Starts the visit as the mouse goes down rather than when it comes up, which feels quicker. */
+function visitOnPress(href: string) {
+    return {
+        onMouseDown: (event: MouseEvent<HTMLElement>) => {
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+                return;
+            }
+            pressed = href;
+            router.visit(href);
+        },
+        onClick: (event: MouseEvent<HTMLElement>) => {
+            if (pressed === href) {
+                pressed = null;
+                event.preventDefault();
+            }
+        },
+    };
 }

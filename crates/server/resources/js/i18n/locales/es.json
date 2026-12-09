@@ -1,0 +1,350 @@
+{
+    "common": {
+        "cancel": "Cancelar",
+        "optional": "Opcional",
+        "passphrase": "Frase de contraseña",
+        "email": "Correo electrónico",
+        "uploadToken": "Token de subida",
+        "expiresAfter": "Caduca en",
+        "delete": "Eliminar",
+        "download": "Descargar",
+        "downloadAsZip": "Descargar como ZIP",
+        "preparing": "Preparando",
+        "downloadingAndDecrypting": "Descargando y descifrando",
+        "savedAs": "Descifrado y guardado como {{name}}.",
+        "signIn": "Iniciar sesión",
+        "signOut": "Cerrar sesión",
+        "sendMoreFiles": "Enviar más archivos",
+        "copyDeleteLink": "Copiar enlace de eliminación",
+        "openDropbox": "Abrir buzón",
+        "deleted": "Eliminado",
+        "cantBeOpened": "No se puede abrir",
+        "incompleteLink": "Enlace incompleto",
+        "linkIncomplete": "Este enlace está incompleto",
+        "files_one": "{{n}} archivo",
+        "files_many": "{{n}} archivos",
+        "files_other": "{{n}} archivos"
+    },
+    "lifetimes": {
+        "max": "Lo máximo que permita este servidor"
+    },
+    "layout": {
+        "yourAccount": "Tu cuenta",
+        "account": "Cuenta",
+        "poweredBy": "Con la tecnología de <brand>zeroshare</brand>",
+        "language": "Idioma",
+        "send": "Enviar",
+        "receive": "Recibir"
+    },
+    "copy": {
+        "copied": "Copiado",
+        "failed": "No se pudo copiar"
+    },
+    "dropZone": {
+        "dropHere": "Suelta aquí archivos o carpetas, o",
+        "addFiles": "Añadir archivos",
+        "chooseFiles": "Elegir archivos",
+        "addFolder": "Añadir una carpeta",
+        "chooseFolder": "Elegir una carpeta",
+        "files": "Archivos",
+        "folder": "Carpeta"
+    },
+    "fileList": {
+        "label": "Archivos",
+        "remove": "Quitar {{path}}",
+        "more_one": "y {{n}} más",
+        "more_many": "y {{n}} más",
+        "more_other": "y {{n}} más"
+    },
+    "progress": {
+        "amount": "{{done}} de {{total}}"
+    },
+    "signInPrompt": {
+        "send": {
+            "cantYet": "Tu cuenta aún no puede enviar archivos. Confirma tu dirección de correo o pregunta al operador de este servidor si acepta cuentas para ella.",
+            "signIn": "Inicia sesión para enviar archivos. Cualquiera puede seguir descargando y enviando a buzones."
+        },
+        "createDropbox": {
+            "cantYet": "Tu cuenta aún no puede crear un buzón. Confirma tu dirección de correo o pregunta al operador de este servidor si acepta cuentas para ella.",
+            "signIn": "Inicia sesión para crear un buzón. Cualquiera puede seguir descargando y enviando a buzones."
+        }
+    },
+    "signInProviders": {
+        "or": "o continúa con",
+        "continueWith": "Continuar con {{name}}"
+    },
+    "features": {
+        "heading": "Qué obtienes",
+        "encrypted": {
+            "title": "Cifrado de extremo a extremo",
+            "text": "Los nombres y el contenido de los archivos se cifran en tu dispositivo. Solo el enlace puede descifrarlos."
+        },
+        "folders": {
+            "title": "Carpetas enteras, archivos grandes",
+            "text": "Envía hasta {{size}} cada vez. Las carpetas conservan su estructura."
+        },
+        "expiry": {
+            "title": "Desaparecen cuando quieras",
+            "text": "Los archivos caducan como máximo en {{duration}}. También puedes eliminarlos antes con un enlace privado."
+        },
+        "downloadLimits": {
+            "title": "Límites de descargas",
+            "text": "Haz que el enlace deje de funcionar tras una descarga, o tras las que tú elijas."
+        },
+        "passphrase": {
+            "title": "Frase de contraseña opcional",
+            "text": "Añade un segundo cierre, para que un enlace filtrado no baste para abrir tus archivos."
+        },
+        "terminal": {
+            "title": "Funciona en la terminal",
+            "text": "Envía y recibe con el comando zeroshare. Sus enlaces se abren aquí, y al revés."
+        }
+    },
+    "send": {
+        "incompleteIntro": "Falta la parte que va después de #, y sin ella no se pueden enviar archivos a este buzón. Copia el enlace completo o vuelve a pedírselo a su propietario.",
+        "title": "Enviar archivos",
+        "intro": "Comparte archivos y carpetas con un enlace. Se cifran antes de salir de tu dispositivo, así que solo quien tenga el enlace puede abrirlos.",
+        "dropboxTitle": "Enviar archivos a este buzón",
+        "dropboxIntro": "Se cifran en tu navegador antes de subirse, para que solo el propietario del buzón pueda abrirlos. Ni siquiera tú podrás, una vez enviados.",
+        "dropboxHeadTitle": "Enviar a un buzón",
+        "sending": {
+            "title_one": "Enviando {{n}} archivo",
+            "title_many": "Enviando {{n}} archivos",
+            "title_other": "Enviando {{n}} archivos",
+            "headTitle": "Enviando",
+            "intro": "Mantén esta página abierta hasta que termine.",
+            "progress": "Cifrando y subiendo"
+        },
+        "downloadLimit": "Límite de descargas",
+        "noLimit": "Sin límite",
+        "downloads_one": "{{count}} descarga",
+        "downloads_many": "{{count}} descargas",
+        "downloads_other": "{{count}} descargas",
+        "passphraseDescription": "Los destinatarios la necesitan además del enlace. Envíasela por separado.",
+        "uploadTokenDescription": "Este servidor solo acepta archivos de quienes tengan uno.",
+        "uploadTokenDescriptionWithAccounts": "Este servidor solo acepta archivos de quienes tengan uno o inicien sesión.",
+        "tooLarge": "Estos archivos suman {{size}}. Este servidor acepta hasta {{max}} cada vez.",
+        "submit_one": "Enviar {{n}} archivo ({{size}})",
+        "submit_many": "Enviar {{n}} archivos ({{size}})",
+        "submit_other": "Enviar {{n}} archivos ({{size}})",
+        "wantFiles": "¿Quieres que alguien te envíe archivos? <to>Crea un buzón</to> y dale su enlace.",
+        "titleBadge": "Opcional · sin cifrar",
+        "titleDescription": "Te ayuda a encontrarlo en tu historial desde otros dispositivos. Este servidor puede leerlo, así que no pongas nada privado.",
+        "titleField": "Título"
+    },
+    "sent": {
+        "title": "Tu enlace está listo",
+        "intro": "Funciona hasta el {{date}}. Cualquiera con el enlace puede abrir los archivos.",
+        "introWithPassphrase": "Funciona hasta el {{date}}. Cualquiera con el enlace y la frase de contraseña puede abrir los archivos.",
+        "keyExplanation": "La parte resaltada es la clave. No se guarda en ningún otro sitio, así que conserva el enlace completo: nadie puede recuperarlo por ti.",
+        "copyLink": "Copiar enlace",
+        "deleteEarly": "Para eliminar los archivos antes de tiempo, guárdate el enlace de eliminación.",
+        "dropbox": {
+            "title": "Tus archivos se han enviado",
+            "intro": "Solo el propietario del buzón puede abrirlos.",
+            "headTitle": "Enviado",
+            "takeBack": "Para retirar los archivos, guárdate el enlace de eliminación."
+        },
+        "inHistory": "También encontrarás este enlace y su enlace de eliminación en el <to>historial</to>."
+    },
+    "receive": {
+        "incompleteIntro": "Falta la parte que va después de #, y sin ella no se pueden descifrar los archivos. Copia el enlace completo o vuelve a pedírselo a quien te lo envió.",
+        "unavailableTitle": "Estos archivos no se pueden abrir",
+        "needsPassphrase": "Estos archivos necesitan una frase de contraseña",
+        "opening": "Abriendo los archivos",
+        "askSender": "Pídesela a quien te los envió si no la tienes.",
+        "headTitle": "Archivos compartidos",
+        "openFiles": "Abrir archivos",
+        "title_one": "{{n}} archivo compartido contigo",
+        "title_many": "{{n}} archivos compartidos contigo",
+        "title_other": "{{n}} archivos compartidos contigo",
+        "downloadOne": "Descargar ({{size}})",
+        "downloadZip": "Descargar como ZIP ({{size}})",
+        "saveAgain": "Guardar de nuevo",
+        "limits": {
+            "until": "Disponible hasta el {{date}}.",
+            "lastDownload": "Esta era la última descarga que permitía el remitente.",
+            "more_one": "Disponible hasta el {{date}}, para una descarga más.",
+            "more_many": "Disponible hasta el {{date}}, para {{count}} descargas más.",
+            "more_other": "Disponible hasta el {{date}}, para {{count}} descargas más."
+        },
+        "delete": {
+            "doneTitle": "Los archivos se han eliminado",
+            "doneIntro": "Su enlace ya no funciona.",
+            "title": "¿Eliminar estos archivos?",
+            "intro": "El enlace que compartiste dejará de funcionar. Esto no se puede deshacer y no afecta a las copias que ya se hayan descargado.",
+            "headTitle": "Eliminar archivos",
+            "button": "Eliminar archivos"
+        }
+    },
+    "dropbox": {
+        "title": "Recibir archivos",
+        "intro": "Obtén un enlace que cualquiera puede usar para enviarte archivos. Solo tú puedes abrir lo que llegue.",
+        "expiresDescription": "Todo lo que se haya enviado a él también se elimina entonces.",
+        "emailDescription": "Recibe un aviso cuando llegue algo, como máximo una vez por hora. Este servidor guarda la dirección hasta que caduque el buzón.",
+        "uploadTokenDescription": "Este servidor solo acepta buzones de quienes tengan uno.",
+        "uploadTokenDescriptionWithAccounts": "Este servidor solo acepta buzones de quienes tengan uno o inicien sesión.",
+        "create": "Crear buzón",
+        "created": {
+            "title": "Tu buzón está listo",
+            "intro": "Acepta archivos hasta el {{date}}, y entonces se elimina todo su contenido.",
+            "introWithEmail": "Acepta archivos hasta el {{date}}, y entonces se elimina todo su contenido. Recibirás un correo cuando llegue algo.",
+            "forSenders": "Da este enlace a las personas que te envíen archivos",
+            "copyForSenders": "Copiar enlace para remitentes",
+            "keepPrivate": "Guárdate este enlace para ti",
+            "privateExplanation": "Abre lo que recibas. No se guarda en ningún otro sitio, así que guárdalo ahora: nadie puede recuperarlo por ti.",
+            "copyPrivate": "Copiar enlace privado",
+            "warning": "Cualquiera con el enlace privado puede abrir tus archivos. No se lo des a los remitentes."
+        },
+        "titleDescription": "Te ayuda a encontrarlo en tu cuenta. Este servidor puede leerlo, así que no pongas nada privado.",
+        "sections": {
+            "details": "Detalles",
+            "notifications": "Notificaciones"
+        }
+    },
+    "dropboxFiles": {
+        "incompleteIntro": "Falta la parte que va después de #, y sin ella no se puede abrir el buzón. Copia el enlace completo que guardaste al crearlo.",
+        "deletedTitle": "El buzón se ha eliminado",
+        "deletedIntro": "También todo lo que se envió a él, y sus enlaces ya no funcionan.",
+        "unavailableTitle": "Este buzón no se puede abrir",
+        "needsPassphrase": "Este buzón necesita su frase de contraseña",
+        "opening": "Abriendo tu buzón",
+        "passphraseHint": "Es la que elegiste al crear el buzón.",
+        "title": "Tu buzón",
+        "intro": "Acepta archivos hasta el {{date}}, y entonces se elimina todo su contenido.",
+        "introWithEmail": "Acepta archivos hasta el {{date}}, y entonces se elimina todo su contenido. Recibes un correo cuando llega algo.",
+        "nothingYet": "Todavía no ha llegado nada",
+        "uploads_one": "{{count}} subida",
+        "uploads_many": "{{count}} subidas",
+        "uploads_other": "{{count}} subidas",
+        "refresh": "Actualizar",
+        "uploadHeading": "{{files}}, {{size}}",
+        "sentAt": "Enviado el {{date}}",
+        "deleteDropbox": "Eliminar este buzón",
+        "confirmDelete": "¿Eliminar el buzón y todo su contenido? Sus enlaces dejarán de funcionar y esto no se puede deshacer.",
+        "deleteButton": "Eliminar buzón",
+        "keep": "Conservarlo"
+    },
+    "account": {
+        "title": "Tu cuenta",
+        "dropboxes": {
+            "title": "Tus buzones",
+            "description": "Ábrelos con los enlaces privados que guardaste al crearlos.",
+            "empty": "Ninguno todavía.",
+            "uploads_one": "{{count}} subida",
+            "uploads_many": "{{count}} subidas",
+            "uploads_other": "{{count}} subidas",
+            "details": "Creado el {{created}}, caduca el {{expires}}.",
+            "detailsNotifies": "Creado el {{created}}, caduca el {{expires}}. Te avisa por correo cuando llegan archivos.",
+            "confirmDelete": "¿Eliminar este buzón y todo su contenido? Sus enlaces dejarán de funcionar."
+        },
+        "tokens": {
+            "title": "Tokens para la línea de comandos",
+            "description": "Con uno de estos en {{variable}}, el comando zeroshare envía como tu cuenta.",
+            "newToken": "Copia ahora tu nuevo token. No se volverá a mostrar.",
+            "copy": "Copiar token",
+            "usedDetails": "Creado el {{created}}. Último uso: {{lastUsed}}.",
+            "unusedDetails": "Creado el {{created}}. Nunca usado.",
+            "revoke": "Revocar",
+            "confirmRevoke": "¿Revocar «{{name}}»? Todo lo que lo use dejará de funcionar.",
+            "name": "Nombre del token",
+            "namePlaceholder": "Mi portátil",
+            "create": "Crear token"
+        },
+        "name": {
+            "title": "Tu nombre",
+            "label": "Nombre",
+            "save": "Guardar"
+        },
+        "delete": {
+            "title": "Eliminar tu cuenta",
+            "description": "Esto elimina al instante todo lo que has enviado y tus buzones con su contenido. No se puede deshacer.",
+            "confirmLabel": "Escribe tu dirección de correo para confirmar",
+            "button": "Eliminar cuenta"
+        }
+    },
+    "error": {
+        "notFoundTitle": "Aquí no hay nada",
+        "notFoundIntro": "Revisa la dirección o vuelve a empezar desde la página de inicio.",
+        "notFoundHeadTitle": "No encontrado",
+        "title": "Algo ha salido mal",
+        "headTitle": "Error"
+    },
+    "auth": {
+        "login": {
+            "title": "Iniciar sesión",
+            "emailDescription": "Te enviaremos por correo un enlace y un código para iniciar sesión.",
+            "submit": "Enviarme un enlace de inicio de sesión",
+            "lastUsed": "Último"
+        },
+        "checkEmail": {
+            "title": "Revisa tu correo",
+            "intro": "Hemos enviado un enlace de inicio de sesión a {{email}}. Ábrelo o introduce aquí el código del correo.",
+            "code": "Código del correo",
+            "expiry_one": "El enlace y el código funcionan una sola vez, durante {{count}} minuto. ¿No te ha llegado nada? <to>Inténtalo de nuevo</to>.",
+            "expiry_many": "El enlace y el código funcionan una sola vez, durante {{count}} minutos. ¿No te ha llegado nada? <to>Inténtalo de nuevo</to>.",
+            "expiry_other": "El enlace y el código funcionan una sola vez, durante {{count}} minutos. ¿No te ha llegado nada? <to>Inténtalo de nuevo</to>."
+        },
+        "confirm": {
+            "title": "Iniciar sesión en {{name}}",
+            "intro": "como {{email}}"
+        }
+    },
+    "errors": {
+        "couldntStart": "zeroshare no se pudo iniciar. Recarga la página o prueba con un navegador más reciente.",
+        "unsignedPart": "El servidor no firmó la parte {{number}}.",
+        "unreachable": "No se puede conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
+        "linkGone": "Este enlace ya no funciona. Puede que lo que contenía haya caducado, haya agotado sus descargas o se haya eliminado, o que el enlace o la frase de contraseña sean incorrectos.",
+        "notAccepted": "Este servidor no te ha aceptado como remitente. Revisa tu token de subida o vuelve a iniciar sesión.",
+        "serverBusy": "El servidor está ocupado o tiene problemas. Inténtalo de nuevo en un momento.",
+        "serverStatus": "El servidor respondió con el estado {{status}}.",
+        "contentEndedEarly": "El contenido terminó antes de tiempo.",
+        "contentTooLong": "El contenido es más largo de lo que debería.",
+        "noFiles": "Este envío no tiene archivos.",
+        "downloadEndedEarly": "La descarga terminó antes de tiempo.",
+        "storedContentTooLong": "El contenido almacenado es más largo de lo que debería.",
+        "downloadKeepsEnding": "La descarga sigue terminando antes de tiempo. Revisa tu conexión.",
+        "downloadInterrupted": "La descarga se interrumpió. Revisa tu conexión.",
+        "storageBusy": "El servicio de almacenamiento tiene problemas. Inténtalo de nuevo en un momento.",
+        "storageRefusedDownload": "El servicio de almacenamiento rechazó la descarga (estado {{status}}).",
+        "storageRefusedUpload": "El servicio de almacenamiento rechazó la subida (estado {{status}}).",
+        "tooManyFiles": "Son demasiados archivos para un solo envío. Primero ponlos en un archivo comprimido, como un ZIP.",
+        "unsupportedPartSize": "El servidor pidió un tamaño de parte no admitido.",
+        "missingEtag": "Las reglas CORS del bucket de almacenamiento no exponen la cabecera ETag.",
+        "uploadInterrupted": "La subida se interrumpió. Revisa tu conexión.",
+        "cantRead": "No se puede leer {{path}}. Puede que se haya modificado, movido o eliminado desde que lo elegiste.",
+        "privateWindowTooLarge": "Esta ventana no puede almacenar una descarga tan grande. Abre el enlace en una ventana normal, no privada, o usa el cliente de línea de comandos.",
+        "browserTooLarge": "Este navegador no puede almacenar una descarga tan grande. Libera espacio en disco o usa el cliente de línea de comandos.",
+        "outOfSpace": "El navegador se quedó sin espacio para esta descarga.",
+        "incompleteStore": "El navegador no almacenó la descarga completa.",
+        "browserStopped": "El navegador detuvo la descarga. Inténtalo de nuevo."
+    },
+    "history": {
+        "title": "Historial",
+        "intro": "Archivos que enviaste desde este navegador. Sus enlaces y claves vienen de este navegador, nunca del servidor.",
+        "empty": "Nada todavía. Lo que envíes desde este navegador aparecerá aquí.",
+        "andMore_one": "{{names}} y {{n}} más",
+        "andMore_many": "{{names}} y {{n}} más",
+        "andMore_other": "{{names}} y {{n}} más",
+        "toDropbox": "A un buzón",
+        "details": "enviado el {{sent}}, caduca el {{expires}}",
+        "forget": "Quitar del historial",
+        "clear": "Borrar historial",
+        "confirmClear": "¿Borrar tu historial en este navegador? Ya no podrás copiar ni eliminar estos archivos desde aquí. Seguirán disponibles hasta que caduquen.",
+        "today": "Hoy",
+        "yesterday": "Ayer",
+        "expired": "Caducados",
+        "expiredDetails": "enviado el {{sent}}, caducó el {{expires}}",
+        "introSignedIn": "Archivos que enviaste desde este navegador o con tu cuenta. Los enlaces y las claves vienen de este navegador, nunca del servidor.",
+        "otherDevice": "Enviado desde otro dispositivo",
+        "otherDeviceNote": "Su enlace solo está en el dispositivo desde el que se envió.",
+        "deleteFailed": "No se pudieron eliminar los archivos. Inténtalo de nuevo.",
+        "downloads_one": "{{n}} descarga",
+        "downloads_many": "{{n}} descargas",
+        "downloads_other": "{{n}} descargas",
+        "downloadsOf_one": "{{n}} de {{max}} descargas",
+        "downloadsOf_many": "{{n}} de {{max}} descargas",
+        "downloadsOf_other": "{{n}} de {{max}} descargas",
+        "confirmClearSignedIn": "¿Borrar tu historial en este navegador y en tu cuenta? Ya no podrás copiar ni eliminar estos archivos desde aquí. Seguirán disponibles hasta que caduquen."
+    }
+}

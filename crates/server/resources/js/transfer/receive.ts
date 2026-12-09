@@ -1,3 +1,4 @@
+import { i18next } from '../i18n';
 import { makeZip, predictLength } from 'client-zip';
 import { encryptedChunkSize, Opener } from '../wasm/zeroshare_wasm';
 import { showShare, startDownload } from './api';
@@ -40,7 +41,7 @@ export class OpenShare {
     async download(report: Reporter, ask: (request: Request) => void, signal: AbortSignal): Promise<void> {
         const [first, ...rest] = this.manifest.files;
         if (!first) {
-            throw new Error('This share has no files.');
+            throw new Error(i18next.t('errors.noFiles'));
         }
         const single = rest.length === 0;
         const outputSize = single
@@ -69,7 +70,7 @@ export class OpenShare {
             // The last chunk proves that nothing is missing, even when there are no bytes left to read.
             await content.expectEnd();
             if (!opener.isFinished()) {
-                throw new Error('The download ended early.');
+                throw new Error(i18next.t('errors.downloadEndedEarly'));
             }
             report({ type: 'downloaded', name, file: await sink.finish() });
         } catch (error) {
@@ -139,7 +140,7 @@ async function* decrypt(
                 retries.reset();
                 received += bytes.length;
                 if (received > size) {
-                    throw new Error('The stored content is longer than it should be.');
+                    throw new Error(i18next.t('errors.storedContentTooLong'));
                 }
                 for (let offset = 0; offset < bytes.length;) {
                     const part = bytes.subarray(offset, offset + chunk.length - filled);
@@ -154,7 +155,7 @@ async function* decrypt(
                 report({ type: 'progress', done: received, total: size });
             }
             if (received < size) {
-                throw new TransientError('The download keeps ending early. Check your connection.');
+                throw new TransientError(i18next.t('errors.downloadKeepsEnding'));
             }
         } catch (error) {
             await retries.wait(error);
@@ -168,7 +169,7 @@ async function* decrypt(
 async function* fetchFrom(url: string, offset: number, signal: AbortSignal): AsyncGenerator<Uint8Array> {
     const interrupted = () => {
         signal.throwIfAborted();
-        return new TransientError('The download was interrupted. Check your connection.');
+        return new TransientError(i18next.t('errors.downloadInterrupted'));
     };
 
     const response = await fetch(url, {
@@ -181,10 +182,10 @@ async function* fetchFrom(url: string, offset: number, signal: AbortSignal): Asy
     });
     if (isTransient(response.status)) {
         const wait = retryAfter(response.headers.get('retry-after'));
-        throw new TransientError('The storage service is having trouble. Try again in a moment.', wait);
+        throw new TransientError(i18next.t('errors.storageBusy'), wait);
     }
     if (!response.ok || !response.body || (offset > 0 && response.status !== 206)) {
-        throw new Error(`The storage service refused the download (status ${response.status}).`);
+        throw new Error(i18next.t('errors.storageRefusedDownload', { status: response.status }));
     }
 
     const reader = response.body.getReader();

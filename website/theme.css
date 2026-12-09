@@ -1,0 +1,19 @@
+/*
+ * Constrained layout: on wide screens, keep the header, sidebar, content and
+ * footer within one centered column instead of stretching edge to edge.
+ * The header and footer keep their full-width background; only their
+ * contents line up with the column.
+ */
+:root {
+  --zeroshare-layout-width: 90rem;
+  --zeroshare-layout-gutter: max(1.5rem, calc((100% - var(--zeroshare-layout-width)) / 2));
+}
+
+body > [data-blume-header],
+body > footer {
+  padding-inline: var(--zeroshare-layout-gutter);
+}
+
+body > [data-blume-header] ~ div.grid {
+  max-width: var(--zeroshare-layout-width);
+}

@@ -1,3 +1,4 @@
+import { i18next } from '../i18n';
 /** Cuts a stream of bytes into pieces of known sizes, such as files that were joined together. */
 export class ByteReader {
     private rest: Uint8Array = new Uint8Array();
@@ -10,7 +11,7 @@ export class ByteReader {
             if (this.rest.length === 0) {
                 const { done, value } = await this.source.next();
                 if (done) {
-                    throw new Error('The content ended early.');
+                    throw new Error(i18next.t('errors.contentEndedEarly'));
                 }
                 this.rest = value;
                 continue;
@@ -31,6 +32,6 @@ export class ByteReader {
             }
             this.rest = value;
         }
-        throw new Error('The content is longer than it should be.');
+        throw new Error(i18next.t('errors.contentTooLong'));
     }
 }

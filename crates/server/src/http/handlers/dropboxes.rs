@@ -6,11 +6,14 @@ use laravel::prelude::*;
 use laravel::validation::ValidRequest;
 use zeroshare_protocol::{CreatedDropbox, DropboxDetails, TokenHash};
 
-use super::{authorize_upload, find_dropbox_for_sender, find_owned_dropbox};
+use super::{find_dropbox_for_sender, find_owned_dropbox};
+use crate::accounts;
 use crate::config::Shares;
 use crate::dropboxes;
+use crate::locale::Locale;
 use crate::models::{Dropbox, share_id};
 use crate::services::ObjectStore;
+use crate::titles;
 
 #[laravel::input]
 #[validate(anyone)]
@@ -25,13 +28,17 @@ pub struct NewDropbox {
     expires_in: u64,
     #[validate(email, max_length(254))]
     email: Option<String>,
+    /// The language to email the owner in, such as `fr`. The client's other languages fall back to English.
+    locale: Option<String>,
+    #[validate(max_length(100))]
+    title: Option<String>,
 }
 
 pub async fn store(input: ValidRequest<NewDropbox>) -> laravel::Result<Created<CreatedDropbox>> {
     let (input, request) = input.into_parts();
     let config = laravel::config();
     let limits = config.section::<Shares>();
-    authorize_upload(limits, &request)?;
+    let sender = accounts::sender(&request).await?;
 
     if input.expires_in > limits.max_expiry {
         laravel::abort!(422, "Dropboxes may last at most {} seconds.", limits.max_expiry);
@@ -51,6 +58,14 @@ pub async fn store(input: ValidRequest<NewDropbox>) -> laravel::Result<Created<C
         upload_hash: input.upload_hash,
         owner_hash: input.owner_hash,
         email: input.email.filter(|email| !email.is_empty()),
+        locale: input
+            .locale
+            .and_then(|code| Locale::from_code(&code))
+            .unwrap_or_default()
+            .code(),
+        user_id: sender.user_id(),
+        // Only an account can see its titles, so a guest's would just sit unread on the server.
+        title: sender.user_id().and(titles::clean(input.title)),
         expires_at: laravel::now()
             .plus(i64::try_from(input.expires_in)?.seconds())
             .timestamp(),

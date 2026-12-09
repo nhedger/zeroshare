@@ -1,11 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ locale }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="color-scheme" content="light dark">
         <meta name="robots" content="noindex">
         <meta name="referrer" content="no-referrer">
+        <link rel="icon" href="/favicon.ico" sizes="any">
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 
         <script nonce="{{ csp_nonce() }}">
             // Applies light or dark before the first paint, as Flux does once it has loaded.
@@ -17,6 +19,7 @@
                 document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
             })();
         </script>
+        {% if accent_css %}<style nonce="{{ csp_nonce() }}">{{ accent_css }}</style>{% endif %}
         {{ vite_react_refresh() }}
         {{ vite("resources/js/app.tsx", "resources/js/pages/" ~ page.component ~ ".tsx") }}
         {{ inertia_head }}

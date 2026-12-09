@@ -1,6 +1,7 @@
 import { Button, Item, Text } from '@fluxui-dev/react';
 import { XMarkIcon } from '@fluxui-dev/react/icons';
-import { formatSize } from '../format';
+import { useTranslation } from 'react-i18next';
+import { formatNumber, formatSize } from '../format';
 
 interface Props {
     files: { path: string; size: number }[];
@@ -11,8 +12,10 @@ interface Props {
 const MAX_SHOWN = 200;
 
 export function FileList({ files, onRemove }: Props) {
+    const { t } = useTranslation();
+
     return (
-        <Item.Group role="list" aria-label="Files" className="max-h-80 overflow-y-auto">
+        <Item.Group role="list" aria-label={t('fileList.label')} className="max-h-80 overflow-y-auto">
             {files.slice(0, MAX_SHOWN).map(({ path, size }) => (
                 <Item key={path} role="listitem">
                     <Item.Heading className="wrap-anywhere">{path}</Item.Heading>
@@ -24,7 +27,7 @@ export function FileList({ files, onRemove }: Props) {
                                 size="sm"
                                 square
                                 icon={XMarkIcon}
-                                aria-label={`Remove ${path}`}
+                                aria-label={t('fileList.remove', { path })}
                                 onClick={() => onRemove(path)}
                             />
                         )}
@@ -33,7 +36,12 @@ export function FileList({ files, onRemove }: Props) {
             ))}
             {files.length > MAX_SHOWN && (
                 <Item role="listitem">
-                    <Text>and {(files.length - MAX_SHOWN).toLocaleString()} more</Text>
+                    <Text>
+                        {t('fileList.more', {
+                            count: files.length - MAX_SHOWN,
+                            n: formatNumber(files.length - MAX_SHOWN),
+                        })}
+                    </Text>
                 </Item>
             )}
         </Item.Group>

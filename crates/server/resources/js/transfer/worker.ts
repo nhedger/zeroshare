@@ -1,5 +1,6 @@
 import init, { needsPassphrase } from '../wasm/zeroshare_wasm';
 import wasmUrl from '../wasm/zeroshare_wasm_bg.wasm?url';
+import { startI18n } from '../i18n';
 import type { Command, Report, Request } from './messages';
 import * as dropbox from './dropbox';
 import { OpenShare } from './receive';
@@ -7,12 +8,17 @@ import { send } from './send';
 import { StreamCancelled } from './stream-sink';
 
 const ready = init({ module_or_path: new URL(wasmUrl, import.meta.url) });
+let localeReady: Promise<void> | null = null;
 let share: OpenShare | null = null;
 let current = new AbortController();
 
 self.addEventListener('message', (event: MessageEvent<Command>) => {
     if (event.data.type === 'cancel') {
         current.abort();
+        return;
+    }
+    if (event.data.type === 'locale') {
+        localeReady = startI18n(event.data.code);
         return;
     }
     current = new AbortController();
@@ -26,8 +32,8 @@ self.addEventListener('message', (event: MessageEvent<Command>) => {
     });
 });
 
-async function run(command: Exclude<Command, { type: 'cancel' }>, signal: AbortSignal): Promise<void> {
-    await ready;
+async function run(command: Exclude<Command, { type: 'cancel' | 'locale' }>, signal: AbortSignal): Promise<void> {
+    await Promise.all([ready, localeReady ?? startI18n('en')]);
     switch (command.type) {
         case 'send':
             return send(command.options, report, signal);

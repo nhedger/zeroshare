@@ -187,6 +187,38 @@ async fn the_owner_hears_of_arrivals_at_most_hourly(app: Application) {
 }
 
 #[laravel::test]
+async fn the_owner_hears_in_the_language_they_created_the_dropbox_in(app: Application) {
+    let mail = mail::fake();
+    let (owner, upload) = (Token::generate().unwrap(), Token::generate().unwrap());
+    let created = app
+        .post("/api/dropboxes")
+        .json(json!({
+            "public_key": PUBLIC_KEY,
+            "upload_hash": upload.hash(),
+            "owner_hash": owner.hash(),
+            "expires_in": 3 * 3600,
+            "email": "owner@example.com",
+            "locale": "fr",
+        }))
+        .await
+        .assert_created()
+        .json();
+    let created: CreatedDropbox = serde_json::from_value(created).unwrap();
+
+    TestDropbox {
+        id: created.id,
+        owner,
+        upload,
+    }
+    .send(&app)
+    .await;
+    mail.assert_sent_where::<app::mail::FilesArrived>(|sent| {
+        sent.subject() == "Nouveaux fichiers dans votre boîte de dépôt zeroshare"
+            && sent.html().is_some_and(|html| html.contains("seront supprimés le "))
+    });
+}
+
+#[laravel::test]
 async fn deleting_a_dropbox_deletes_its_uploads(app: Application) {
     let dropbox = TestDropbox::create(&app, None).await;
     let first = dropbox.send(&app).await;
@@ -219,6 +251,16 @@ async fn expired_dropboxes_are_pruned_with_their_uploads(app: Application) -> la
         .token(dropbox.upload.expose())
         .await
         .assert_not_found();
+    app.get(format!("/api/dropboxes/{}/uploads", dropbox.id))
+        .token(dropbox.owner.expose())
+        .await
+        .assert_not_found();
+
+    // Downloads that started before it expired may still be running.
+    dropboxes::prune().await?;
+    app.assert_database_count("dropboxes", 1).await;
+
+    app.travel(6.hours());
     dropboxes::prune().await?;
     app.assert_database_empty("shares").await;
     app.assert_database_empty("dropboxes").await;

@@ -1,0 +1,22 @@
+---
+title: Branding
+description: Put your own name, logo and color on the web client.
+---
+
+| Variable | Default | |
+| --- | --- | --- |
+| `ZEROSHARE_BRAND_NAME` | | Your name in the header and page titles, in place of zeroshare's. Pages then say "Powered by zeroshare" at the bottom. |
+| `ZEROSHARE_BRAND_LOGO` | | Your logo in the header, as an `https://` or `data:image/` URL. Pages may load images from its host. |
+| `ZEROSHARE_BRAND_LOGO_DARK` | | Optionally, another logo for dark mode, in the same form. |
+| `ZEROSHARE_ACCENT` | teal | The color of buttons and links, as a hex color such as `#4f46e5`. |
+
+```bash
+ZEROSHARE_BRAND_NAME="Example Corp"
+ZEROSHARE_BRAND_LOGO=https://example.com/logo.svg
+ZEROSHARE_BRAND_LOGO_DARK=https://example.com/logo-dark.svg
+ZEROSHARE_ACCENT="#4f46e5"
+```
+
+## Accent color
+
+Pages use the accent as given on buttons in light mode. They work out the other shades from it: links are darkened until they're readable on white, dark mode uses a lighter shade, and button text is white or near-black, whichever reads better.

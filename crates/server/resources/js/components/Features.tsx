@@ -7,46 +7,48 @@ import {
     KeyIcon,
     LockClosedIcon,
 } from '@fluxui-dev/react/icons';
-import { formatDuration, formatLimit } from '../format';
+import { useTranslation } from 'react-i18next';
+import { formatDuration, formatSize } from '../format';
 
 export function Features({ maxSize, maxExpiry }: { maxSize: number; maxExpiry: number }) {
+    const { t } = useTranslation();
     const features = [
         {
             icon: LockClosedIcon,
-            title: 'End-to-end encrypted',
-            text: 'File names and contents are encrypted on your device. Only the link can decrypt them.',
+            title: t('features.encrypted.title'),
+            text: t('features.encrypted.text'),
         },
         {
             icon: FolderIcon,
-            title: 'Whole folders, large files',
-            text: `Send up to ${formatLimit(maxSize)} at a time. Folders keep their structure.`,
+            title: t('features.folders.title'),
+            text: t('features.folders.text', { size: formatSize(maxSize) }),
         },
         {
             icon: ClockIcon,
-            title: 'Gone when you want',
-            text: `Files expire after ${formatDuration(maxExpiry)} at most. You can also delete them early with a private link.`,
+            title: t('features.expiry.title'),
+            text: t('features.expiry.text', { duration: formatDuration(maxExpiry) }),
         },
         {
             icon: ArrowDownTrayIcon,
-            title: 'Download limits',
-            text: 'Stop the link from working after one download, or after as many as you choose.',
+            title: t('features.downloadLimits.title'),
+            text: t('features.downloadLimits.text'),
         },
         {
             icon: KeyIcon,
-            title: 'Optional passphrase',
-            text: 'Add a second lock, so that a leaked link isn’t enough to open your files.',
+            title: t('features.passphrase.title'),
+            text: t('features.passphrase.text'),
         },
         {
             icon: CommandLineIcon,
-            title: 'Works in the terminal',
-            text: 'Send and receive with the zeroshare command. Its links open here, and the other way around.',
+            title: t('features.terminal.title'),
+            text: t('features.terminal.text'),
         },
     ];
 
     return (
         <section aria-labelledby="features" className="pt-10 sm:pt-14">
             <Heading id="features" level={2} size="lg">
-                What you get
+                {t('features.heading')}
             </Heading>
             <ul className="mt-6 grid gap-x-10 gap-y-8 sm:grid-cols-2">
                 {features.map(({ icon: Icon, title, text }) => (

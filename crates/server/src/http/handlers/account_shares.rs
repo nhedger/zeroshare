@@ -1,0 +1,21 @@
+use laravel::prelude::*;
+
+use crate::locale;
+use crate::models::{Share, User, share_id};
+use crate::services::ObjectStore;
+use crate::shares;
+
+/// Deletes one of the account's shares. Others' shares answer `404`, as if they didn't exist.
+pub async fn destroy(
+    Authenticated(user): Authenticated<User>,
+    Params(id): Params<String>,
+    store: Inject<ObjectStore>,
+) -> laravel::Result<Redirect> {
+    let share = Share::find(share_id::decode(&id).or_abort(404)?)
+        .await?
+        .filter(|share| share.user_id == Some(user.id))
+        .or_abort(404)?;
+    shares::remove(share, &store).await?;
+
+    Ok(Redirect::back().with("status", locale::text().share_deleted))
+}

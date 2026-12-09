@@ -1,3 +1,4 @@
+import { i18next } from '../i18n';
 import {
     checkDropboxKey,
     chunkSize,
@@ -25,7 +26,7 @@ export async function send(options: SendOptions, report: (report: Report) => voi
     const sealer = new Sealer(BigInt(plaintextSize), options.passphrase ?? undefined);
     const sealedManifest = sealer.sealManifest(JSON.stringify(manifest));
     if (sealedManifest.length > MAX_MANIFEST_LENGTH) {
-        throw new Error('That’s too many files for one share. Put them in an archive, such as a ZIP, first.');
+        throw new Error(i18next.t('errors.tooManyFiles'));
     }
 
     let uploadToken = options.uploadToken;
@@ -48,6 +49,7 @@ export async function send(options: SendOptions, report: (report: Report) => voi
             owner_hash: owner.hash(),
             expires_in: options.expiresIn,
             max_downloads: options.maxDownloads,
+            ...(options.title ? { title: options.title } : {}),
             ...dropbox,
         },
         uploadToken,
@@ -87,7 +89,7 @@ async function upload(
     { size, partSize, report, signal: cancelled }: Upload,
 ): Promise<UploadedPart[]> {
     if (partSize <= 0 || partSize % encryptedChunkSize() !== 0) {
-        throw new Error('The server asked for an unsupported part size.');
+        throw new Error(i18next.t('errors.unsupportedPartSize'));
     }
     // One part failing stops the others.
     const failed = new AbortController();
@@ -160,20 +162,20 @@ function put(
         request.onload = () => {
             if (isTransient(request.status)) {
                 const wait = retryAfter(request.getResponseHeader('retry-after'));
-                reject(new TransientError('The storage service is having trouble. Try again in a moment.', wait));
+                reject(new TransientError(i18next.t('errors.storageBusy'), wait));
             } else if (request.status >= 300) {
-                reject(new Error(`The storage service refused the upload (status ${request.status}).`));
+                reject(new Error(i18next.t('errors.storageRefusedUpload', { status: request.status })));
             } else {
                 const etag = request.getResponseHeader('etag');
                 if (etag === null) {
-                    reject(new Error('The storage bucket’s CORS rules don’t expose the ETag header.'));
+                    reject(new Error(i18next.t('errors.missingEtag')));
                 } else {
                     onProgress(body.length);
                     resolve(etag);
                 }
             }
         };
-        request.onerror = () => reject(new TransientError('The upload was interrupted. Check your connection.'));
+        request.onerror = () => reject(new TransientError(i18next.t('errors.uploadInterrupted')));
         request.onabort = () => reject(signal.reason as Error);
         request.onloadend = () => signal.removeEventListener('abort', abort);
 

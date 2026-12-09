@@ -1,3 +1,4 @@
+import { i18next } from '../i18n';
 import type { Sink } from './sink';
 
 // The service worker expects the same interval.
@@ -49,7 +50,7 @@ export async function openStreamSink(
         port.postMessage('ping');
         missedPings += 1;
         if (missedPings > MAX_MISSED_PINGS) {
-            end(new Error('The browser stopped the download. Try again.'));
+            end(new Error(i18next.t('errors.browserStopped')));
         }
     }, PING_INTERVAL);
 

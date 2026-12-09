@@ -1,0 +1,71 @@
+---
+title: Sign-in providers
+description: Let people sign in with Google, GitHub, Microsoft, GitLab, Infomaniak, or up to five other OpenID Connect providers.
+---
+
+Each provider is offered on the sign-in page once it's switched on and its client is set. Only the provider's confirmed email address counts, and [`ZEROSHARE_ALLOWED_EMAILS`](/configuration/accounts#allowed-addresses) still decides who may have an account.
+
+## Built-in providers
+
+| Variable | Default | |
+| --- | --- | --- |
+| `GOOGLE_ENABLED`, `GITHUB_ENABLED`, `MICROSOFT_ENABLED`, `GITLAB_ENABLED`, `INFOMANIAK_ENABLED` | `false` | Whether to offer signing in with each provider, once its `_CLIENT_ID` and `_CLIENT_SECRET` are set. |
+| `GOOGLE_*`, `GITHUB_*`, `MICROSOFT_*`, `GITLAB_*`, `INFOMANIAK_*` | | Each provider's `_CLIENT_ID` and `_CLIENT_SECRET`. |
+| `MICROSOFT_TENANT` | `common` | `common` (any Microsoft account), `organizations`, `consumers`, or one organization's tenant ID. |
+
+Register an OAuth application with the provider, and give it the callback URL `/auth/{provider}/callback` on your server, such as `https://share.example.com/auth/github/callback`.
+
+```bash
+GITHUB_ENABLED=true
+GITHUB_CLIENT_ID=…
+GITHUB_CLIENT_SECRET=…
+```
+
+### GitLab
+
+GitLab works with gitlab.com or your own server, and can ask for more scopes and require a claim, like the [OpenID Connect providers](#openid-connect-providers) below.
+
+| Variable | Default | |
+| --- | --- | --- |
+| `GITLAB_URL` | `https://gitlab.com` | Your own GitLab server, if you sign in with one. |
+| `GITLAB_SCOPES` | | Scopes to ask for besides `openid profile email`, separated by spaces or commas. |
+| `GITLAB_REQUIRED_CLAIM` | | A claim the profile must have to sign in, such as `groups=acme/file-sharing`. See [Required claims](#required-claims). |
+
+## OpenID Connect providers
+
+Up to five other OpenID Connect providers, such as Okta or Keycloak, are numbered `OIDC_1_*` to `OIDC_5_*`. Each one is offered once all of its required settings are set, and its callback URL is `/auth/oidc-1/callback`, `/auth/oidc-2/callback`, and so on.
+
+| Variable | Required | |
+| --- | --- | --- |
+| `OIDC_n_NAME` | yes | The name on its button. |
+| `OIDC_n_CLIENT_ID`, `OIDC_n_CLIENT_SECRET` | yes | The client registered with the provider. |
+| `OIDC_n_AUTHORIZE_URL`, `OIDC_n_TOKEN_URL`, `OIDC_n_USERINFO_URL` | yes | The provider's endpoints. |
+| `OIDC_n_ICON` | no | The button's icon, as a `data:image/…;base64,…` URL. |
+| `OIDC_n_SCOPES` | no | Scopes to ask for besides `openid profile email`, separated by spaces or commas, such as `groups`. |
+| `OIDC_n_REQUIRED_CLAIM` | no | A claim the profile must have to sign in. See [Required claims](#required-claims). |
+
+For a Keycloak realm:
+
+```bash
+OIDC_1_NAME=Keycloak
+OIDC_1_CLIENT_ID=zeroshare
+OIDC_1_CLIENT_SECRET=…
+OIDC_1_AUTHORIZE_URL=https://sso.example.com/realms/acme/protocol/openid-connect/auth
+OIDC_1_TOKEN_URL=https://sso.example.com/realms/acme/protocol/openid-connect/token
+OIDC_1_USERINFO_URL=https://sso.example.com/realms/acme/protocol/openid-connect/userinfo
+OIDC_1_REQUIRED_CLAIM=realm_access.roles=zeroshare
+```
+
+## Required claims
+
+`GITLAB_REQUIRED_CLAIM` and `OIDC_n_REQUIRED_CLAIM` limit sign-in to people whose profile at the provider has a claim, written as `claim=value,value`:
+
+- A list claim must hold one of the values, so `groups=file-sharing,admins` lets in members of either group.
+- A dotted name reads a nested claim, such as Keycloak's `realm_access.roles=zeroshare`.
+- It's checked at every sign-in.
+
+Claims that the provider only returns for an extra scope, such as `groups`, need that scope in `GITLAB_SCOPES` or `OIDC_n_SCOPES`.
+
+:::danger[Turn off other ways to sign in]
+A required claim is only checked when people sign in through that provider. If [email sign-in](/configuration/accounts#email-sign-in) or another provider is also on, someone at the same address can sign in that way instead and bypass the claim. To rely on a required claim, make that provider the only way to sign in: leave `ZEROSHARE_EMAIL_LINKS` off and every other provider disabled.
+:::

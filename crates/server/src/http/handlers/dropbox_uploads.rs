@@ -9,6 +9,7 @@ use crate::shares;
 
 pub async fn index(Params(id): Params<String>, request: Request) -> laravel::Result<Json<DropboxContents>> {
     let dropbox = find_owned_dropbox(&id, &request).await?;
+    laravel::abort_if(dropbox.is_expired(), 404)?;
     let shares = Share::query()
         .filter(Share::dropbox_id.eq(dropbox.id))
         .filter(Share::status.eq(ShareStatus::Ready))

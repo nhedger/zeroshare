@@ -1,3 +1,4 @@
+import { i18next } from '../i18n';
 import type { SourceFile } from './messages';
 
 /** Reads files one after another, as if they were a single file. */
@@ -35,6 +36,6 @@ async function readSlice(slice: Blob, path: string): Promise<Uint8Array> {
     try {
         return new Uint8Array(await slice.arrayBuffer());
     } catch {
-        throw new Error(`Can't read ${path}. It may have been changed, moved or deleted since you chose it.`);
+        throw new Error(i18next.t('errors.cantRead', { path }));
     }
 }

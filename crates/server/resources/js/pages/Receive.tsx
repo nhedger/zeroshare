@@ -2,11 +2,14 @@ import { Button, Input, Text } from '@fluxui-dev/react';
 import { ArrowDownTrayIcon, TrashIcon } from '@fluxui-dev/react/icons';
 import { Head } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ErrorMessage } from '../components/ErrorMessage';
 import { FileList } from '../components/FileList';
 import { Layout } from '../components/Layout';
 import { Progress } from '../components/Progress';
-import { countFiles, formatDate, formatSize } from '../format';
+import { formatDate, formatNumber, formatSize } from '../format';
+import { i18next } from '../i18n';
+import { forget } from '../history';
 import { useFragment, useLeaveWarning, useTransfer } from '../hooks';
 import { deleteShare } from '../transfer/api';
 import type { Manifest } from '../transfer/messages';
@@ -14,15 +17,13 @@ import type { Manifest } from '../transfer/messages';
 const DELETE_PREFIX = 'delete.';
 
 export default function Receive({ id }: { id: string }) {
+    const { t } = useTranslation();
     const fragment = useFragment();
 
     if (fragment === '') {
         return (
-            <Layout
-                title="This link is incomplete"
-                intro="The part after the # is missing, and the files can’t be decrypted without it. Copy the whole link, or ask the sender for it again."
-            >
-                <Head title="Incomplete link" />
+            <Layout title={t('common.linkIncomplete')} intro={t('receive.incompleteIntro')}>
+                <Head title={t('common.incompleteLink')} />
             </Layout>
         );
     }
@@ -48,6 +49,7 @@ type State =
     | { step: 'downloaded'; url: string | null; name: string };
 
 function ReceiveShare({ id, fragment }: { id: string; fragment: string }) {
+    const { t } = useTranslation();
     const [state, setState] = useState<State>({ step: 'opening' });
     const [details, setDetails] = useState<Details | null>(null);
     const [needsPassphrase, setNeedsPassphrase] = useState(false);
@@ -90,8 +92,8 @@ function ReceiveShare({ id, fragment }: { id: string; fragment: string }) {
 
     if (state.step === 'unavailable') {
         return (
-            <Layout title="These files can’t be opened" intro={state.error}>
-                <Head title="Can’t be opened" />
+            <Layout title={t('receive.unavailableTitle')} intro={state.error}>
+                <Head title={t('common.cantBeOpened')} />
             </Layout>
         );
     }
@@ -99,10 +101,10 @@ function ReceiveShare({ id, fragment }: { id: string; fragment: string }) {
     if (!details) {
         return (
             <Layout
-                title={needsPassphrase ? 'These files need a passphrase' : 'Opening the files'}
-                intro={needsPassphrase ? 'Ask the sender for it if you don’t have it.' : undefined}
+                title={needsPassphrase ? t('receive.needsPassphrase') : t('receive.opening')}
+                intro={needsPassphrase ? t('receive.askSender') : undefined}
             >
-                <Head title="Shared files" />
+                <Head title={t('receive.headTitle')} />
                 {needsPassphrase && (
                     <form
                         className="space-y-6"
@@ -113,7 +115,7 @@ function ReceiveShare({ id, fragment }: { id: string; fragment: string }) {
                         }}
                     >
                         <Input
-                            label="Passphrase"
+                            label={t('common.passphrase')}
                             type="password"
                             viewable
                             required
@@ -124,7 +126,7 @@ function ReceiveShare({ id, fragment }: { id: string; fragment: string }) {
                             error={state.step === 'locked' ? state.error : undefined}
                         />
                         <Button type="submit" variant="primary" loading={state.step === 'opening'}>
-                            Open files
+                            {t('receive.openFiles')}
                         </Button>
                     </form>
                 )}
@@ -136,17 +138,20 @@ function ReceiveShare({ id, fragment }: { id: string; fragment: string }) {
     const size = files.reduce((total, file) => total + file.size, 0);
 
     return (
-        <Layout title={`${countFiles(files.length)} shared with you`} intro={describeLimits(details)}>
-            <Head title="Shared files" />
+        <Layout
+            title={t('receive.title', { count: files.length, n: formatNumber(files.length) })}
+            intro={describeLimits(details)}
+        >
+            <Head title={t('receive.headTitle')} />
             <FileList files={files} />
             {state.step === 'downloading' && (
                 <>
                     <Progress
-                        label={state.total === 0 ? 'Preparing' : 'Downloading and decrypting'}
+                        label={state.total === 0 ? t('common.preparing') : t('common.downloadingAndDecrypting')}
                         done={state.done}
                         total={state.total}
                     />
-                    <Button onClick={() => run({ type: 'cancel' })}>Cancel</Button>
+                    <Button onClick={() => run({ type: 'cancel' })}>{t('common.cancel')}</Button>
                 </>
             )}
             {state.step === 'open' && (
@@ -161,14 +166,16 @@ function ReceiveShare({ id, fragment }: { id: string; fragment: string }) {
                             run({ type: 'download' });
                         }}
                     >
-                        {files.length > 1 ? 'Download as ZIP' : 'Download'} ({formatSize(size)})
+                        {t(files.length > 1 ? 'receive.downloadZip' : 'receive.downloadOne', {
+                            size: formatSize(size),
+                        })}
                     </Button>
                 </>
             )}
             {state.step === 'downloaded' && (
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <Text role="status" variant="strong" className="wrap-anywhere">
-                        Decrypted and saved as {state.name}.
+                        {t('common.savedAs', { name: state.name })}
                     </Text>
                     {state.url && <SaveAgain url={state.url} name={state.name} />}
                 </div>
@@ -178,22 +185,22 @@ function ReceiveShare({ id, fragment }: { id: string; fragment: string }) {
 }
 
 function describeLimits({ expiresAt, downloadsLeft }: Details): string {
-    const expiry = `Available until ${formatDate(expiresAt)}`;
+    const date = formatDate(expiresAt);
     if (downloadsLeft === null) {
-        return `${expiry}.`;
+        return i18next.t('receive.limits.until', { date });
     }
 
     if (downloadsLeft === 0) {
-        return 'This was the last download that the sender allowed.';
+        return i18next.t('receive.limits.lastDownload');
     }
 
-    return downloadsLeft === 1
-        ? `${expiry}, for one more download.`
-        : `${expiry}, for ${downloadsLeft} more downloads.`;
+    return i18next.t('receive.limits.more', { date, count: downloadsLeft });
 }
 
 function SaveAgain({ url, name }: { url: string; name: string }) {
-    return <Button onClick={() => save(url, name)}>Save again</Button>;
+    const { t } = useTranslation();
+
+    return <Button onClick={() => save(url, name)}>{t('receive.saveAgain')}</Button>;
 }
 
 function save(url: string, name: string): void {
@@ -204,22 +211,20 @@ function save(url: string, name: string): void {
 }
 
 function DeleteShare({ id, ownerToken }: { id: string; ownerToken: string }) {
+    const { t } = useTranslation();
     const [state, setState] = useState<'asking' | 'deleting' | 'deleted' | { error: string }>('asking');
 
     if (state === 'deleted') {
         return (
-            <Layout title="The files are deleted" intro="Their link no longer works.">
-                <Head title="Deleted" />
+            <Layout title={t('receive.delete.doneTitle')} intro={t('receive.delete.doneIntro')}>
+                <Head title={t('common.deleted')} />
             </Layout>
         );
     }
 
     return (
-        <Layout
-            title="Delete these files?"
-            intro="The link you shared will stop working. This can’t be undone, and doesn’t affect copies that were already downloaded."
-        >
-            <Head title="Delete files" />
+        <Layout title={t('receive.delete.title')} intro={t('receive.delete.intro')}>
+            <Head title={t('receive.delete.headTitle')} />
             {typeof state === 'object' && <ErrorMessage>{state.error}</ErrorMessage>}
             <Button
                 variant="danger"
@@ -228,12 +233,15 @@ function DeleteShare({ id, ownerToken }: { id: string; ownerToken: string }) {
                 onClick={() => {
                     setState('deleting');
                     deleteShare(id, ownerToken).then(
-                        () => setState('deleted'),
+                        () => {
+                            forget(id);
+                            setState('deleted');
+                        },
                         (error: Error) => setState({ error: error.message }),
                     );
                 }}
             >
-                Delete files
+                {t('receive.delete.button')}
             </Button>
         </Layout>
     );

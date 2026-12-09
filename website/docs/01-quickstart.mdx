@@ -1,0 +1,98 @@
+---
+title: Quickstart
+description: Run a zeroshare server on your machine, send your first file, then deploy it for real.
+---
+
+zeroshare's server is a Rust application built with [Laravel for Rust](https://laravel.com/rust/docs). It stores encrypted files in any S3-compatible bucket and keeps its records in PostgreSQL.
+
+## Run it locally
+
+You need Rust 1.99 or later, Node.js 22.18 or later, and Docker.
+
+<Steps titleSize="h3">
+
+<Step title="Start PostgreSQL and a bucket">
+
+From the repository's root, start PostgreSQL (port 5442) and [RustFS](https://rustfs.com), an S3-compatible store (port 9100):
+
+```bash
+docker compose up -d
+```
+
+</Step>
+
+<Step title="Configure the server">
+
+Server commands run from `crates/server`. Create its `.env` from the example, which already points at the containers above, and generate an application key:
+
+```bash
+cd crates/server
+cp .env.example .env
+cargo run -- key:generate
+```
+
+</Step>
+
+<Step title="Prepare the database, bucket and web client">
+
+```bash
+cargo run -- migrate
+cargo run -- bucket:cors
+npm install
+npm run build
+```
+
+</Step>
+
+<Step title="Start the server">
+
+```bash
+cargo run
+```
+
+Then open [http://localhost:8000](http://localhost:8000). Use `localhost`, not `127.0.0.1`: the bucket only accepts browsers from `APP_URL`.
+
+</Step>
+
+<Step title="Send a file from the command line">
+
+From the repository's root, in another terminal:
+
+```bash
+export ZEROSHARE_SERVER=http://localhost:8000
+cargo run -p zeroshare -- send README.md
+```
+
+</Step>
+
+</Steps>
+
+## Deploy it
+
+Set the server's [configuration](/configuration) through its environment, then:
+
+- **Serve it over HTTPS.** Browsers don't allow the web client's service worker, storage and clipboard without it.
+- **Build the web client** with `npm ci` and `npm run build` in `crates/server` before deploying, and deploy `public/build` with the server.
+- **Run `bucket:cors` once**, and again whenever `APP_URL` changes. It replaces the bucket's CORS rules with one that lets the web client use it.
+- **Keep the bucket private.** Clients must still be able to reach its endpoint, because they transfer directly to and from it.
+- **Run `schedule:run` every minute.** It's what deletes expired shares and dropboxes, about six hours after they expire, so that downloads already under way can finish.
+- **Add a bucket lifecycle rule** that aborts incomplete multipart uploads after two days, as a safety net.
+
+:::warning[Decide who may upload]
+Without an upload token or required accounts, anyone who can reach the server can upload. See [Accounts and access](/configuration/accounts).
+:::
+
+### On Laravel Cloud
+
+Create the application with the root directory `crates/server`, then attach a Postgres database and a private bucket as the default disk. The bucket's CORS settings must expose the `ETag` header; Cloud allows the application's own domains, so `bucket:cors` isn't needed. Set `CACHE_STORE=database`, turn on the scheduler, and use these commands:
+
+```bash
+# Build
+./cloud-build.sh
+
+# Deploy
+zeroshare-server migrate --force
+
+# Start
+zeroshare-server
+```

@@ -1,10 +1,12 @@
 import { Button, Text } from '@fluxui-dev/react';
 import { DocumentPlusIcon, FolderPlusIcon } from '@fluxui-dev/react/icons';
 import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { filesFromDrop, filesFromInput } from '../files';
 import type { SourceFile } from '../transfer/messages';
 
 export function DropZone({ onAdd, compact }: { onAdd: (files: SourceFile[]) => void; compact: boolean }) {
+    const { t } = useTranslation();
     const files = useRef<HTMLInputElement>(null);
     const folder = useRef<HTMLInputElement>(null);
     const [over, setOver] = useState(false);
@@ -31,23 +33,23 @@ export function DropZone({ onAdd, compact }: { onAdd: (files: SourceFile[]) => v
                 compact ? 'py-5' : 'py-16'
             } ${over ? 'border-accent bg-accent/10' : 'border-zinc-200 dark:border-white/15'}`}
         >
-            <Text className={compact ? 'sr-only' : 'w-full text-center'}>Drop files or folders here, or</Text>
+            <Text className={compact ? 'sr-only' : 'w-full text-center'}>{t('dropZone.dropHere')}</Text>
             <Button
                 variant={compact ? 'outline' : 'primary'}
                 icon={DocumentPlusIcon}
                 onClick={() => files.current?.click()}
             >
-                {compact ? 'Add files' : 'Choose files'}
+                {compact ? t('dropZone.addFiles') : t('dropZone.chooseFiles')}
             </Button>
             <Button icon={FolderPlusIcon} onClick={() => folder.current?.click()}>
-                {compact ? 'Add a folder' : 'Choose a folder'}
+                {compact ? t('dropZone.addFolder') : t('dropZone.chooseFolder')}
             </Button>
             <input
                 ref={files}
                 type="file"
                 multiple
                 hidden
-                aria-label="Files"
+                aria-label={t('dropZone.files')}
                 onChange={(event) => choose(event.currentTarget)}
             />
             <input
@@ -55,7 +57,7 @@ export function DropZone({ onAdd, compact }: { onAdd: (files: SourceFile[]) => v
                 type="file"
                 webkitdirectory=""
                 hidden
-                aria-label="Folder"
+                aria-label={t('dropZone.folder')}
                 onChange={(event) => choose(event.currentTarget)}
             />
         </div>

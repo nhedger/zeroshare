@@ -1,9 +1,11 @@
 import { DropboxOpener, NewDropbox, Opener } from '../wasm/zeroshare_wasm';
+import { currentLocale } from '../i18n';
 import { createDropbox, dropboxContents, showShare } from './api';
 import type { DropboxOptions, DropboxUpload, Manifest, Report } from './messages';
 
 export async function create(options: DropboxOptions, report: (report: Report) => void, signal: AbortSignal) {
-    const dropbox = new NewDropbox(options.passphrase ?? undefined);
+    // The web client doesn't offer a passphrase for dropboxes; `zeroshare dropbox --passphrase` does.
+    const dropbox = new NewDropbox(undefined);
     const created = await createDropbox(
         {
             public_key: dropbox.publicKey(),
@@ -11,6 +13,8 @@ export async function create(options: DropboxOptions, report: (report: Report) =
             owner_hash: dropbox.ownerHash(),
             expires_in: options.expiresIn,
             email: options.email,
+            locale: currentLocale(),
+            title: options.title,
         },
         options.uploadToken,
         signal,

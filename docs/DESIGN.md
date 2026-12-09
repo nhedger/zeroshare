@@ -18,7 +18,7 @@ If the upload fails or is cancelled, the client deletes the share. The server re
 | Step | Request | What happens |
 | --- | --- | --- |
 | 1 | `GET /api/shares/{id}` | Returns the encrypted manifest, which the client decrypts and checks. |
-| 2 | `POST /api/shares/{id}/downloads` | Uses up one download and returns a presigned URL, valid for six hours or until the share expires. |
+| 2 | `POST /api/shares/{id}/downloads` | Uses up one download and returns a presigned URL, valid for six hours, even past the share's expiry. No download starts once a share expires or runs out, but its files are kept about six more hours so that started downloads can finish. |
 | 3 | `GET` from the bucket | The client decrypts as it downloads, and resumes with a range request if the connection drops. |
 
 The command writes files to a temporary folder and moves them into place once everything has been authenticated. The web client is described below.
@@ -34,7 +34,7 @@ A dropbox receives files from anyone with its upload link, and only its owner ca
 | 3 | `POST /api/shares` | The sender uploads a share as usual, with the dropbox's ID and the sealed secret, using the upload token instead of the server's. |
 | 4 | `GET /api/dropboxes/{id}/uploads` | The owner's client lists finished uploads, opens each sealed secret, and downloads each share with its access token. |
 
-Uploads last as long as their dropbox and have no download limit. The owner can delete one upload (`DELETE /api/dropboxes/{id}/uploads/{upload}`) or the dropbox with everything in it (`DELETE /api/dropboxes/{id}`), and each sender keeps a delete link for their own upload. Expired dropboxes are deleted hourly, with their uploads.
+Uploads last as long as their dropbox and have no download limit. The owner can delete one upload (`DELETE /api/dropboxes/{id}/uploads/{upload}`) or the dropbox with everything in it (`DELETE /api/dropboxes/{id}`), and each sender keeps a delete link for their own upload. Expired dropboxes are deleted with their uploads about six hours after they expire.
 
 When the owner gave an email address, finishing an upload sends a note at most once an hour, without links or details. The server keeps the address until the dropbox is deleted.
 
@@ -95,9 +95,24 @@ The upload link's address is the first 16 bytes of SHA-256 over `zeroshare/v1/dr
 
 Each upload's share secret is sealed with a fresh X25519 key pair: HKDF-SHA256 over the shared secret, salted with the ephemeral and dropbox public keys, with `info` `zeroshare/v1/dropbox-seal-key`, gives a ChaCha20-Poly1305 key. That key is used once, so the nonce is zero. The sealed secret is the ephemeral public key, the encrypted secret, and the tag: 64 bytes. Uploads to a dropbox don't use a passphrase.
 
+## Accounts
+
+Accounts are optional, and only identify senders. They hold no keys: a share's link and a dropbox's private link stay with whoever made them, so the account page lists what an account sent, and can delete it, but can't open it. The sign-in pages exist only when the operator switches on email links or a provider, and only allowed addresses get an account. There are no passwords: every account's address is proven when it's created.
+
+- **Email links:** the server emails a link and a six-digit code that work once, for 15 minutes, and keeps only their hashes. The link opens a page with a button, because mail scanners open links without anyone clicking them. The code is for opening the email on another device, and stops working after five wrong guesses. Each address gets at most five emails an hour.
+- **Providers:** Google, GitHub, Microsoft, GitLab (including self-hosted), Infomaniak, or up to five other OpenID Connect providers, numbered `OIDC_1_*` to `OIDC_5_*`. Only the provider's confirmed address counts. Pages show the provider's picture when it comes from a host the content security policy allows (GitHub's or Google's), and the address's Gravatar otherwise.
+
+The API stays stateless. Senders show who they are with a bearer token:
+
+- **The upload token** from the operator.
+- **An API token** that an account created for the command. The server stores its hash.
+- **A pass** that pages give a signed-in account with an allowed address: the account's ID and an expiry 12 hours away, encrypted with the app key. The web client sends from a worker that doesn't carry cookies, so it can't use the session.
+
+An account that's no longer allowed can't send. Uploads to a dropbox belong to nobody, because senders to a dropbox don't need an account. Deleting an account deletes everything it sent, and its dropboxes with what's in them.
+
 ## What the server can learn
 
-The server and bucket see each share's total size, its timing and limits, how often it's downloaded, the size of its manifest, and clients' IP addresses. For a dropbox, they also see which uploads it received, and its owner's email address if they gave one.
+The server and bucket see each share's total size, which account sent it if there was one, its timing and limits, how often it's downloaded, the size of its manifest, and clients' IP addresses. For a dropbox, they also see which uploads it received, and its owner's email address if they gave one. A signed-in sender may give a share a title, to find it in their history on other devices; the web client says that it isn't encrypted.
 
 They can't see file contents, names, or individual sizes, or the link's secret or passphrase. Someone who takes over the server or bucket can delete or withhold shares, but can't alter one without the client noticing. This assumes a client that they don't control; see the limits below for the web client.
 
@@ -107,6 +122,6 @@ They can't see file contents, names, or individual sizes, or the link's secret o
 - A download limit counts the URLs that were issued. A recipient can reuse their URL until it lapses, and can always keep the files.
 - Deleting or expiring a share doesn't reach copies that were already downloaded, or the bucket's own backups or versions.
 - The web client is code that the server sends on every visit. Someone who takes over the server can change it to leak keys. The command doesn't have this weakness, so use it when the server isn't trusted.
-- The sender isn't authenticated. Anyone can make a link, and anyone with a dropbox's upload link can send to it.
+- Unless the operator requires accounts, the sender isn't authenticated, and anyone can make a link. Anyone with a dropbox's upload link can always send to it.
 - A dropbox's email address isn't verified, so someone could enter another person's. They get at most one note an hour per dropbox.
 - The cryptography uses standard constructions, but hasn't been independently audited.

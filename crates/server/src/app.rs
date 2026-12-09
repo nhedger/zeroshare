@@ -1,7 +1,13 @@
 use laravel::foundation::ApplicationBuilder;
-use laravel::{Application, inertia};
+use laravel::http::middleware::TokenMismatch;
+use laravel::prelude::*;
+use laravel::{Application, inertia, model};
 
-use crate::http::middleware::{HandleInertiaRequests, content_security_policy};
+use crate::config::{Accounts, Brand, GITLAB, INFOMANIAK, OIDC_IDS, oidc_providers};
+use crate::http::middleware::{HandleInertiaRequests, content_security_policy, set_locale};
+use crate::locale;
+use crate::models::User;
+use crate::oidc::OpenIdConnect;
 use crate::routes;
 use crate::services::ObjectStore;
 
@@ -12,10 +18,42 @@ pub fn configure() -> ApplicationBuilder {
         .with_migrations(migrations())
         .with_services(|app| {
             app.singleton(async |app| ObjectStore::from_config(app.config().section()).await);
+            for id in OIDC_IDS {
+                app.social().extend(id, move |config| {
+                    let provider = oidc_providers(config).into_iter().find(|provider| provider.id == id);
+                    provider.map_or_else(OpenIdConnect::unconfigured, |provider| OpenIdConnect {
+                        authorize_url: provider.authorize_url,
+                        token_url: provider.token_url,
+                        userinfo_url: provider.userinfo_url,
+                    })
+                });
+            }
+            app.social().extend(INFOMANIAK, |_| OpenIdConnect::infomaniak());
+            app.social().extend(GITLAB, |config| {
+                OpenIdConnect::gitlab(&config.section::<Accounts>().gitlab_url)
+            });
+        })
+        .with_auth(|auth, _| {
+            auth.session::<model::Users<User>>();
+        })
+        .with_views(|views, config| {
+            // Generated from a parsed color, so it holds nothing but color values.
+            let accent = config.section::<Brand>().accent.map(|accent| accent.css());
+            views.share("accent_css", accent);
         })
         .with_middleware(|middleware, _| {
             middleware.append(content_security_policy).web(|web| {
-                web.append(inertia::middleware(HandleInertiaRequests));
+                web.append(set_locale)
+                    .append(inertia::middleware(HandleInertiaRequests));
+            });
+        })
+        .with_errors(|errors, _| {
+            // A form left open past its session would otherwise show a bare error page...
+            errors.render(|_: &TokenMismatch, request, _| {
+                request
+                    .header("X-Inertia")
+                    .is_some()
+                    .then(|| Redirect::back().status(303).with("status", locale::text().page_expired))
             });
         })
         .with_routing(|routing, _| {

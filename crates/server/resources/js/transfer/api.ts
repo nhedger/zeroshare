@@ -1,3 +1,4 @@
+import { i18next } from '../i18n';
 import { isTransient, retryAfter, retrying, TransientError } from './retry';
 
 // These mirror the types in crates/protocol.
@@ -11,6 +12,8 @@ export interface NewShare {
     max_downloads: number | null;
     dropbox?: string;
     sealed_secret?: string;
+    /** Not encrypted: only a signed-in sender sees it, in their history. */
+    title?: string;
 }
 
 export interface NewDropbox {
@@ -19,6 +22,10 @@ export interface NewDropbox {
     owner_hash: string;
     expires_in: number;
     email: string | null;
+    /** The language to email the owner in. */
+    locale: string;
+    /** Not encrypted: only a signed-in owner sees it, in their account. */
+    title: string | null;
 }
 
 export interface CreatedDropbox {
@@ -70,7 +77,7 @@ export async function signPart(id: string, owner: string, number: number, signal
     );
     const part = ((await response.json()) as { number: number; url: string }[]).find((part) => part.number === number);
     if (!part) {
-        throw new Error(`The server didn't sign part ${number}.`);
+        throw new Error(i18next.t('errors.unsignedPart', { number }));
     }
 
     return part.url;
@@ -157,7 +164,7 @@ async function call(
         });
     } catch {
         signal.throwIfAborted();
-        throw new TransientError("Can't reach the server. Check your connection and try again.");
+        throw new TransientError(i18next.t('errors.unreachable'));
     }
     if (response.ok) {
         return response;
@@ -167,20 +174,15 @@ async function call(
 
 async function failure(response: Response): Promise<Error> {
     if (response.status === 404) {
-        return new Error(
-            'This link doesn’t work anymore. What it points to may have expired, run out of downloads or been deleted, or the link or passphrase is wrong.',
-        );
+        return new Error(i18next.t('errors.linkGone'));
     }
     if (response.status === 401) {
-        return new Error('That upload token isn’t valid for this server.');
+        return new Error(i18next.t('errors.notAccepted'));
     }
     if (isTransient(response.status)) {
-        return new TransientError(
-            'The server is busy or having trouble. Try again in a moment.',
-            retryAfter(response.headers.get('retry-after')),
-        );
+        return new TransientError(i18next.t('errors.serverBusy'), retryAfter(response.headers.get('retry-after')));
     }
     const body = (await response.json().catch(() => null)) as { message?: string } | null;
 
-    return new Error(body?.message ?? `The server answered with status ${response.status}.`);
+    return new Error(body?.message ?? i18next.t('errors.serverStatus', { status: response.status }));
 }

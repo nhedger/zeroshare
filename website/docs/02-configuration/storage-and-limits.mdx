@@ -1,0 +1,39 @@
+---
+title: Storage and limits
+description: The bucket that holds encrypted files, the largest share and longest lifetime, and how the server sends email.
+---
+
+## Bucket
+
+| Variable | Default | |
+| --- | --- | --- |
+| `FILESYSTEM_DISK`, `AWS_*` | | The bucket. Any S3-compatible service works. |
+
+Set `FILESYSTEM_DISK=s3`, then describe the bucket:
+
+```bash
+FILESYSTEM_DISK=s3
+AWS_ACCESS_KEY_ID=zeroshare-dev
+AWS_SECRET_ACCESS_KEY=zeroshare-dev-secret
+AWS_DEFAULT_REGION=us-east-1
+AWS_BUCKET=zeroshare
+AWS_ENDPOINT=http://127.0.0.1:9100
+AWS_USE_PATH_STYLE_ENDPOINT=true
+```
+
+These values match the local RustFS bucket from `compose.yaml`. Keep the bucket private, but reachable by clients, because they transfer directly to and from it. Run `bucket:cors` once, and again whenever `APP_URL` changes, so the web client may use it.
+
+## Limits
+
+| Variable | Default | |
+| --- | --- | --- |
+| `ZEROSHARE_MAX_SIZE` | 50 GB (`50000000000`) | The largest share, in bytes. Sizes are shown in decimal units, so a round number of GB reads best. |
+| `ZEROSHARE_MAX_EXPIRY` | 30 days (`2592000`) | The longest lifetime of a share or dropbox, in seconds. |
+
+## Mail
+
+| Variable | Default | |
+| --- | --- | --- |
+| `MAIL_MAILER`, `RESEND_API_KEY`, `MAIL_FROM_ADDRESS` | `log` | How to email sign-in links and dropbox owners. The default only writes the emails to the log. |
+
+Mail is needed for [email sign-in](/configuration/accounts#email-sign-in), and for the notes a dropbox owner can ask for when files arrive.

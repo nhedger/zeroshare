@@ -87,6 +87,10 @@ npm run check
 npm test
 ```
 
+## Languages
+
+The web client and its emails come in English, French, German, Spanish and Italian. zeroshare follows the browser's language, and people can pick another in the footer. Dropbox notifications go out in the language the dropbox was created in.
+
 ## Command-line client
 
 | Command | |
@@ -105,7 +109,7 @@ npm test
 | Variable | |
 | --- | --- |
 | `ZEROSHARE_SERVER` | The server that `send` uploads to. |
-| `ZEROSHARE_UPLOAD_TOKEN` | The server's upload token, if it needs one. |
+| `ZEROSHARE_TOKEN` | A token from your account page, or the server's upload token, if it needs one. `ZEROSHARE_UPLOAD_TOKEN` still works. |
 | `ZEROSHARE_PASSPHRASE` | The passphrase, instead of a prompt. |
 
 ## Running a server
@@ -116,9 +120,21 @@ Beyond Laravel's own settings, the server reads:
 | --- | --- | --- |
 | `FILESYSTEM_DISK`, `AWS_*` | | The bucket. See `crates/server/.env.example`. |
 | `ZEROSHARE_UPLOAD_TOKEN` | none | The token that senders and dropbox owners need. Dropboxes take files without it. **Without it, anyone who can reach the server can upload.** |
-| `ZEROSHARE_MAX_SIZE` | 50 GiB | The largest share, in bytes. |
+| `ZEROSHARE_REQUIRE_ACCOUNT` | `false` | Whether sending and creating dropboxes needs an account or the upload token. Downloading and sending to a dropbox never do. |
+| `ZEROSHARE_EMAIL_LINKS` | `false` | Whether people may sign in with a link or code sent to their email address. The first sign-in creates the account. Needs mail, below. |
+| `ZEROSHARE_ALLOWED_EMAILS` | anyone | The addresses and domains that may have an account, separated by commas, such as `example.com, *.example.com, someone@example.org`. `*.` matches any subdomain, but not the domain itself. |
+| `GOOGLE_ENABLED`, `GITHUB_ENABLED`, `MICROSOFT_ENABLED`, `GITLAB_ENABLED`, `INFOMANIAK_ENABLED` | `false` | Whether to offer signing in with each provider, once its `_CLIENT_ID` and `_CLIENT_SECRET` are set. |
+| `GOOGLE_*`, `GITHUB_*`, `MICROSOFT_*`, `INFOMANIAK_*` | | Each provider's `_CLIENT_ID` and `_CLIENT_SECRET`. The callback URL is `/auth/{provider}/callback`. `MICROSOFT_TENANT` is `common` (any Microsoft account, the default), `organizations`, `consumers`, or one organization's tenant ID. |
+| `GITLAB_URL` | `https://gitlab.com` | Your own GitLab server, if you sign in with one. |
+| `GITLAB_SCOPES`, `OIDC_n_SCOPES` | | Scopes to ask the provider for besides `openid profile email`, separated by spaces or commas, such as `groups`. |
+| `GITLAB_REQUIRED_CLAIM`, `OIDC_n_REQUIRED_CLAIM` | | A claim the provider's profile must have to sign in, as `claim=value,value`. A list claim must hold one of the values, so `groups=file-sharing,admins` lets in members of either group; a dotted name reads a nested claim, such as Keycloak's `realm_access.roles=zeroshare`. Checked at every sign-in. |
+| `OIDC_1_*` … `OIDC_5_*` | | Up to five other OpenID Connect providers, such as Okta or Keycloak. Each needs `OIDC_n_CLIENT_ID`, `OIDC_n_CLIENT_SECRET`, `OIDC_n_AUTHORIZE_URL`, `OIDC_n_TOKEN_URL` and `OIDC_n_USERINFO_URL`, `OIDC_n_NAME` names its button, and `OIDC_n_ICON` may give it an icon as a `data:image/…;base64,…` URL. It's offered once all are set; its callback URL is `/auth/oidc-n/callback`. |
+| `ZEROSHARE_BRAND_NAME` | | Your name in the header and page titles, in place of zeroshare's. Pages then say "Powered by zeroshare" at the bottom. |
+| `ZEROSHARE_BRAND_LOGO`, `ZEROSHARE_BRAND_LOGO_DARK` | | Your logo in the header, as an `https://` or `data:image/` URL, and optionally another for dark mode. Pages may load images from its host. |
+| `ZEROSHARE_ACCENT` | teal | The color of buttons and links, as a hex color such as `#4f46e5`. Pages use it as given on buttons in light mode, darken it for links until they're readable on white, lighten it for dark mode, and pick white or near-black text for buttons. |
+| `ZEROSHARE_MAX_SIZE` | 50 GB | The largest share, in bytes. |
 | `ZEROSHARE_MAX_EXPIRY` | 30 days | The longest lifetime, in seconds. |
-| `MAIL_MAILER`, `RESEND_API_KEY`, `MAIL_FROM_ADDRESS` | `log` | How to email dropbox owners. The default only logs the emails. |
+| `MAIL_MAILER`, `RESEND_API_KEY`, `MAIL_FROM_ADDRESS` | `log` | How to email sign-in links and dropbox owners. The default only logs the emails. |
 
 An upload token is 32 random bytes in unpadded URL-safe base64:
 
@@ -130,7 +146,7 @@ openssl rand -base64 32 | tr '+/' '-_' | tr -d '='
 - Run `npm ci` and `npm run build` in `crates/server` before deploying, and deploy `public/build` with the server.
 - Run `bucket:cors` once, and again whenever `APP_URL` changes. It replaces the bucket's CORS rules with one that lets the web client use it.
 - Keep the bucket private. Clients must be able to reach its endpoint, because they transfer directly to and from it.
-- Run `schedule:run` every minute. It's what deletes expired shares and dropboxes.
+- Run `schedule:run` every minute. It's what deletes expired shares and dropboxes, about six hours after they expire, so that downloads already under way can finish.
 - Add a bucket lifecycle rule that aborts incomplete multipart uploads after two days, as a safety net.
 
 ### On Laravel Cloud

@@ -8,11 +8,13 @@ use laravel::time::Timestamp;
 use laravel::validation::ValidRequest;
 use zeroshare_protocol::{CreatedShare, MAX_MANIFEST_LENGTH, SEALED_SECRET_SIZE, ShareDetails, TokenHash, part_size};
 
-use super::{authorize_upload, find_available, find_dropbox_for_sender, find_owned};
+use super::{find_available, find_dropbox_for_sender, find_owned};
+use crate::accounts;
 use crate::config::Shares;
 use crate::models::{Share, ShareStatus, share_id};
 use crate::services::ObjectStore;
 use crate::shares;
+use crate::titles;
 
 #[laravel::input]
 #[validate(anyone)]
@@ -31,11 +33,14 @@ pub struct NewShare {
     max_downloads: Option<u32>,
     dropbox: Option<String>,
     sealed_secret: Option<String>,
+    #[validate(max_length(100))]
+    title: Option<String>,
 }
 
 /// Where a new share goes, and the rules it follows there.
 struct Destination {
     dropbox_id: Option<u64>,
+    user_id: Option<u64>,
     sealed_secret: Option<String>,
     max_downloads: Option<i64>,
     expires_at: Timestamp,
@@ -49,7 +54,7 @@ pub async fn store(
     let config = laravel::config();
     let limits = config.section::<Shares>();
     check_limits(&input, limits)?;
-    let destination = destination(&input, &request, limits).await?;
+    let destination = destination(&input, &request).await?;
 
     let key = new_object_key()?;
     let upload_id = store.start_upload(&key).await?;
@@ -62,8 +67,11 @@ pub async fn store(
         access_hash: input.access_hash,
         owner_hash: input.owner_hash,
         dropbox_id: destination.dropbox_id,
+        user_id: destination.user_id,
         sealed_secret: destination.sealed_secret,
         max_downloads: destination.max_downloads,
+        // Only an account can see its titles, so a guest's would just sit unread on the server.
+        title: destination.user_id.and(titles::clean(input.title)),
         expires_at: destination.expires_at,
     })
     .await;
@@ -125,14 +133,15 @@ fn check_limits(input: &NewShare, limits: &Shares) -> laravel::Result<()> {
     Ok(())
 }
 
-/// Uploads to a dropbox take its upload token and last as long as it does. Others take the server's.
-async fn destination(input: &NewShare, request: &Request, limits: &Shares) -> laravel::Result<Destination> {
+/// Uploads to a dropbox take its upload token and last as long as it does. Others need a sender who may send.
+async fn destination(input: &NewShare, request: &Request) -> laravel::Result<Destination> {
     let Some(dropbox) = &input.dropbox else {
         laravel::abort_if(input.sealed_secret.is_some(), 422)?;
-        authorize_upload(limits, request)?;
+        let sender = accounts::sender(request).await?;
 
         return Ok(Destination {
             dropbox_id: None,
+            user_id: sender.user_id(),
             sealed_secret: None,
             max_downloads: input.max_downloads.map(i64::from),
             expires_at: laravel::now()
@@ -153,6 +162,7 @@ async fn destination(input: &NewShare, request: &Request, limits: &Shares) -> la
 
     Ok(Destination {
         dropbox_id: Some(dropbox.id),
+        user_id: None,
         sealed_secret: Some(sealed_secret),
         max_downloads: None,
         expires_at: dropbox.expires_at,

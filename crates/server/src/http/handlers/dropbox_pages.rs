@@ -1,20 +1,26 @@
+use laravel::auth::Auth;
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 
+use super::share_pages::{sending, sign_in_first};
 use crate::config::Shares;
+use crate::models::User;
 
 /// The form that creates a dropbox.
-pub async fn create() -> Page {
-    let config = laravel::config();
-    let limits = config.section::<Shares>();
+pub async fn create(auth: Auth<User>, session: Session) -> laravel::Result<Response> {
+    if let Some(sign_in) = sign_in_first(&auth, &session, "/dropbox").await? {
+        return Ok(sign_in.into_response());
+    }
+    let max_expiry = laravel::config().section::<Shares>().max_expiry;
 
-    inertia::render(
+    Ok(inertia::render(
         "CreateDropbox",
         props! {
-            maxExpiry => limits.max_expiry,
-            needsUploadToken => limits.upload_token.is_some(),
+            maxExpiry => max_expiry,
+            sending => sending(&auth).await?,
         },
     )
+    .into_response())
 }
 
 /// The page that sends files to a dropbox. Its link's fragment holds the dropbox's address.
@@ -27,7 +33,6 @@ pub async fn show(Params(dropbox): Params<String>) -> Page {
         props! {
             maxSize => limits.max_size,
             maxExpiry => limits.max_expiry,
-            needsUploadToken => false,
             dropbox,
         },
     )

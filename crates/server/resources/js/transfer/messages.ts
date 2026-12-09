@@ -17,14 +17,16 @@ export interface SendOptions {
     uploadToken: string | null;
     /** Sends to a dropbox instead, using its upload link. */
     dropbox: { id: string; fragment: string } | null;
+    /** Sent to the server as is, for the sender's history. */
+    title: string | null;
 }
 
 export interface DropboxOptions {
     /** In seconds. */
     expiresIn: number;
-    passphrase: string | null;
     email: string | null;
     uploadToken: string | null;
+    title: string | null;
 }
 
 /** An upload in a dropbox, which is a share of its own. */
@@ -42,7 +44,9 @@ export type Command =
     | { type: 'download' }
     | { type: 'create-dropbox'; options: DropboxOptions }
     | { type: 'open-dropbox'; id: string; fragment: string; passphrase: string | null }
-    | { type: 'cancel' };
+    | { type: 'cancel' }
+    /** The page's language, for the worker's messages. Sent before anything else. */
+    | { type: 'locale'; code: string };
 
 /** What the worker needs the page to do, because workers can't reach service workers. */
 export type Request = { type: 'save-stream'; name: string; size: number; port: MessagePort } | { type: 'keep-alive' };

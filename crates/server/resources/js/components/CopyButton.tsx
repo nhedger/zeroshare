@@ -1,8 +1,10 @@
 import { Button } from '@fluxui-dev/react';
 import { CheckIcon, ClipboardDocumentIcon } from '@fluxui-dev/react/icons';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export function CopyButton({ text, label, variant }: { text: string; label: string; variant?: 'primary' }) {
+    const { t } = useTranslation();
     const [result, setResult] = useState<'copied' | 'failed' | null>(null);
     useEffect(() => {
         const timer = setTimeout(() => setResult(null), 2000);
@@ -23,7 +25,7 @@ export function CopyButton({ text, label, variant }: { text: string; label: stri
             onClick={copy}
             aria-live="polite"
         >
-            {result === 'copied' ? 'Copied' : result === 'failed' ? 'Couldn’t copy' : label}
+            {result === 'copied' ? t('copy.copied') : result === 'failed' ? t('copy.failed') : label}
         </Button>
     );
 }

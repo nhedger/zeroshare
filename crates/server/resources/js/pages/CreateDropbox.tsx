@@ -2,16 +2,20 @@ import { Button, Callout, Card, Input, Select, Text } from '@fluxui-dev/react';
 import { InboxArrowDownIcon } from '@fluxui-dev/react/icons';
 import { Head } from '@inertiajs/react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { CopyButton } from '../components/CopyButton';
 import { ErrorMessage } from '../components/ErrorMessage';
+import { FormSection } from '../components/FormSection';
 import { Layout } from '../components/Layout';
 import { formatDate } from '../format';
 import { useTransfer } from '../hooks';
 import { defaultLifetime, lifetimes } from '../lifetimes';
+import { type Sending, useShared } from '../shared';
+import { SignInPrompt } from '../components/SignInPrompt';
 
 interface Props {
     maxExpiry: number;
-    needsUploadToken: boolean;
+    sending: Sending;
 }
 
 interface Created {
@@ -23,11 +27,16 @@ interface Created {
 
 type State = { step: 'choosing'; error?: string } | { step: 'creating' } | { step: 'created'; dropbox: Created };
 
-export default function CreateDropbox({ maxExpiry, needsUploadToken }: Props) {
+export default function CreateDropbox({ maxExpiry, sending }: Props) {
+    const { t } = useTranslation();
+    const { accounts } = useShared();
+    const { pass } = sending;
+    const needsUploadToken = pass === null && sending.needsUploadToken;
+    const blocked = pass === null && sending.needsAccount && !needsUploadToken;
     const [state, setState] = useState<State>({ step: 'choosing' });
     const [expiresIn, setExpiresIn] = useState(() => defaultLifetime(maxExpiry));
-    const [passphrase, setPassphrase] = useState('');
     const [email, setEmail] = useState('');
+    const [title, setTitle] = useState('');
     const [uploadToken, setUploadToken] = useState('');
 
     const run = useTransfer((report) => {
@@ -42,135 +51,133 @@ export default function CreateDropbox({ maxExpiry, needsUploadToken }: Props) {
     });
 
     if (state.step === 'created') {
-        return <CreatedDropbox dropbox={state.dropbox} hasPassphrase={passphrase !== ''} notifies={email !== ''} />;
+        return <CreatedDropbox dropbox={state.dropbox} notifies={email !== ''} />;
     }
 
     return (
-        <Layout
-            title="Receive files with a dropbox"
-            intro="Anyone with its link can send you files. They’re encrypted in their browser, and only you can open them."
-        >
-            <Head title="Create a dropbox" />
-            <form
-                className="space-y-6"
-                onSubmit={(event) => {
-                    event.preventDefault();
-                    setState({ step: 'creating' });
-                    run({
-                        type: 'create-dropbox',
-                        options: {
-                            expiresIn,
-                            passphrase: passphrase || null,
-                            email: email.trim() || null,
-                            uploadToken: uploadToken.trim() || null,
-                        },
-                    });
-                }}
-            >
-                <Select
-                    label="Expires after"
-                    descriptionTrailing="Everything sent to it is deleted then too."
-                    value={String(expiresIn)}
-                    onValueChange={(value) => setExpiresIn(Number(value))}
+        <Layout title={t('dropbox.title')} intro={t('dropbox.intro')}>
+            <Head title={t('dropbox.title')} />
+            {blocked ? (
+                <SignInPrompt action="createDropbox" />
+            ) : (
+                <form
+                    className="space-y-8"
+                    onSubmit={(event) => {
+                        event.preventDefault();
+                        setState({ step: 'creating' });
+                        run({
+                            type: 'create-dropbox',
+                            options: {
+                                expiresIn,
+                                email: email.trim() || null,
+                                title: pass === null ? null : title.trim() || null,
+                                uploadToken: pass ?? (uploadToken.trim() || null),
+                            },
+                        });
+                    }}
                 >
-                    {lifetimes(maxExpiry).map(({ seconds, label }) => (
-                        <Select.Option key={seconds} value={seconds}>
-                            {label}
-                        </Select.Option>
-                    ))}
-                </Select>
-                <Input
-                    label="Passphrase"
-                    badge="Optional"
-                    descriptionTrailing="You’ll need it as well as your private link to open what you receive. Senders don’t."
-                    type="password"
-                    viewable
-                    value={passphrase}
-                    autoComplete="new-password"
-                    onValueChange={setPassphrase}
-                />
-                <Input
-                    label="Email"
-                    badge="Optional"
-                    descriptionTrailing="Get a note when something arrives, at most once an hour. This server keeps the address until the dropbox expires."
-                    type="email"
-                    value={email}
-                    autoComplete="email"
-                    onValueChange={setEmail}
-                />
-                {needsUploadToken && (
-                    <Input
-                        label="Upload token"
-                        descriptionTrailing="This server only accepts dropboxes from people who have one."
-                        type="password"
-                        required
-                        value={uploadToken}
-                        autoComplete="current-password"
-                        onValueChange={setUploadToken}
-                    />
-                )}
-                {state.step === 'choosing' && state.error && <ErrorMessage>{state.error}</ErrorMessage>}
-                <Button
-                    type="submit"
-                    variant="primary"
-                    icon={InboxArrowDownIcon}
-                    loading={state.step === 'creating'}
-                    className="w-full sm:w-auto"
-                >
-                    Create dropbox
-                </Button>
-            </form>
+                    <FormSection title={t('dropbox.sections.details')}>
+                        {pass !== null && (
+                            <Input
+                                label={t('send.titleField')}
+                                badge={t('send.titleBadge')}
+                                descriptionTrailing={t('dropbox.titleDescription')}
+                                value={title}
+                                maxLength={100}
+                                autoComplete="off"
+                                onValueChange={setTitle}
+                            />
+                        )}
+                        <Select
+                            label={t('common.expiresAfter')}
+                            descriptionTrailing={t('dropbox.expiresDescription')}
+                            value={String(expiresIn)}
+                            onValueChange={(value) => setExpiresIn(Number(value))}
+                        >
+                            {lifetimes(maxExpiry).map(({ seconds, label }) => (
+                                <Select.Option key={seconds} value={seconds}>
+                                    {label}
+                                </Select.Option>
+                            ))}
+                        </Select>
+                        {needsUploadToken && (
+                            <Input
+                                label={t('common.uploadToken')}
+                                descriptionTrailing={
+                                    accounts
+                                        ? t('dropbox.uploadTokenDescriptionWithAccounts')
+                                        : t('dropbox.uploadTokenDescription')
+                                }
+                                type="password"
+                                required
+                                value={uploadToken}
+                                autoComplete="current-password"
+                                onValueChange={setUploadToken}
+                            />
+                        )}
+                    </FormSection>
+                    <FormSection title={t('dropbox.sections.notifications')}>
+                        <Input
+                            label={t('common.email')}
+                            badge={t('common.optional')}
+                            descriptionTrailing={t('dropbox.emailDescription')}
+                            type="email"
+                            value={email}
+                            autoComplete="email"
+                            onValueChange={setEmail}
+                        />
+                    </FormSection>
+                    {state.step === 'choosing' && state.error && <ErrorMessage>{state.error}</ErrorMessage>}
+                    <Button
+                        type="submit"
+                        variant="primary"
+                        icon={InboxArrowDownIcon}
+                        loading={state.step === 'creating'}
+                        className="w-full sm:w-auto"
+                    >
+                        {t('dropbox.create')}
+                    </Button>
+                </form>
+            )}
         </Layout>
     );
 }
 
-function CreatedDropbox({
-    dropbox,
-    hasPassphrase,
-    notifies,
-}: {
-    dropbox: Created;
-    hasPassphrase: boolean;
-    notifies: boolean;
-}) {
+function CreatedDropbox({ dropbox, notifies }: { dropbox: Created; notifies: boolean }) {
+    const { t } = useTranslation();
     const base = `${window.location.origin}/d/${dropbox.id}`;
     const uploadLink = `${base}#${dropbox.uploadFragment}`;
     const ownerLink = `${base}/files#${dropbox.ownerFragment}`;
 
     return (
         <Layout
-            title="Your dropbox is ready"
-            intro={`It takes files until ${formatDate(dropbox.expiresAt)}, and everything in it is deleted then.${
-                notifies ? ' You’ll get an email when something arrives.' : ''
-            }`}
+            title={t('dropbox.created.title')}
+            intro={t(notifies ? 'dropbox.created.introWithEmail' : 'dropbox.created.intro', {
+                date: formatDate(dropbox.expiresAt),
+            })}
         >
-            <Head title="Your dropbox is ready" />
+            <Head title={t('dropbox.created.title')} />
             <Card>
-                <Text variant="strong">Give this link to the people who send you files</Text>
+                <Text variant="strong">{t('dropbox.created.forSenders')}</Text>
                 <p data-testid="upload-link" className="mt-2 font-mono text-sm wrap-anywhere select-all">
                     {uploadLink}
                 </p>
                 <div className="mt-5 flex flex-wrap gap-3">
-                    <CopyButton variant="primary" label="Copy link for senders" text={uploadLink} />
+                    <CopyButton variant="primary" label={t('dropbox.created.copyForSenders')} text={uploadLink} />
                 </div>
             </Card>
             <Card>
-                <Text variant="strong">Keep this link to yourself</Text>
+                <Text variant="strong">{t('dropbox.created.keepPrivate')}</Text>
                 <p data-testid="owner-link" className="mt-2 font-mono text-sm wrap-anywhere select-all">
                     {ownerLink}
                 </p>
-                <Text className="mt-3">
-                    It opens what you receive{hasPassphrase ? ', together with your passphrase' : ''}. It isn’t stored
-                    anywhere else, so save it now: nobody can recover it for you.
-                </Text>
+                <Text className="mt-3">{t('dropbox.created.privateExplanation')}</Text>
                 <div className="mt-5 flex flex-wrap gap-3">
-                    <CopyButton label="Copy private link" text={ownerLink} />
-                    <Button onClick={() => window.location.assign(ownerLink)}>Open dropbox</Button>
+                    <CopyButton label={t('dropbox.created.copyPrivate')} text={ownerLink} />
+                    <Button onClick={() => window.location.assign(ownerLink)}>{t('common.openDropbox')}</Button>
                 </div>
             </Card>
-            <Callout variant="warning">
-                Anyone with the private link can open your files. Don’t give it to senders.
-            </Callout>
+            <Callout variant="warning">{t('dropbox.created.warning')}</Callout>
         </Layout>
     );
 }

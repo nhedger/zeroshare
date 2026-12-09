@@ -1,0 +1,47 @@
+---
+title: Accounts and access
+description: Who may upload, whether they need an account, and who may have one.
+---
+
+By default, anyone who can reach the server can send files and create dropboxes. Downloading and sending to a dropbox never need an account or a token.
+
+| Variable | Default | |
+| --- | --- | --- |
+| `ZEROSHARE_UPLOAD_TOKEN` | none | The token that senders and dropbox owners need. Dropboxes take files without it. |
+| `ZEROSHARE_REQUIRE_ACCOUNT` | `false` | Whether sending and creating dropboxes needs an account or the upload token. |
+| `ZEROSHARE_EMAIL_LINKS` | `false` | Whether people may sign in with a link or code sent to their email address. The first sign-in creates the account. Needs [mail](/configuration/storage-and-limits#mail). |
+| `ZEROSHARE_ALLOWED_EMAILS` | anyone | The addresses and domains that may have an account, separated by commas. |
+
+:::warning
+Without `ZEROSHARE_UPLOAD_TOKEN`, and without `ZEROSHARE_REQUIRE_ACCOUNT`, anyone who can reach the server can upload.
+:::
+
+## Upload token
+
+An upload token is 32 random bytes in unpadded URL-safe base64:
+
+```bash
+openssl rand -base64 32 | tr '+/' '-_' | tr -d '='
+```
+
+Give it to the people who may send, who pass it to the [command-line client](/cli#environment) as `ZEROSHARE_TOKEN`.
+
+## Accounts
+
+Accounts are optional, and only identify senders. They hold no keys: a share's link and a dropbox's private link stay with whoever made them, so an account's page lists what it sent, and can delete it, but can't open it. Deleting an account deletes everything it sent, and its dropboxes with what's in them.
+
+The sign-in pages exist only once you switch on email sign-in or a [sign-in provider](/configuration/sign-in-providers). There are no passwords: every account's address is proven when it's created. An account can create API tokens for the command-line client.
+
+### Email sign-in
+
+With `ZEROSHARE_EMAIL_LINKS=true`, the server emails a link and a six-digit code that work once, for 15 minutes. The code is for opening the email on another device, and stops working after five wrong guesses. Each address gets at most five emails an hour.
+
+### Allowed addresses
+
+`ZEROSHARE_ALLOWED_EMAILS` limits who may have an account, whichever way they sign in, such as:
+
+```bash
+ZEROSHARE_ALLOWED_EMAILS="example.com, *.example.com, someone@example.org"
+```
+
+`*.` matches any subdomain, but not the domain itself. Empty allows everyone. An account whose address is no longer allowed can't send.

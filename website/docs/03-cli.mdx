@@ -1,0 +1,51 @@
+---
+title: Command-line client
+description: Send, receive and delete shares and dropboxes with the zeroshare command.
+---
+
+The `zeroshare` command does everything the web client does, from a terminal. Its links work in the browser, and the browser's links work with it. It doesn't run code the server sends, so it's the safer choice when you don't fully trust the server.
+
+From a checkout of the repository, run it with `cargo run -p zeroshare --`, or install it with `cargo install --path crates/cli`.
+
+## Commands
+
+| Command | |
+| --- | --- |
+| `zeroshare send <paths>...` | Encrypts and uploads files and folders, and prints a link. |
+| `zeroshare get <link>` | Downloads and decrypts a share. It never overwrites files. |
+| `zeroshare delete <link>` | Deletes a share, using the delete link that `send` printed. |
+| `zeroshare dropbox create` | Creates a dropbox, and prints its link for senders and your private link. |
+| `zeroshare send --to <link> <paths>...` | Sends files to a dropbox. |
+| `zeroshare dropbox list <link>` | Lists what a dropbox received, using your private link. |
+| `zeroshare dropbox get <link>` | Downloads what a dropbox received, into a folder per upload. |
+| `zeroshare dropbox delete <link>` | Deletes a dropbox and everything in it, or one upload with `--upload <id>`. |
+
+Commands that take a link read it from standard input when it's `-`, which keeps it out of your shell history:
+
+```bash
+pbpaste | zeroshare get -
+```
+
+## Options
+
+| Command | Options |
+| --- | --- |
+| `send` | `--expires 1h`, `--max-downloads 1`, `--passphrase` |
+| `dropbox create` | `--expires`, `--passphrase`, and `--email <address>`, to get a note when something arrives |
+| `get`, `dropbox get` | `--output <folder>` |
+
+A passphrase protects a share or dropbox even if its link leaks, as long as you send the passphrase another way.
+
+## Environment
+
+| Variable | |
+| --- | --- |
+| `ZEROSHARE_SERVER` | The server that `send` uploads to. |
+| `ZEROSHARE_TOKEN` | A token from your account page, or the server's [upload token](/configuration/accounts#upload-token), if it needs one. `ZEROSHARE_UPLOAD_TOKEN` still works. |
+| `ZEROSHARE_PASSPHRASE` | The passphrase, instead of a prompt. |
+
+```bash
+export ZEROSHARE_SERVER=https://share.example.com
+export ZEROSHARE_TOKEN=…
+zeroshare send --expires 1h report.pdf
+```

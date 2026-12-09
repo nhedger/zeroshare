@@ -1,0 +1,10 @@
+{% extends "laravel::mail.message" %}
+
+{% block content %}
+    <h1>{{ subject }}</h1>
+    <p>{{ intro }}</p>
+    <p><a href="{{ url }}">{{ button }}</a></p>
+    <p>{{ code_prompt }}</p>
+    <p style="font-size: 24px; font-weight: 600; letter-spacing: 4px;">{{ code }}</p>
+    <p>{{ ignore }}</p>
+{% endblock %}

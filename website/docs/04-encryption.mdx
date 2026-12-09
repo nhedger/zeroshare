@@ -1,0 +1,56 @@
+---
+title: How the encryption works
+description: What zeroshare encrypts, where the key lives, and what the server can and can't learn.
+---
+
+Everything that must stay secret is encrypted in the client, which is either the `zeroshare` command or a browser. The server coordinates transfers and never handles content or keys. Both clients use the same Rust code, compiled to WebAssembly for the browser, so they share one implementation and one format.
+
+## The key is in the link
+
+Each share has a random 128-bit secret. It's written in the part of the link after the `#`, which browsers don't send to the server, and pages set `no-referrer` so it doesn't leak to other sites either.
+
+```text
+https://share.example.com/s/SThwqg#YhVu…
+                          └─ ID ─┘ └─ secret, never sent to the server
+```
+
+The ID before the `#` is short, not secret. Reading a share also takes an access token derived from the secret, so knowing an ID isn't enough.
+
+With a passphrase, the keys are derived from the secret and the passphrase together, stretched with Argon2id. Someone who finds the link still can't open the share without the passphrase, and a wrong passphrase doesn't use up a download.
+
+## What's encrypted
+
+- **File names, folders and sizes** are listed in a manifest, encrypted with XChaCha20-Poly1305.
+- **File contents** are split into 1 MiB chunks, each encrypted with ChaCha20-Poly1305. Altered, reordered or missing chunks, and content that ends early, all fail to decrypt.
+
+Keys are derived from the secret with HKDF-SHA256. Every share has fresh keys.
+
+## Uploads and downloads
+
+The client encrypts as it reads, and uploads the ciphertext straight to the bucket through presigned URLs, four parts at a time. Each URL signs the part's exact length, so the bucket refuses more data than was declared.
+
+Downloads come straight from the bucket too, and are decrypted as they arrive. The command writes files to a temporary folder and only moves them into place once everything has been authenticated. The browser streams them to disk through a service worker, and breaks off a download that fails, so an incomplete file doesn't look complete. In Safari and on iOS, downloads are decrypted into the browser's private storage first, and saved once everything has been authenticated.
+
+## Dropboxes
+
+A dropbox has its own secret, from which the owner's client derives an X25519 key pair. The upload link carries an address derived from the public key, and senders check the key the server gives them against it, so the server can't substitute a key of its own.
+
+Each upload is an ordinary share, whose secret is sealed to the dropbox's public key. Only the owner's private link can open it.
+
+## What the server can learn
+
+The server and the bucket see each share's total size, which account sent it if there was one, its timing and limits, how often it's downloaded, the size of its manifest, and clients' IP addresses. For a dropbox, they also see which uploads it received, and its owner's email address if they gave one.
+
+They can't see file contents, names or individual sizes, or the link's secret or passphrase. Someone who takes over the server or bucket can delete or withhold shares, but can't alter one without the client noticing.
+
+## Limits
+
+- **Whoever has the link can read the share.** A passphrase helps when the link may leak, if it's sent another way.
+- **A download limit counts the URLs that were issued.** A recipient can reuse their URL until it lapses, and can always keep the files.
+- **Deleting or expiring a share** doesn't reach copies that were already downloaded, or the bucket's own backups or versions.
+- **The web client is code the server sends on every visit.** Someone who takes over the server can change it to leak keys. The command doesn't have this weakness, so use it when you don't trust the server.
+- **Senders aren't authenticated** unless the operator [requires accounts](/configuration/accounts). Anyone with a dropbox's upload link can always send to it.
+- **A dropbox's email address isn't verified**, so someone could enter another person's. They get at most one note an hour per dropbox.
+- **The cryptography** uses standard constructions, but hasn't been independently audited.
+
+The repository's `docs/DESIGN.md` describes the protocol in full, down to every key derivation and request.

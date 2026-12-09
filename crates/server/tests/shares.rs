@@ -187,19 +187,31 @@ async fn owners_can_delete_a_share_and_its_content(app: Application) {
 }
 
 #[laravel::test]
-async fn pruning_removes_expired_shares_and_keeps_the_rest(app: Application) -> laravel::Result<()> {
+async fn expired_shares_keep_their_files_until_started_downloads_can_finish(app: Application) -> laravel::Result<()> {
     let upload = Upload::finished(&app, None).await;
 
-    shares::prune().await?;
-    app.get(upload.path("")).token(upload.access.expose()).await.assert_ok();
+    // Started a minute before the share expires, the download gets a URL that outlives it.
+    app.travel(59.minutes());
+    let download = app
+        .post(upload.path("/downloads"))
+        .token(upload.access.expose())
+        .await
+        .assert_ok()
+        .json();
+    let download: Download = serde_json::from_value(download).unwrap();
+    assert!(download.url.contains("X-Amz-Expires=21600"), "{}", download.url);
 
+    // Once it expires, no new download starts, but the files stay while that URL works.
     app.travel(2.hours());
     app.get(upload.path(""))
         .token(upload.access.expose())
         .await
         .assert_not_found();
     shares::prune().await?;
+    assert_eq!(upload.stored_size(&app).await, Some(i64::try_from(CONTENT.len())?));
 
+    app.travel(5.hours());
+    shares::prune().await?;
     assert_eq!(upload.stored_size(&app).await, None);
     app.assert_database_empty("shares").await;
 
@@ -222,4 +234,18 @@ async fn shares_beyond_the_limits_are_rejected(app: Application) {
         app.post("/api/shares").json(share).await.assert_unprocessable();
     }
     app.assert_database_empty("shares").await;
+}
+
+#[laravel::test]
+async fn guests_shares_have_no_title(app: Application) {
+    let (owner, access) = (Token::generate().unwrap(), Token::generate().unwrap());
+    let mut share = new_share(&owner, &access, None);
+    share["title"] = json!("Contract");
+    let created = app.post("/api/shares").json(share).await.assert_created().json();
+    let created: CreatedShare = serde_json::from_value(created).unwrap();
+
+    let share = Share::find_or_fail(share_id::decode(&created.id).unwrap())
+        .await
+        .unwrap();
+    assert_eq!(share.title, None);
 }

@@ -56,7 +56,9 @@ impl Api {
         }
         let response = request.send().await.context("could not reach the server")?;
         if response.status() == StatusCode::UNAUTHORIZED {
-            bail!("the server needs a valid upload token; set ZEROSHARE_UPLOAD_TOKEN");
+            bail!(
+                "the server needs a valid token: create one on your account page, or ask for the upload token, and set ZEROSHARE_TOKEN"
+            );
         }
 
         Ok(check(response).await?.json().await?)
@@ -121,7 +123,9 @@ impl Api {
         }
         let response = request.send().await.context("could not reach the server")?;
         if response.status() == StatusCode::UNAUTHORIZED {
-            bail!("the server needs a valid upload token; set ZEROSHARE_UPLOAD_TOKEN");
+            bail!(
+                "the server needs a valid token: create one on your account page, or ask for the upload token, and set ZEROSHARE_TOKEN"
+            );
         }
 
         Ok(check(response).await?.json().await?)
