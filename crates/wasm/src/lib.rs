@@ -1,13 +1,14 @@
 //! zeroshare's encryption for browsers.
 //!
-//! [`Sealer`] and [`Opener`] number chunks themselves, so JavaScript can't reuse a nonce.
+//! [`Sealer`] and [`Opener`] number chunks themselves, so JavaScript can't reuse a nonce: a
+//! [`PartSealer`] in another worker only seals the parts that [`Sealer::next_part`] hands out.
 
 use base64::Engine;
 use base64::engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD};
 use wasm_bindgen::prelude::*;
 use zeroshare_crypto::{
-    CHUNK_SIZE, ChunkPosition, DropboxAddress, DropboxKeys, DropboxPublicKey, DropboxSecret, Protection, ShareKeys,
-    ShareSecret, TAG_SIZE, chunk_count,
+    CHUNK_SIZE, ChunkPosition, ContentKey, DropboxAddress, DropboxKeys, DropboxPublicKey, DropboxSecret, Protection,
+    ShareKeys, ShareSecret, TAG_SIZE, chunk_count,
 };
 use zeroshare_protocol::{Manifest, Token};
 
@@ -108,16 +109,71 @@ impl Sealer {
         Ok(STANDARD.encode(self.keys.seal_manifest(&serde_json::to_vec(&manifest)?)?))
     }
 
-    /// Encrypts the next chunk.
-    #[wasm_bindgen(js_name = sealChunk)]
-    pub fn seal_chunk(&mut self, mut chunk: Vec<u8>) -> Result<Vec<u8>, JsError> {
-        let (index, position, size) = self.chunks.next()?;
-        if chunk.len() != size {
-            return Err(JsError::new("the files changed while they were being read"));
-        }
-        self.keys.seal_chunk(index, position, &mut chunk)?;
+    /// Hands out the next part of up to `chunks` chunks, for a [`PartSealer`] to seal. Each chunk
+    /// is handed out once, so that no nonce is ever reused.
+    #[wasm_bindgen(js_name = nextPart)]
+    pub fn next_part(&mut self, chunks: u32) -> Result<PartPlan, JsError> {
+        let (first_chunk, size) = self.chunks.claim(chunks.into())?;
 
-        Ok(chunk)
+        Ok(PartPlan { first_chunk, size })
+    }
+
+    /// The key that encrypts the content, for [`PartSealer`]s in other workers. It must never
+    /// leave the device.
+    #[wasm_bindgen(js_name = contentKey)]
+    pub fn content_key(&self) -> Vec<u8> {
+        self.keys.content().to_bytes().to_vec()
+    }
+
+    #[wasm_bindgen(js_name = chunkCount)]
+    pub fn chunk_count(&self) -> u64 {
+        self.chunks.count
+    }
+}
+
+/// A part to seal: its first chunk, and how many bytes of plaintext it holds.
+#[wasm_bindgen]
+pub struct PartPlan {
+    first_chunk: u64,
+    size: usize,
+}
+
+#[wasm_bindgen]
+impl PartPlan {
+    #[wasm_bindgen(getter, js_name = firstChunk)]
+    pub fn first_chunk(&self) -> u64 {
+        self.first_chunk
+    }
+
+    #[wasm_bindgen(getter)]
+    pub fn size(&self) -> usize {
+        self.size
+    }
+}
+
+/// Seals parts that a [`Sealer`] handed out, in a worker of its own, so that several encrypt at once.
+#[wasm_bindgen]
+pub struct PartSealer {
+    key: ContentKey,
+    chunks: u64,
+}
+
+#[wasm_bindgen]
+impl PartSealer {
+    /// Takes the [`Sealer::content_key`] and [`Sealer::chunk_count`] of the share.
+    #[wasm_bindgen(constructor)]
+    pub fn new(key: &[u8], chunks: u64) -> Result<PartSealer, JsError> {
+        let key: [u8; 32] = key.try_into().map_err(|_| JsError::new("a content key has 32 bytes"))?;
+
+        Ok(Self {
+            key: ContentKey::from_bytes(key),
+            chunks,
+        })
+    }
+
+    /// Encrypts a part whose plaintext starts at chunk `first_chunk`.
+    pub fn seal(&self, first_chunk: u64, plaintext: &[u8]) -> Result<Vec<u8>, JsError> {
+        Ok(self.key.seal_part(first_chunk, self.chunks, plaintext)?)
     }
 }
 
@@ -291,6 +347,18 @@ impl Chunks {
             count: chunk_count(plaintext_size),
             plaintext_size,
         }
+    }
+
+    /// Hands out up to `count` chunks: the first one's index, and their plaintext size.
+    fn claim(&mut self, count: u64) -> Result<(u64, usize), JsError> {
+        if self.next == self.count {
+            return Err(JsError::new("there are no more chunks"));
+        }
+        let first = self.next;
+        self.next = first.saturating_add(count.max(1)).min(self.count);
+        let end = (self.next * CHUNK_SIZE as u64).min(self.plaintext_size);
+
+        Ok((first, usize::try_from(end - first * CHUNK_SIZE as u64)?))
     }
 
     /// Returns the next chunk's index, position, and plaintext size.

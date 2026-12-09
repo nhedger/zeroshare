@@ -318,7 +318,8 @@
         "browserTooLarge": "This browser can’t store a download this large. Free up disk space, or use the command-line client.",
         "outOfSpace": "The browser ran out of space for this download.",
         "incompleteStore": "The browser didn’t store the whole download.",
-        "browserStopped": "The browser stopped the download. Try again."
+        "browserStopped": "The browser stopped the download. Try again.",
+        "filesChanged": "The files changed while they were being sent. Choose them again."
     },
     "history": {
         "title": "History",

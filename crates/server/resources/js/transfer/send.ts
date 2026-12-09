@@ -1,7 +1,6 @@
 import { i18next } from '../i18n';
 import {
     checkDropboxKey,
-    chunkSize,
     dropboxUploadToken,
     encryptedChunkSize,
     encryptedSize,
@@ -10,6 +9,7 @@ import {
 } from '../wasm/zeroshare_wasm';
 import { completeShare, createShare, deleteShare, showDropbox, signPart, type UploadedPart } from './api';
 import { Concurrency } from './concurrency';
+import { Sealers } from './sealers';
 import type { Report, SendOptions } from './messages';
 import { isTransient, retryAfter, retrying, TransientError } from './retry';
 import { Source } from './source';
@@ -88,7 +88,7 @@ interface Upload {
     signal: AbortSignal;
 }
 
-/** Encrypts parts in order, while uploading as many of them at a time as speeds things up. */
+/** Reads parts in order, and seals and uploads as many of them at a time as speeds things up. */
 async function upload(
     source: Source,
     sealer: Sealer,
@@ -106,6 +106,8 @@ async function upload(
     const uploaded: UploadedPart[] = [];
     const active = new Set<Promise<void>>();
     const concurrency = new Concurrency(partSize);
+    const sealers = new Sealers(sealer.contentKey(), sealer.chunkCount());
+    const chunksPerPart = partSize / encryptedChunkSize();
 
     const uploadPart = async (number: number, body: Uint8Array<ArrayBuffer>) => {
         // Retries send the same ciphertext. Encrypting again could reuse a nonce for different data.
@@ -128,10 +130,15 @@ async function upload(
 
     try {
         for (let number = 1, offset = 0; offset < size; number += 1, offset += partSize) {
-            const body = await sealPart(source, sealer, Math.min(partSize, size - offset));
+            const plan = sealer.nextPart(chunksPerPart);
+            const { firstChunk } = plan;
+            const plaintext = await readPart(source, plan.size);
+            plan.free();
             signal.throwIfAborted();
             // Nothing may be waiting for this part when it fails, so the signal carries the error.
-            const task = uploadPart(number, body)
+            const task = sealers
+                .seal(firstChunk, plaintext)
+                .then((body) => uploadPart(number, body))
                 .catch((error: unknown) => failed.abort(error))
                 .finally(() => active.delete(task));
             active.add(task);
@@ -140,27 +147,30 @@ async function upload(
                 await Promise.race(active);
             }
         }
+        if ((await source.read(1)).length > 0) {
+            throw new Error(i18next.t('errors.filesChanged'));
+        }
         await Promise.all(active);
         signal.throwIfAborted();
     } catch (error) {
         failed.abort(error);
         await Promise.all(active);
         throw error;
+    } finally {
+        sealers.close();
     }
 
     return uploaded.sort((a, b) => a.number - b.number);
 }
 
-/** Returns a plain buffer, because browsers free the storage behind blobs too slowly for large uploads. */
-async function sealPart(source: Source, sealer: Sealer, size: number): Promise<Uint8Array<ArrayBuffer>> {
-    const part = new Uint8Array(size);
-    for (let sealed = 0; sealed < size;) {
-        const chunk = sealer.sealChunk(await source.read(chunkSize()));
-        part.set(chunk, sealed);
-        sealed += chunk.length;
+/** Reads a part's plaintext into a plain buffer, which moves to the helper that seals it. */
+async function readPart(source: Source, size: number): Promise<Uint8Array<ArrayBuffer>> {
+    const plaintext = await source.read(size);
+    if (plaintext.length !== size) {
+        throw new Error(i18next.t('errors.filesChanged'));
     }
 
-    return part;
+    return plaintext as Uint8Array<ArrayBuffer>;
 }
 
 /** Uploads to a presigned URL and returns the ETag. `fetch` can't report upload progress. */

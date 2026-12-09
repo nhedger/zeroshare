@@ -328,7 +328,8 @@
         "browserTooLarge": "Este navegador no puede almacenar una descarga tan grande. Libera espacio en disco o usa el cliente de línea de comandos.",
         "outOfSpace": "El navegador se quedó sin espacio para esta descarga.",
         "incompleteStore": "El navegador no almacenó la descarga completa.",
-        "browserStopped": "El navegador detuvo la descarga. Inténtalo de nuevo."
+        "browserStopped": "El navegador detuvo la descarga. Inténtalo de nuevo.",
+        "filesChanged": "Los archivos cambiaron durante el envío. Vuelve a elegirlos."
     },
     "history": {
         "title": "Historial",

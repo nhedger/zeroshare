@@ -65,11 +65,17 @@ export type Command =
     | { type: 'find-dropbox'; id: string; fragment: string }
     | { type: 'send-abuse-report'; draft: AbuseReportDraft }
     | { type: 'cancel' }
+    /** A helper that `start-sealer` asked for couldn't start. */
+    | { type: 'sealer-failed'; id: number }
     /** The page's language, for the worker's messages. Sent before anything else. */
     | { type: 'locale'; code: string };
 
-/** What the worker needs the page to do, because workers can't reach service workers. */
-export type Request = { type: 'save-stream'; name: string; size: number; port: MessagePort } | { type: 'keep-alive' };
+/** What the worker needs the page to do, because workers can't reach service workers or, in some browsers, start workers. */
+export type Request =
+    | { type: 'save-stream'; name: string; size: number; port: MessagePort }
+    | { type: 'keep-alive' }
+    /** Starts a worker that seals parts, which talks to the transfer worker over `port`. */
+    | { type: 'start-sealer'; id: number; port: MessagePort };
 
 /** What the worker reports back. */
 export type Report =

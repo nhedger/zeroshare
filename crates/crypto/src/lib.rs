@@ -10,7 +10,7 @@ mod keys;
 mod secret;
 
 pub use dropbox::{DropboxAddress, DropboxKeys, DropboxPublicKey, DropboxSecret, SEALED_SECRET_SIZE};
-pub use keys::{ChunkPosition, ShareKeys};
+pub use keys::{ChunkPosition, ContentKey, ShareKeys};
 pub use secret::{Protection, ShareSecret};
 
 /// Plaintext bytes in every content chunk but the last.

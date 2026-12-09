@@ -5,6 +5,7 @@ import type { Command, Report, Request } from './messages';
 import * as abuse from './abuse';
 import * as dropbox from './dropbox';
 import { OpenShare } from './receive';
+import { sealerFailed } from './sealers';
 import { send } from './send';
 import { StreamCancelled } from './stream-sink';
 
@@ -16,6 +17,10 @@ let current = new AbortController();
 self.addEventListener('message', (event: MessageEvent<Command>) => {
     if (event.data.type === 'cancel') {
         current.abort();
+        return;
+    }
+    if (event.data.type === 'sealer-failed') {
+        sealerFailed(event.data.id);
         return;
     }
     if (event.data.type === 'locale') {

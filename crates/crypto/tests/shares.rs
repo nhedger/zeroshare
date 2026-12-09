@@ -1,4 +1,6 @@
-use zeroshare_crypto::{ChunkPosition, CryptoError, Protection, ShareKeys, ShareSecret};
+use zeroshare_crypto::{
+    CHUNK_SIZE, ChunkPosition, ContentKey, CryptoError, Protection, ShareKeys, ShareSecret, chunk_count, encrypted_size,
+};
 
 fn keys() -> ShareKeys {
     ShareSecret::generate(Protection::Link)
@@ -114,4 +116,47 @@ fn malformed_fragments_are_rejected() {
         future.parse::<ShareSecret>().unwrap_err(),
         CryptoError::UnsupportedVersion(2)
     );
+}
+
+#[test]
+fn a_content_key_rebuilt_from_its_bytes_opens_what_the_share_sealed() {
+    let keys = keys();
+    let mut chunk = b"content".to_vec();
+    keys.seal_chunk(7, ChunkPosition::Last, &mut chunk).unwrap();
+
+    let elsewhere = ContentKey::from_bytes(*keys.content().to_bytes());
+    elsewhere.open_chunk(7, ChunkPosition::Last, &mut chunk).unwrap();
+    assert_eq!(chunk, b"content");
+}
+
+#[test]
+fn parts_sealed_apart_match_the_content_sealed_in_order() {
+    let keys = keys();
+    let plaintext: Vec<u8> = (0..CHUNK_SIZE * 5 / 2).map(|byte| (byte % 251) as u8).collect();
+    let chunks = chunk_count(plaintext.len() as u64);
+    let content = keys.content();
+
+    // The second part ends in the short last chunk.
+    let mut apart = content.seal_part(0, chunks, &plaintext[..CHUNK_SIZE * 2]).unwrap();
+    apart.extend(content.seal_part(2, chunks, &plaintext[CHUNK_SIZE * 2..]).unwrap());
+
+    let mut in_order = Vec::new();
+    for (index, piece) in (0..).zip(plaintext.chunks(CHUNK_SIZE)) {
+        let mut chunk = piece.to_vec();
+        let position = if index + 1 == chunks {
+            ChunkPosition::Last
+        } else {
+            ChunkPosition::Middle
+        };
+        keys.seal_chunk(index, position, &mut chunk).unwrap();
+        in_order.extend(chunk);
+    }
+    assert_eq!(apart, in_order);
+    assert_eq!(apart.len() as u64, encrypted_size(plaintext.len() as u64));
+}
+
+#[test]
+fn empty_content_still_has_its_last_chunk() {
+    let sealed = keys().content().seal_part(0, chunk_count(0), &[]).unwrap();
+    assert_eq!(sealed.len() as u64, encrypted_size(0));
 }

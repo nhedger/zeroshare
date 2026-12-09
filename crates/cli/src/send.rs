@@ -8,11 +8,10 @@ use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use bytes::Bytes;
 use indicatif::ProgressBar;
-use tokio::sync::mpsc;
+use tokio::sync::{Semaphore, mpsc};
 use tokio::task::{self, JoinSet};
 use zeroshare_crypto::{
-    CHUNK_SIZE, ChunkPosition, DropboxPublicKey, Protection, ShareKeys, ShareSecret, TAG_SIZE, chunk_count,
-    encrypted_size,
+    CHUNK_SIZE, ContentKey, DropboxPublicKey, Protection, ShareSecret, chunk_count, encrypted_size,
 };
 use zeroshare_protocol::{CreateShare, CreatedShare, ENCRYPTED_CHUNK_SIZE, MAX_MANIFEST_LENGTH, Token, UploadedPart};
 
@@ -93,14 +92,18 @@ pub async fn send(api: &Api, paths: &[PathBuf], options: Options) -> Result<Sent
     };
     let share = api.create(&request, token).await?;
 
-    let encryptor = Encryptor {
+    let parts = Parts {
         reader,
-        keys,
         next_chunk: 0,
         chunks: chunk_count(plaintext_size),
+        plaintext_size,
+    };
+    let sealer = Sealer {
+        key: keys.content().clone(),
+        chunks: parts.chunks,
     };
     let uploaded = tokio::select! {
-        uploaded = upload(api, &share, &owner, encryptor, size) => uploaded,
+        uploaded = upload(api, &share, &owner, parts, sealer, size) => uploaded,
         _ = tokio::signal::ctrl_c() => Err(anyhow::anyhow!("cancelled")),
     };
     if let Err(error) = uploaded {
@@ -125,29 +128,41 @@ pub async fn send(api: &Api, paths: &[PathBuf], options: Options) -> Result<Sent
     })
 }
 
-async fn upload(api: &Api, share: &CreatedShare, owner: &Token, mut encryptor: Encryptor, size: u64) -> Result<()> {
+/// Reads parts in order on one thread, and seals and uploads several at a time.
+async fn upload(
+    api: &Api,
+    share: &CreatedShare,
+    owner: &Token,
+    mut parts: Parts,
+    sealer: Sealer,
+    size: u64,
+) -> Result<()> {
     ensure!(
         share.part_size > 0 && share.part_size.is_multiple_of(ENCRYPTED_CHUNK_SIZE),
         "the server asked for an unsupported part size"
     );
     let chunks_per_part = share.part_size / ENCRYPTED_CHUNK_SIZE;
 
-    let (sender, mut encrypted) = mpsc::channel::<Bytes>(1);
-    let encrypting = task::spawn_blocking(move || -> Result<()> {
-        while let Some(part) = encryptor.next_part(chunks_per_part)? {
-            if sender.blocking_send(part.into()).is_err() {
+    let (sender, mut read) = mpsc::channel::<PlainPart>(1);
+    let reading = task::spawn_blocking(move || -> Result<()> {
+        while let Some(part) = parts.next_part(chunks_per_part)? {
+            if sender.blocking_send(part).is_err() {
                 break;
             }
         }
         Ok(())
     });
+    let sealer = Arc::new(sealer);
+    // More sealing at once than there are cores would only make each part slower.
+    let cores = std::thread::available_parallelism().map_or(1, std::num::NonZero::get);
+    let sealing = Arc::new(Semaphore::new(cores));
 
     let progress = progress_bar(size);
     let mut uploads = JoinSet::new();
     let mut parts = Vec::new();
     let mut number = 0;
     let concurrency = Arc::new(Mutex::new(Concurrency::new(share.part_size, Instant::now())));
-    while let Some(part) = encrypted.recv().await {
+    while let Some(part) = read.recv().await {
         // The limit may have dropped by more than one.
         while uploads.len() >= concurrency.lock().expect("lock poisoned").limit()
             && let Some(uploaded) = uploads.join_next().await
@@ -155,17 +170,17 @@ async fn upload(api: &Api, share: &CreatedShare, owner: &Token, mut encryptor: E
             parts.push(uploaded??);
         }
         number += 1;
-        uploads.spawn(upload_part(
-            api.clone(),
-            share.id.clone(),
-            owner.clone(),
-            number,
-            part,
-            progress.clone(),
-            Arc::clone(&concurrency),
-        ));
+        let (sealer, sealing, concurrency) = (Arc::clone(&sealer), Arc::clone(&sealing), Arc::clone(&concurrency));
+        let (api, id, owner, progress) = (api.clone(), share.id.clone(), owner.clone(), progress.clone());
+        uploads.spawn(async move {
+            let sealed = {
+                let _core = sealing.acquire_owned().await?;
+                task::spawn_blocking(move || sealer.seal(&part)).await??
+            };
+            upload_part(&api, &id, &owner, number, sealed.into(), &progress, &concurrency).await
+        });
     }
-    encrypting.await??;
+    reading.await??;
     while let Some(uploaded) = uploads.join_next().await {
         parts.push(uploaded??);
     }
@@ -175,19 +190,19 @@ async fn upload(api: &Api, share: &CreatedShare, owner: &Token, mut encryptor: E
     api.complete(&share.id, owner, parts).await
 }
 
-/// Uploads one part, retrying with the same ciphertext so that no nonce is ever reused.
+/// Uploads one sealed part, retrying with the same ciphertext so that no nonce is ever reused.
 async fn upload_part(
-    api: Api,
-    id: String,
-    owner: Token,
+    api: &Api,
+    id: &str,
+    owner: &Token,
     number: u32,
     part: Bytes,
-    progress: ProgressBar,
-    concurrency: Arc<Mutex<Concurrency>>,
+    progress: &ProgressBar,
+    concurrency: &Mutex<Concurrency>,
 ) -> Result<UploadedPart> {
     let mut attempt = 1;
     loop {
-        let signed = api.sign_part(&id, &owner, number).await?;
+        let signed = api.sign_part(id, owner, number).await?;
         let result = api
             .client()
             .put(signed.url)
@@ -227,37 +242,58 @@ async fn upload_part(
     }
 }
 
-struct Encryptor {
+/// Reads the files in order, a part at a time.
+struct Parts {
     reader: Reader,
-    keys: ShareKeys,
     next_chunk: u64,
     chunks: u64,
+    plaintext_size: u64,
 }
 
-impl Encryptor {
-    fn next_part(&mut self, chunks_per_part: u64) -> Result<Option<Vec<u8>>> {
+/// A part's plaintext, and the index of its first chunk.
+struct PlainPart {
+    first_chunk: u64,
+    plaintext: Vec<u8>,
+}
+
+impl Parts {
+    fn next_part(&mut self, chunks_per_part: u64) -> Result<Option<PlainPart>> {
         if self.next_chunk == self.chunks {
             return Ok(None);
         }
-        let mut part = Vec::new();
-        for _ in 0..chunks_per_part.min(self.chunks - self.next_chunk) {
-            let mut chunk = Vec::with_capacity(CHUNK_SIZE + TAG_SIZE);
-            self.reader.by_ref().take(CHUNK_SIZE as u64).read_to_end(&mut chunk)?;
-            let position = if self.next_chunk + 1 == self.chunks {
-                // Reading past the end makes the reader check that the last file didn't grow.
-                ensure!(
-                    self.reader.read(&mut [0])? == 0,
-                    "the files changed while they were being read"
-                );
-                ChunkPosition::Last
-            } else {
-                ChunkPosition::Middle
-            };
-            self.keys.seal_chunk(self.next_chunk, position, &mut chunk)?;
-            part.extend_from_slice(&chunk);
-            self.next_chunk += 1;
+        let first_chunk = self.next_chunk;
+        let count = chunks_per_part.min(self.chunks - first_chunk);
+        let mut plaintext = Vec::new();
+        self.reader
+            .by_ref()
+            .take(count * CHUNK_SIZE as u64)
+            .read_to_end(&mut plaintext)?;
+        self.next_chunk += count;
+        let expected = (count * CHUNK_SIZE as u64).min(self.plaintext_size - first_chunk * CHUNK_SIZE as u64);
+        ensure!(
+            plaintext.len() as u64 == expected,
+            "the files changed while they were being read"
+        );
+        // Reading past the end makes the reader check that the last file didn't grow.
+        if self.next_chunk == self.chunks {
+            ensure!(
+                self.reader.read(&mut [0])? == 0,
+                "the files changed while they were being read"
+            );
         }
 
-        Ok(Some(part))
+        Ok(Some(PlainPart { first_chunk, plaintext }))
+    }
+}
+
+/// Seals parts, on any thread: each chunk's nonce is its index, which [`Parts`] hands out once.
+struct Sealer {
+    key: ContentKey,
+    chunks: u64,
+}
+
+impl Sealer {
+    fn seal(&self, part: &PlainPart) -> Result<Vec<u8>> {
+        Ok(self.key.seal_part(part.first_chunk, self.chunks, &part.plaintext)?)
     }
 }

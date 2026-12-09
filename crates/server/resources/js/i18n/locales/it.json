@@ -318,7 +318,8 @@
         "browserTooLarge": "Questo browser non può archiviare un download così grande. Libera spazio su disco oppure usa il client da riga di comando.",
         "outOfSpace": "Il browser ha esaurito lo spazio per questo download.",
         "incompleteStore": "Il browser non ha archiviato l’intero download.",
-        "browserStopped": "Il browser ha interrotto il download. Riprova."
+        "browserStopped": "Il browser ha interrotto il download. Riprova.",
+        "filesChanged": "I file sono cambiati durante l’invio. Selezionali di nuovo."
     },
     "history": {
         "title": "Cronologia",

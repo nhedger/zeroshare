@@ -318,7 +318,8 @@
         "browserTooLarge": "Dieser Browser kann keinen so großen Download speichern. Geben Sie Speicherplatz frei, oder verwenden Sie den Kommandozeilen-Client.",
         "outOfSpace": "Dem Browser ist der Speicherplatz für diesen Download ausgegangen.",
         "incompleteStore": "Der Browser hat nicht den gesamten Download gespeichert.",
-        "browserStopped": "Der Browser hat den Download abgebrochen. Versuchen Sie es erneut."
+        "browserStopped": "Der Browser hat den Download abgebrochen. Versuchen Sie es erneut.",
+        "filesChanged": "Die Dateien haben sich beim Senden geändert. Wähle sie erneut aus."
     },
     "history": {
         "title": "Verlauf",

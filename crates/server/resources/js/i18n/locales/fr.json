@@ -328,7 +328,8 @@
         "browserTooLarge": "Ce navigateur ne peut pas stocker un téléchargement aussi volumineux. Libérez de l’espace disque, ou utilisez le client en ligne de commande.",
         "outOfSpace": "Le navigateur n’a plus assez d’espace pour ce téléchargement.",
         "incompleteStore": "Le navigateur n’a pas stocké l’intégralité du téléchargement.",
-        "browserStopped": "Le navigateur a arrêté le téléchargement. Réessayez."
+        "browserStopped": "Le navigateur a arrêté le téléchargement. Réessayez.",
+        "filesChanged": "Les fichiers ont changé pendant l’envoi. Choisissez-les à nouveau."
     },
     "history": {
         "title": "Historique",

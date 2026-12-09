@@ -7,8 +7,8 @@ use hkdf::Hkdf;
 use sha2::Sha256;
 use zeroize::Zeroizing;
 
-use crate::CryptoError;
 use crate::secret::SECRET_SIZE;
+use crate::{CHUNK_SIZE, CryptoError, TAG_SIZE};
 
 const MANIFEST_NONCE_SIZE: usize = 24;
 const MANIFEST_AAD: &[u8] = b"zeroshare/v1/manifest";
@@ -31,7 +31,7 @@ pub enum ChunkPosition {
 
 /// The keys of one share, derived from its secret and optional passphrase.
 pub struct ShareKeys {
-    content: ChaCha20Poly1305,
+    content: ContentKey,
     manifest: XChaCha20Poly1305,
     access_token: Zeroizing<[u8; 32]>,
 }
@@ -50,7 +50,7 @@ impl ShareKeys {
         let hkdf = Hkdf::<Sha256>::new(None, &input[..length]);
 
         Self {
-            content: ChaCha20Poly1305::new(expand(&hkdf, b"zeroshare/v1/content-key").as_slice().into()),
+            content: ContentKey::from_bytes(*expand(&hkdf, b"zeroshare/v1/content-key")),
             manifest: XChaCha20Poly1305::new(expand(&hkdf, b"zeroshare/v1/manifest-key").as_slice().into()),
             access_token: expand(&hkdf, b"zeroshare/v1/access-token"),
         }
@@ -119,18 +119,19 @@ impl ShareKeys {
             .map_err(|_| CryptoError::Decrypt)
     }
 
-    /// Encrypts one content chunk in place, appending its tag.
-    ///
-    /// The nonce is the chunk's index, so never encrypt different data at the same index with
-    /// the same keys. Retry an upload with the ciphertext, not by reading the file again.
+    /// The key that encrypts the content, for sealing or opening chunks on several threads.
+    #[must_use]
+    pub fn content(&self) -> &ContentKey {
+        &self.content
+    }
+
+    /// Encrypts one content chunk in place, appending its tag. See [`ContentKey::seal_chunk`].
     ///
     /// # Errors
     ///
     /// Fails when the chunk is too large for the cipher.
     pub fn seal_chunk(&self, index: u64, position: ChunkPosition, chunk: &mut Vec<u8>) -> Result<(), CryptoError> {
-        self.content
-            .encrypt_in_place(&chunk_nonce(index, position), CONTENT_AAD, chunk)
-            .map_err(|_| CryptoError::Encrypt)
+        self.content.seal_chunk(index, position, chunk)
     }
 
     /// Decrypts one content chunk in place, removing its tag.
@@ -139,9 +140,96 @@ impl ShareKeys {
     ///
     /// Fails when the chunk was altered, or isn't the one at this index and position.
     pub fn open_chunk(&self, index: u64, position: ChunkPosition, chunk: &mut Vec<u8>) -> Result<(), CryptoError> {
-        self.content
+        self.content.open_chunk(index, position, chunk)
+    }
+}
+
+/// The key that encrypts a share's content. Every chunk stands alone, so threads can share it.
+#[derive(Clone)]
+pub struct ContentKey {
+    cipher: ChaCha20Poly1305,
+    bytes: Zeroizing<[u8; 32]>,
+}
+
+impl ContentKey {
+    /// Rebuilds a key from [`to_bytes`](Self::to_bytes), such as in another worker.
+    #[must_use]
+    pub fn from_bytes(bytes: [u8; 32]) -> Self {
+        let bytes = Zeroizing::new(bytes);
+
+        Self {
+            cipher: ChaCha20Poly1305::new(bytes.as_slice().into()),
+            bytes,
+        }
+    }
+
+    /// The raw key, to hand to another worker. Never let it leave the device.
+    #[must_use]
+    pub fn to_bytes(&self) -> Zeroizing<[u8; 32]> {
+        self.bytes.clone()
+    }
+
+    /// Encrypts one content chunk in place, appending its tag.
+    ///
+    /// The nonce is the chunk's index, so never encrypt different data at the same index with
+    /// the same key. Retry an upload with the ciphertext, not by reading the file again.
+    ///
+    /// # Errors
+    ///
+    /// Fails when the chunk is too large for the cipher.
+    pub fn seal_chunk(&self, index: u64, position: ChunkPosition, chunk: &mut Vec<u8>) -> Result<(), CryptoError> {
+        self.cipher
+            .encrypt_in_place(&chunk_nonce(index, position), CONTENT_AAD, chunk)
+            .map_err(|_| CryptoError::Encrypt)
+    }
+
+    /// Encrypts consecutive chunks starting at `first_chunk`, of content that has `chunk_count`
+    /// chunks in all, so that the chunk at the end of the content is sealed as the last.
+    ///
+    /// Hand out each range of chunks once, wherever the parts are sealed: see [`seal_chunk`](Self::seal_chunk).
+    ///
+    /// # Errors
+    ///
+    /// Fails when a chunk is too large for the cipher.
+    pub fn seal_part(&self, first_chunk: u64, chunk_count: u64, plaintext: &[u8]) -> Result<Vec<u8>, CryptoError> {
+        let mut sealed = Vec::with_capacity(plaintext.len() + plaintext.len().div_ceil(CHUNK_SIZE).max(1) * TAG_SIZE);
+        let mut chunk = Vec::with_capacity(CHUNK_SIZE + TAG_SIZE);
+        // Empty content still has one, empty, last chunk.
+        let pieces: Vec<&[u8]> = if plaintext.is_empty() {
+            vec![&[]]
+        } else {
+            plaintext.chunks(CHUNK_SIZE).collect()
+        };
+        for (index, piece) in (first_chunk..).zip(pieces) {
+            let position = if index + 1 == chunk_count {
+                ChunkPosition::Last
+            } else {
+                ChunkPosition::Middle
+            };
+            chunk.clear();
+            chunk.extend_from_slice(piece);
+            self.seal_chunk(index, position, &mut chunk)?;
+            sealed.extend_from_slice(&chunk);
+        }
+
+        Ok(sealed)
+    }
+
+    /// Decrypts one content chunk in place, removing its tag.
+    ///
+    /// # Errors
+    ///
+    /// Fails when the chunk was altered, or isn't the one at this index and position.
+    pub fn open_chunk(&self, index: u64, position: ChunkPosition, chunk: &mut Vec<u8>) -> Result<(), CryptoError> {
+        self.cipher
             .decrypt_in_place(&chunk_nonce(index, position), CONTENT_AAD, chunk)
             .map_err(|_| CryptoError::Decrypt)
+    }
+}
+
+impl fmt::Debug for ContentKey {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("ContentKey").finish_non_exhaustive()
     }
 }
 
