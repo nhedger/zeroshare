@@ -161,3 +161,14 @@ async fn guests_keep_their_history_where_they_may_send(app: Application) {
         .component("History")
         .equals("history", true);
 }
+
+#[laravel::test]
+async fn the_install_scripts_are_served_as_text(app: Application) {
+    for (path, binary) in [("/install.sh", "\"$install_dir/zs\""), ("/install.ps1", "'zs.exe'")] {
+        app.get(path)
+            .await
+            .assert_ok()
+            .assert_header_contains("content-type", "text/plain")
+            .assert_see(binary);
+    }
+}

@@ -2,16 +2,16 @@
 
 End-to-end encrypted file sharing on top of any S3-compatible bucket.
 
-Send and receive files in a browser or with the `zeroshare` command. Links work in both. The client encrypts files and their names before uploading. Ciphertext goes straight to the bucket through presigned URLs, and the key stays in the part of the link after the `#`, which is never sent to the server.
+Send and receive files in a browser or with the `zs` command. Links work in both. The client encrypts files and their names before uploading. Ciphertext goes straight to the bucket through presigned URLs, and the key stays in the part of the link after the `#`, which is never sent to the server.
 
 ```console
-$ zeroshare send report.pdf photos/
+$ zs send report.pdf photos/
 Expires 2026-12-15T22:11:22Z. To delete it sooner, run:
-  zeroshare delete 'https://share.example.com/s/SThwqg#delete.…'
+  zs delete 'https://share.example.com/s/SThwqg#delete.…'
 
 https://share.example.com/s/SThwqg#YhVu…
 
-$ zeroshare get 'https://share.example.com/s/SThwqg#YhVu…'
+$ zs get 'https://share.example.com/s/SThwqg#YhVu…'
 ./report.pdf
 ./photos
 ```
@@ -19,15 +19,15 @@ $ zeroshare get 'https://share.example.com/s/SThwqg#YhVu…'
 To receive files instead, create a dropbox. Anyone with its link can send you files, and only you can open them:
 
 ```console
-$ zeroshare dropbox create
+$ zs dropbox create
 Expires 2026-12-15T22:11:22Z. Keep this link to yourself: it opens what you receive.
-  zeroshare dropbox list 'https://share.example.com/d/gMyaKj/files#9d_4…'
+  zs dropbox list 'https://share.example.com/d/gMyaKj/files#9d_4…'
 
 Give this link to the people who send you files:
 https://share.example.com/d/gMyaKj#ISlC…
 
-$ zeroshare send --to 'https://share.example.com/d/gMyaKj#ISlC…' contract.pdf
-$ zeroshare dropbox get 'https://share.example.com/d/gMyaKj/files#9d_4…'
+$ zs send --to 'https://share.example.com/d/gMyaKj#ISlC…' contract.pdf
+$ zs dropbox get 'https://share.example.com/d/gMyaKj/files#9d_4…'
 ./eiCfWb/contract.pdf
 ```
 
@@ -36,7 +36,7 @@ $ zeroshare dropbox get 'https://share.example.com/d/gMyaKj/files#9d_4…'
 | Crate | What it is |
 | --- | --- |
 | `crates/server` | The API, built with [Laravel for Rust](https://laravel.com/rust/docs). It opens multipart uploads, signs URLs, and enforces expiry and download limits. Its `resources` folder holds the web client, built with Inertia, React, and [Flux](https://fluxui.dev). |
-| `crates/cli` | The `zeroshare` command. |
+| `crates/cli` | The `zs` command. |
 | `crates/crypto` | Key derivation and encryption. Only clients use it. |
 | `crates/protocol` | The API's types, tokens, part layout, and manifest, shared by the server and clients. |
 | `crates/wasm` | `crates/crypto` for the web client, as WebAssembly. |
@@ -93,23 +93,27 @@ The web client and its emails come in English, French, German, Spanish and Itali
 
 ## Command-line client
 
+Install `zs` with the script your server serves, which downloads the latest GitHub release: `curl -fsSL https://share.example.com/install.sh | sh` on macOS and Linux, or `irm https://share.example.com/install.ps1 | iex` on Windows. Pushing a tag such as `v0.1.0` builds and publishes a release.
+
 | Command | |
 | --- | --- |
-| `zeroshare send <paths>...` | Encrypts and uploads files and folders, and prints a link. |
-| `zeroshare get <link>` | Downloads and decrypts a share. It never overwrites files. |
-| `zeroshare delete <link>` | Deletes a share, using the delete link that `send` printed. |
-| `zeroshare dropbox create` | Creates a dropbox, and prints its link for senders and your private link. |
-| `zeroshare send --to <link> <paths>...` | Sends files to a dropbox. |
-| `zeroshare dropbox list <link>` | Lists what a dropbox received, using your private link. |
-| `zeroshare dropbox get <link>` | Downloads what a dropbox received, into a folder per upload. |
-| `zeroshare dropbox delete <link>` | Deletes a dropbox and everything in it, or one upload with `--upload <id>`. |
+| `zs send <paths>...` | Encrypts and uploads files and folders, and prints a link. |
+| `zs get <link>` | Downloads and decrypts a share. It never overwrites files. |
+| `zs delete <link>` | Deletes a share, using the delete link that `send` printed. |
+| `zs dropbox create` | Creates a dropbox, and prints its link for senders and your private link. |
+| `zs send --to <link> <paths>...` | Sends files to a dropbox. |
+| `zs dropbox list <link>` | Lists what a dropbox received, using your private link. |
+| `zs dropbox get <link>` | Downloads what a dropbox received, into a folder per upload. |
+| `zs dropbox delete <link>` | Deletes a dropbox and everything in it, or one upload with `--upload <id>`. |
+| `zs login` | Signs in with your account in a browser, and saves the server and a token. |
+| `zs logout` | Revokes the saved token and forgets it. |
 
 `send` takes `--expires 1h`, `--max-downloads 1`, and `--passphrase`. `dropbox create` takes `--expires`, `--passphrase`, and `--email <address>`, to get a note when something arrives. `get` and `dropbox get` take `--output <folder>`. Commands that take a link read it from standard input when it's `-`, which keeps it out of your shell history.
 
 | Variable | |
 | --- | --- |
-| `ZEROSHARE_SERVER` | The server that `send` uploads to. |
-| `ZEROSHARE_TOKEN` | A token from your account page, or the server's upload token, if it needs one. `ZEROSHARE_UPLOAD_TOKEN` still works. |
+| `ZEROSHARE_SERVER` | The server that `send` and `dropbox create` use, instead of the one `zs login` saved. |
+| `ZEROSHARE_TOKEN` | Instead of `zs login`, a token from your account page, or the server's upload token, if it needs one. `ZEROSHARE_UPLOAD_TOKEN` still works. |
 | `ZEROSHARE_PASSPHRASE` | The passphrase, instead of a prompt. |
 
 ## Running a server

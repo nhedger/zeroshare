@@ -3,7 +3,7 @@ title: Introduction
 description: zeroshare is self-hosted, end-to-end encrypted file sharing and dropboxes on top of any S3-compatible bucket.
 ---
 
-zeroshare lets you send and receive files in a browser or with the `zeroshare` command, through a server you run yourself. Links work in both.
+zeroshare lets you send and receive files in a browser or with the `zs` command, through a server you run yourself. Links work in both.
 
 The client encrypts files and their names before uploading. Ciphertext goes straight to your bucket through presigned URLs, and the key stays in the part of the link after the `#`, which browsers never send to the server. The server coordinates transfers, but never sees file contents, names, or keys.
 
@@ -12,13 +12,13 @@ The client encrypts files and their names before uploading. Ciphertext goes stra
 A share is a set of files and folders behind one link. Whoever has the link can download it, until it expires or runs out of downloads.
 
 ```console
-$ zeroshare send report.pdf photos/
+$ zs send report.pdf photos/
 Expires 2026-12-15T22:11:22Z. To delete it sooner, run:
-  zeroshare delete 'https://share.example.com/s/SThwqg#delete.…'
+  zs delete 'https://share.example.com/s/SThwqg#delete.…'
 
 https://share.example.com/s/SThwqg#YhVu…
 
-$ zeroshare get 'https://share.example.com/s/SThwqg#YhVu…'
+$ zs get 'https://share.example.com/s/SThwqg#YhVu…'
 ./report.pdf
 ./photos
 ```
@@ -28,15 +28,15 @@ $ zeroshare get 'https://share.example.com/s/SThwqg#YhVu…'
 To receive files instead, create a dropbox. Anyone with its link can send you files, and only you can open them:
 
 ```console
-$ zeroshare dropbox create
+$ zs dropbox create
 Expires 2026-12-15T22:11:22Z. Keep this link to yourself: it opens what you receive.
-  zeroshare dropbox list 'https://share.example.com/d/gMyaKj/files#9d_4…'
+  zs dropbox list 'https://share.example.com/d/gMyaKj/files#9d_4…'
 
 Give this link to the people who send you files:
 https://share.example.com/d/gMyaKj#ISlC…
 
-$ zeroshare send --to 'https://share.example.com/d/gMyaKj#ISlC…' contract.pdf
-$ zeroshare dropbox get 'https://share.example.com/d/gMyaKj/files#9d_4…'
+$ zs send --to 'https://share.example.com/d/gMyaKj#ISlC…' contract.pdf
+$ zs dropbox get 'https://share.example.com/d/gMyaKj/files#9d_4…'
 ./eiCfWb/contract.pdf
 ```
 

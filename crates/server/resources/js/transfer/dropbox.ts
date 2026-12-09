@@ -4,7 +4,7 @@ import { createDropbox, dropboxContents, showDropbox, showShare } from './api';
 import type { DropboxOptions, DropboxUpload, Manifest, Report } from './messages';
 
 export async function create(options: DropboxOptions, report: (report: Report) => void, signal: AbortSignal) {
-    // The web client doesn't offer a passphrase for dropboxes; `zeroshare dropbox --passphrase` does.
+    // The web client doesn't offer a passphrase for dropboxes; `zs dropbox --passphrase` does.
     const dropbox = new NewDropbox(undefined);
     const created = await createDropbox(
         {

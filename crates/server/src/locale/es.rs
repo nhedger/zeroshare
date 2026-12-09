@@ -17,6 +17,7 @@ pub const TEXT: Text = Text {
     confirm_with_email: "Escribe exactamente tu dirección de correo para confirmar.",
     account_deleted: "Tu cuenta y todo lo que envió se han eliminado.",
     token_revoked: "El token se ha revocado.",
+    cli_code_invalid: "Ese código no está esperando aprobación o ha caducado. Vuelve a ejecutar zs login.",
     share_deleted: "El envío se ha eliminado.",
     dropbox_deleted: "El buzón y todo su contenido se han eliminado.",
 

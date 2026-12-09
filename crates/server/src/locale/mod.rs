@@ -129,6 +129,7 @@ pub struct Text {
     pub confirm_with_email: &'static str,
     pub account_deleted: &'static str,
     pub token_revoked: &'static str,
+    pub cli_code_invalid: &'static str,
     pub share_deleted: &'static str,
     pub dropbox_deleted: &'static str,
 

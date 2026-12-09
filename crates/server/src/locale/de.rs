@@ -17,6 +17,7 @@ pub const TEXT: Text = Text {
     confirm_with_email: "Geben Sie zur Bestätigung genau Ihre E-Mail-Adresse ein.",
     account_deleted: "Ihr Konto und alles, was es gesendet hat, sind gelöscht.",
     token_revoked: "Das Token ist widerrufen.",
+    cli_code_invalid: "Dieser Code wartet nicht auf Freigabe oder ist abgelaufen. Führen Sie zs login erneut aus.",
     share_deleted: "Die Freigabe ist gelöscht.",
     dropbox_deleted: "Die Dropbox und ihr gesamter Inhalt sind gelöscht.",
 

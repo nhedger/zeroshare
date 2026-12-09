@@ -123,7 +123,7 @@
         "tooLarge": "Diese Dateien sind zusammen {{size}} groß. Dieser Server nimmt bis zu {{max}} auf einmal an.",
         "submit_one": "{{n}} Datei senden ({{size}})",
         "submit_other": "{{n}} Dateien senden ({{size}})",
-        "wantFiles": "Möchten Sie Dateien von jemand anderem erhalten? <to>Erstellen Sie eine Dropbox</to> und geben Sie den Link weiter.",
+        "wantFiles": "Soll Ihnen jemand Dateien senden? <to>Erstellen Sie eine Dropbox</to>: Sie erhalten einen Link für diese Person, und nur Sie können öffnen, was darüber hochgeladen wird.",
         "titleBadge": "Optional · nicht verschlüsselt",
         "titleDescription": "Alle mit dem Link sehen ihn, dieser Server auch: Er ist nicht verschlüsselt, schreiben Sie also nichts Privates hinein.",
         "titleField": "Titel",
@@ -336,5 +336,34 @@
         "downloadsOf_one": "{{n}} von {{max}} Downloads",
         "downloadsOf_other": "{{n}} von {{max}} Downloads",
         "confirmClearSignedIn": "Ihren Verlauf in diesem Browser und in Ihrem Konto löschen? Sie können diese Dateien dann nicht mehr von hier aus kopieren oder löschen. Sie bleiben, bis sie ablaufen."
+    },
+    "cli": {
+        "button": "CLI",
+        "title": "zeroshare im Terminal verwenden",
+        "intro": "Der Kommandozeilen-Client verschlüsselt auf Ihrem Computer, genau wie diese Seite, und seine Links funktionieren auch im Browser.",
+        "install": "Installieren",
+        "server": "Mit diesem Server verbinden",
+        "send": "Dateien senden",
+        "get": "Eine Freigabe herunterladen",
+        "copy": "Befehl kopieren",
+        "unix": "macOS und Linux",
+        "platform": "Ihr System",
+        "agent": "KI-Agent",
+        "agentIntro": "Fügen Sie dies in Claude Code, Codex oder einen anderen Coding-Agenten ein. Er installiert zs und verbindet es für Sie mit diesem Server.",
+        "copyPrompt": "Prompt kopieren",
+        "login": "Anmelden",
+        "loginNote": "Ihr Browser öffnet sich, um es mit Ihrem Konto freizugeben. Danach merkt sich zs diesen Server."
+    },
+    "cliLogin": {
+        "title": "zs anmelden",
+        "intro": "Prüfen Sie, ob dieser Code mit dem in Ihrem Terminal übereinstimmt, und geben Sie ihn dann frei.",
+        "code": "Code",
+        "device": "Angefordert von {{name}}",
+        "approve": "Freigeben",
+        "notWaiting": "Dieser Code wartet nicht auf Freigabe oder ist abgelaufen. Führen Sie zs login erneut aus.",
+        "warning_one": "Geben Sie nur einen Code frei, den Sie selbst mit zs login erhalten haben: zs kann dann in Ihrem Namen Dateien senden. Ein Code gilt {{count}} Minute.",
+        "warning_other": "Geben Sie nur einen Code frei, den Sie selbst mit zs login erhalten haben: zs kann dann in Ihrem Namen Dateien senden. Ein Code gilt {{count}} Minuten.",
+        "doneTitle": "zs ist angemeldet",
+        "doneIntro": "Sie können diesen Tab schließen und zu Ihrem Terminal zurückkehren. Auf Ihrer Kontoseite können Sie den Zugang widerrufen."
     }
 }

@@ -2,8 +2,10 @@
 
 mod api;
 mod archive;
+mod config;
 mod dropbox;
 mod link;
+mod login;
 mod receive;
 mod send;
 
@@ -23,7 +25,7 @@ use crate::link::{DeleteLink, DropboxLink, DropboxOwnerLink, ShareLink};
 
 /// Share files that only the people with the link can read.
 #[derive(Debug, Parser)]
-#[command(version)]
+#[command(name = "zs", version)]
 struct Cli {
     #[command(subcommand)]
     command: Command,
@@ -43,6 +45,14 @@ enum Command {
     /// Receive files: create a dropbox, and list, download, or delete what it received.
     #[command(subcommand)]
     Dropbox(DropboxCommand),
+    /// Sign in with your account in a browser, and remember the server and a token for it.
+    Login {
+        /// The zeroshare server to sign in to.
+        #[arg(long, env = "ZEROSHARE_SERVER")]
+        server: Option<Url>,
+    },
+    /// Revoke the token that `zs login` saved, and forget it.
+    Logout,
 }
 
 #[derive(Debug, Subcommand)]
@@ -77,9 +87,9 @@ enum DropboxCommand {
 
 #[derive(Debug, Args)]
 struct CreateDropboxArgs {
-    /// The zeroshare server to create the dropbox on.
+    /// The zeroshare server to create the dropbox on, if not the one `zs login` saved.
     #[arg(long, env = "ZEROSHARE_SERVER")]
-    server: Url,
+    server: Option<Url>,
     /// How long the dropbox and everything sent to it last, such as `1d` or `30d`.
     #[arg(long, default_value = "7d", value_parser = humantime::parse_duration)]
     expires: Duration,
@@ -108,8 +118,8 @@ struct SendArgs {
     /// The files and folders to share.
     #[arg(required = true)]
     paths: Vec<PathBuf>,
-    /// The zeroshare server to upload to.
-    #[arg(long, env = "ZEROSHARE_SERVER", required_unless_present = "to")]
+    /// The zeroshare server to upload to, if not the one `zs login` saved.
+    #[arg(long, env = "ZEROSHARE_SERVER")]
     server: Option<Url>,
     /// Send to a dropbox instead of making a link, using the link its owner gave you.
     #[arg(long, conflicts_with_all = ["max_downloads", "passphrase", "title"])]
@@ -153,6 +163,8 @@ async fn main() -> Result<()> {
         Command::Get(args) => get(args).await,
         Command::Delete { link } => delete(&link).await,
         Command::Dropbox(command) => dropbox(command).await,
+        Command::Login { server } => login::login(&Api::new(server_or_saved(server)?)?).await,
+        Command::Logout => login::logout().await,
     }
 }
 
@@ -166,8 +178,11 @@ async fn send(args: SendArgs) -> Result<()> {
             let dropbox = dropbox::recipient(&api, &link).await?;
             (api, Some(dropbox))
         }
-        (None, Some(server)) => (Api::new(server)?, None),
-        (None, None) => bail!("say which server to upload to, with --server or ZEROSHARE_SERVER"),
+        (None, server) => (Api::new(server_or_saved(server)?)?, None),
+    };
+    let upload_token = match upload_token {
+        Some(token) => Some(token),
+        None => saved_token(&api)?,
     };
     let to_dropbox = dropbox.is_some();
     let notifies = dropbox.as_ref().is_some_and(|dropbox| dropbox.notifies);
@@ -195,10 +210,10 @@ async fn send(args: SendArgs) -> Result<()> {
             eprintln!("We've let them know by email.");
         }
         eprintln!("To take it back, run:");
-        eprintln!("  zeroshare delete '{}'", sent.delete_link);
+        eprintln!("  zs delete '{}'", sent.delete_link);
     } else {
         eprintln!("Expires {}. To delete it sooner, run:", sent.expires_at);
-        eprintln!("  zeroshare delete '{}'\n", sent.delete_link);
+        eprintln!("  zs delete '{}'\n", sent.delete_link);
         println!("{}", sent.link);
     }
 
@@ -208,20 +223,25 @@ async fn send(args: SendArgs) -> Result<()> {
 async fn dropbox(command: DropboxCommand) -> Result<()> {
     match command {
         DropboxCommand::Create(args) => {
+            let api = Api::new(server_or_saved(args.server)?)?;
+            let upload_token = match parse_upload_token(args.upload_token)? {
+                Some(token) => Some(token),
+                None => saved_token(&api)?,
+            };
             let options = dropbox::Options {
                 expires: args.expires,
                 passphrase: if args.passphrase { Some(new_passphrase()?) } else { None },
                 email: args.email.filter(|email| !email.is_empty()),
                 title: args.title,
-                upload_token: parse_upload_token(args.upload_token)?,
+                upload_token,
             };
-            let created = dropbox::create(&Api::new(args.server)?, options).await?;
+            let created = dropbox::create(&api, options).await?;
 
             eprintln!(
                 "Expires {}. Keep this link to yourself: it opens what you receive.",
                 created.expires_at
             );
-            eprintln!("  zeroshare dropbox list '{}'\n", created.owner_link);
+            eprintln!("  zs dropbox list '{}'\n", created.owner_link);
             eprintln!("Give this link to the people who send you files:");
             println!("{}", created.link);
         }
@@ -272,6 +292,27 @@ fn owner_passphrase(link: &DropboxOwnerLink) -> Result<Option<String>> {
         Protection::Link => Ok(None),
         Protection::LinkAndPassphrase => existing_passphrase("Passphrase: ").map(Some),
     }
+}
+
+/// The server given, or else the one `zs login` saved.
+fn server_or_saved(server: Option<Url>) -> Result<Url> {
+    match (server, config::load()?) {
+        (Some(server), _) => Ok(server),
+        (None, Some(saved)) => saved.server(),
+        (None, None) => bail!("say which server to use: run zs login, or set ZEROSHARE_SERVER"),
+    }
+}
+
+/// The token `zs login` saved, if it was for this server.
+fn saved_token(api: &Api) -> Result<Option<Token>> {
+    let Some(saved) = config::load()? else {
+        return Ok(None);
+    };
+    if Api::new(saved.server()?)?.server() != api.server() {
+        return Ok(None);
+    }
+
+    Ok(saved.token.parse().ok())
 }
 
 /// Reads the token, falling back to `ZEROSHARE_UPLOAD_TOKEN`, which older versions read.

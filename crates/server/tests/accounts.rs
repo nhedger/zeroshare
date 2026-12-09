@@ -641,3 +641,115 @@ async fn the_login_page_points_out_the_way_this_browser_last_signed_in(app: Appl
         .assert_inertia()
         .equals("lastUsed", json!(null));
 }
+
+/// Starts `zs login` as the command-line client does, and returns its token and code.
+async fn start_cli_login(app: &Application) -> (Token, String) {
+    let token = Token::generate().unwrap();
+    let login = app
+        .post("/api/cli-logins")
+        .json(json!({ "token_hash": token.hash(), "name": "zs on laptop" }))
+        .await
+        .assert_created()
+        .json();
+    let login: zeroshare_protocol::CliLogin = serde_json::from_value(login).unwrap();
+    assert!(
+        login.url.ends_with(&format!("/cli/login?code={}", login.code)),
+        "{}",
+        login.url
+    );
+
+    (token, login.code)
+}
+
+#[laravel::test(app = accounts_app)]
+async fn the_cli_signs_in_once_its_code_is_approved(app: Application) -> laravel::Result<()> {
+    let user = verified_user("taylor@example.com").await;
+    let (token, code) = start_cli_login(&app).await;
+    app.get("/api/cli-logins/current")
+        .token(token.expose())
+        .await
+        .assert_status(202);
+
+    app.get(format!("/cli/login?code={code}"))
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .component("CliLogin")
+        .equals("name", "zs on laptop");
+    app.post("/cli/login")
+        .acting_as(&user)
+        .form([("code", code.to_lowercase().replace('-', ""))])
+        .await
+        .assert_redirect_to("/cli/login");
+
+    app.get("/api/cli-logins/current")
+        .token(token.expose())
+        .await
+        .assert_ok()
+        .assert_json(json!({ "email": "taylor@example.com" }));
+    app.post("/api/shares")
+        .token(token.expose())
+        .json(new_share())
+        .await
+        .assert_created();
+    app.assert_database_missing("cli_logins", json!({ "code": code })).await;
+
+    Ok(())
+}
+
+#[laravel::test(app = accounts_app)]
+async fn approving_the_cli_needs_a_waiting_code_and_a_signed_in_account(app: Application) {
+    let user = verified_user("taylor@example.com").await;
+    let (token, code) = start_cli_login(&app).await;
+
+    app.get(format!("/cli/login?code={code}"))
+        .await
+        .assert_redirect_to("/login");
+    app.post("/cli/login")
+        .from("/cli/login")
+        .acting_as(&user)
+        .form([("code", "BBBB-BBBB")])
+        .await
+        .assert_redirect_back_with_errors(&["code"]);
+    app.get("/api/cli-logins/current")
+        .token(token.expose())
+        .await
+        .assert_status(202);
+
+    app.travel(11.minutes());
+    app.post("/cli/login")
+        .from("/cli/login")
+        .acting_as(&user)
+        .form([("code", code)])
+        .await
+        .assert_redirect_back_with_errors(&["code"]);
+    app.get("/api/cli-logins/current")
+        .token(token.expose())
+        .await
+        .assert_not_found();
+    app.assert_database_empty("api_tokens").await;
+}
+
+#[laravel::test(app = accounts_app)]
+async fn the_cli_revokes_its_own_token_when_signing_out(app: Application) {
+    let user = verified_user("taylor@example.com").await;
+    let token = api_token(&user).await;
+
+    app.delete("/api/tokens/current")
+        .token(token.expose())
+        .await
+        .assert_no_content();
+    app.delete("/api/tokens/current")
+        .token(token.expose())
+        .await
+        .assert_unauthorized();
+    app.assert_database_empty("api_tokens").await;
+}
+
+#[laravel::test]
+async fn servers_without_accounts_have_no_cli_login(app: Application) {
+    app.post("/api/cli-logins")
+        .json(json!({ "token_hash": Token::generate().unwrap().hash(), "name": "zs" }))
+        .await
+        .assert_not_found();
+}

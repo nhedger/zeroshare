@@ -29,7 +29,7 @@ export function DropZone({ onAdd, compact }: { onAdd: (files: SourceFile[]) => v
                 setOver(false);
                 void filesFromDrop(event.dataTransfer).then(onAdd);
             }}
-            className={`flex flex-wrap items-center justify-center gap-3 rounded-xl border-2 border-dashed px-6 transition-colors ${
+            className={`flex flex-wrap items-center justify-center gap-3 rounded-2xl border-2 border-dashed [corner-shape:squircle] px-6 transition-colors ${
                 compact ? 'py-5' : 'py-16'
             } ${over ? 'border-accent bg-accent/10' : 'border-zinc-200 dark:border-white/15'}`}
         >

@@ -2,7 +2,7 @@ mod allow_web_uploads;
 
 use laravel::schedule::{self, Schedule};
 
-use crate::{dropboxes, shares, sign_in};
+use crate::{cli_logins, dropboxes, shares, sign_in};
 
 #[schedule::tasks]
 fn schedule(schedule: &mut Schedule) {
@@ -22,6 +22,12 @@ fn schedule(schedule: &mut Schedule) {
     schedule
         .call(sign_in::prune)
         .name("prune-sign-in-links")
+        .hourly()
+        .without_overlapping();
+
+    schedule
+        .call(cli_logins::prune)
+        .name("prune-cli-logins")
         .hourly()
         .without_overlapping();
 }

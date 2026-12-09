@@ -1,7 +1,10 @@
 use laravel::http::middleware::Throttle;
 use laravel::prelude::*;
 
-use crate::http::handlers::{dropbox_uploads, dropboxes, share_completions, share_downloads, share_parts, shares};
+use crate::http::handlers::{
+    cli_logins, current_api_token, dropbox_uploads, dropboxes, share_completions, share_downloads, share_parts, shares,
+};
+use crate::http::middleware::accounts_enabled;
 
 pub fn routes(route: &mut Router) {
     route
@@ -28,4 +31,17 @@ pub fn routes(route: &mut Router) {
             route.get("/dropboxes/{id}/uploads", dropbox_uploads::index);
             route.delete("/dropboxes/{id}/uploads/{upload}", dropbox_uploads::destroy);
         });
+
+    route.middleware(accounts_enabled).group(|route| {
+        route
+            .post("/cli-logins", cli_logins::store)
+            .middleware(Throttle::per_minute(10).bucket("cli-login"));
+        // The client checks every few seconds while it waits.
+        route
+            .get("/cli-logins/current", cli_logins::show)
+            .middleware(Throttle::per_minute(60).bucket("cli-login-status"));
+        route
+            .delete("/tokens/current", current_api_token::destroy)
+            .middleware(Throttle::per_minute(20).bucket("tokens"));
+    });
 }

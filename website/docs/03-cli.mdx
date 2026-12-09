@@ -3,27 +3,51 @@ title: Command-line client
 description: Send, receive and delete shares and dropboxes with the zeroshare command.
 ---
 
-The `zeroshare` command does everything the web client does, from a terminal. Its links work in the browser, and the browser's links work with it. It doesn't run code the server sends, so it's the safer choice when you don't fully trust the server.
+The `zs` command does everything the web client does, from a terminal. Its links work in the browser, and the browser's links work with it. It doesn't run code the server sends, so it's the safer choice when you don't fully trust the server.
 
-From a checkout of the repository, run it with `cargo run -p zeroshare --`, or install it with `cargo install --path crates/cli`.
+## Install
+
+Every zeroshare server serves an install script, which downloads the latest release from GitHub and checks it against its checksum. On macOS and Linux, it installs `zs` in `~/.local/bin`:
+
+```bash
+curl -fsSL https://share.example.com/install.sh | sh
+```
+
+On Windows, it installs `zs.exe` in `%LOCALAPPDATA%\Programs\zeroshare` and adds it to your `PATH`:
+
+```powershell
+irm https://share.example.com/install.ps1 | iex
+```
+
+Then, if the server has accounts, sign in:
+
+```bash
+zs login --server https://share.example.com
+```
+
+It prints a code and opens your browser, where you check the code and approve it with your account. `zs` then saves the server and a token in `~/.config/zeroshare/config.json`, or `%APPDATA%\zeroshare\config.json` on Windows, readable only by you, so other commands need neither `--server` nor `ZEROSHARE_TOKEN`. The token appears on your account page, where you can revoke it. `zs logout` revokes it and forgets it.
+
+`ZEROSHARE_INSTALL_DIR` picks another folder, and `ZEROSHARE_VERSION` a release, such as `v0.1.0`. From a checkout of the repository, run it with `cargo run -p zeroshare --`.
 
 ## Commands
 
 | Command | |
 | --- | --- |
-| `zeroshare send <paths>...` | Encrypts and uploads files and folders, and prints a link. |
-| `zeroshare get <link>` | Downloads and decrypts a share. It never overwrites files. |
-| `zeroshare delete <link>` | Deletes a share, using the delete link that `send` printed. |
-| `zeroshare dropbox create` | Creates a dropbox, and prints its link for senders and your private link. |
-| `zeroshare send --to <link> <paths>...` | Sends files to a dropbox. |
-| `zeroshare dropbox list <link>` | Lists what a dropbox received, using your private link. |
-| `zeroshare dropbox get <link>` | Downloads what a dropbox received, into a folder per upload. |
-| `zeroshare dropbox delete <link>` | Deletes a dropbox and everything in it, or one upload with `--upload <id>`. |
+| `zs send <paths>...` | Encrypts and uploads files and folders, and prints a link. |
+| `zs get <link>` | Downloads and decrypts a share. It never overwrites files. |
+| `zs delete <link>` | Deletes a share, using the delete link that `send` printed. |
+| `zs dropbox create` | Creates a dropbox, and prints its link for senders and your private link. |
+| `zs send --to <link> <paths>...` | Sends files to a dropbox. |
+| `zs dropbox list <link>` | Lists what a dropbox received, using your private link. |
+| `zs dropbox get <link>` | Downloads what a dropbox received, into a folder per upload. |
+| `zs dropbox delete <link>` | Deletes a dropbox and everything in it, or one upload with `--upload <id>`. |
+| `zs login` | Signs in with your account in a browser, and saves the server and a token. |
+| `zs logout` | Revokes the saved token and forgets it. |
 
 Commands that take a link read it from standard input when it's `-`, which keeps it out of your shell history:
 
 ```bash
-pbpaste | zeroshare get -
+pbpaste | zs get -
 ```
 
 ## Options
@@ -40,12 +64,12 @@ A passphrase protects a share or dropbox even if its link leaks, as long as you 
 
 | Variable | |
 | --- | --- |
-| `ZEROSHARE_SERVER` | The server that `send` uploads to. |
-| `ZEROSHARE_TOKEN` | A token from your account page, or the server's [upload token](/configuration/accounts#upload-token), if it needs one. `ZEROSHARE_UPLOAD_TOKEN` still works. |
+| `ZEROSHARE_SERVER` | The server that `send` and `dropbox create` use, instead of the one `zs login` saved. |
+| `ZEROSHARE_TOKEN` | Instead of `zs login`, a token from your account page, or the server's [upload token](/configuration/accounts#upload-token), if it needs one. `ZEROSHARE_UPLOAD_TOKEN` still works. |
 | `ZEROSHARE_PASSPHRASE` | The passphrase, instead of a prompt. |
 
 ```bash
 export ZEROSHARE_SERVER=https://share.example.com
 export ZEROSHARE_TOKEN=…
-zeroshare send --expires 1h report.pdf
+zs send --expires 1h report.pdf
 ```

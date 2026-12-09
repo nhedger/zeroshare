@@ -128,7 +128,7 @@
         "submit_one": "Enviar {{n}} archivo ({{size}})",
         "submit_many": "Enviar {{n}} archivos ({{size}})",
         "submit_other": "Enviar {{n}} archivos ({{size}})",
-        "wantFiles": "¿Quieres que alguien te envíe archivos? <to>Crea un buzón</to> y dale su enlace.",
+        "wantFiles": "¿Necesitas que alguien te envíe archivos? <to>Crea un buzón</to>: obtienes un enlace para dárselo, y solo tú puedes abrir lo que suban con él.",
         "titleBadge": "Opcional · sin cifrar",
         "titleDescription": "Cualquiera con el enlace lo ve, y también este servidor: no está cifrado, así que no pongas nada privado.",
         "titleField": "Título",
@@ -349,5 +349,34 @@
         "downloadsOf_many": "{{n}} de {{max}} descargas",
         "downloadsOf_other": "{{n}} de {{max}} descargas",
         "confirmClearSignedIn": "¿Borrar tu historial en este navegador y en tu cuenta? Ya no podrás copiar ni eliminar estos archivos desde aquí. Seguirán disponibles hasta que caduquen."
+    },
+    "cli": {
+        "button": "CLI",
+        "title": "Usar zeroshare desde una terminal",
+        "intro": "El cliente de línea de comandos cifra en tu ordenador, igual que esta página, y sus enlaces también funcionan en el navegador.",
+        "install": "Instálalo",
+        "server": "Conéctalo a este servidor",
+        "send": "Envía archivos",
+        "get": "Descarga un envío",
+        "copy": "Copiar el comando",
+        "unix": "macOS y Linux",
+        "platform": "Tu sistema",
+        "agent": "Agente de IA",
+        "agentIntro": "Pega esto en Claude Code, Codex u otro agente de programación: instalará zs y lo conectará a este servidor por ti.",
+        "copyPrompt": "Copiar el prompt",
+        "login": "Inicia sesión",
+        "loginNote": "Se abre tu navegador para aprobarlo con tu cuenta, y zs recuerda este servidor."
+    },
+    "cliLogin": {
+        "title": "Iniciar sesión en zs",
+        "intro": "Comprueba que este código coincide con el de tu terminal y apruébalo.",
+        "code": "Código",
+        "device": "Solicitado por {{name}}",
+        "approve": "Aprobar",
+        "notWaiting": "Ese código no está esperando aprobación o ha caducado. Vuelve a ejecutar zs login.",
+        "warning_one": "Aprueba solo un código que hayas obtenido ejecutando zs login tú mismo: zs podrá enviar archivos en tu nombre. Los códigos duran {{count}} minuto.",
+        "warning_other": "Aprueba solo un código que hayas obtenido ejecutando zs login tú mismo: zs podrá enviar archivos en tu nombre. Los códigos duran {{count}} minutos.",
+        "doneTitle": "zs ha iniciado sesión",
+        "doneIntro": "Puedes cerrar esta pestaña y volver a tu terminal. Puedes revocarlo desde la página de tu cuenta."
     }
 }

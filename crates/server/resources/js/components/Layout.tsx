@@ -5,6 +5,7 @@ import type { MouseEvent, ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { currentLocale, i18next, LOCALES } from '../i18n';
 import { useShared } from '../shared';
+import { InstallCli } from './InstallCli';
 
 export function Layout({
     title,
@@ -83,6 +84,7 @@ export function Layout({
                                 </Navbar.Item>
                             )}
                         </Navbar>
+                        <InstallCli />
                         {accounts &&
                             (user ? (
                                 <Dropdown align="end">

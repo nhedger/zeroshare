@@ -128,7 +128,7 @@
         "submit_one": "Envoyer {{n}} fichier ({{size}})",
         "submit_many": "Envoyer {{n}} fichiers ({{size}})",
         "submit_other": "Envoyer {{n}} fichiers ({{size}})",
-        "wantFiles": "Vous voulez recevoir des fichiers de quelqu’un ? <to>Créez une boîte de dépôt</to> et donnez-lui son lien.",
+        "wantFiles": "Besoin qu’on vous envoie des fichiers ? <to>Créez une boîte de dépôt</to> : vous obtenez un lien à leur donner, et vous seul pouvez ouvrir ce qu’ils y déposent.",
         "titleBadge": "Facultatif · non chiffré",
         "titleDescription": "Toute personne ayant le lien le voit, ce serveur aussi : il n’est pas chiffré, n’y mettez rien de privé.",
         "titleField": "Titre",
@@ -349,5 +349,34 @@
         "downloadsOf_many": "{{n}} téléchargements sur {{max}}",
         "downloadsOf_other": "{{n}} téléchargements sur {{max}}",
         "confirmClearSignedIn": "Effacer votre historique dans ce navigateur et dans votre compte ? Vous ne pourrez plus copier ni supprimer ces fichiers depuis ici. Ils restent disponibles jusqu’à leur expiration."
+    },
+    "cli": {
+        "button": "CLI",
+        "title": "Utiliser zeroshare depuis un terminal",
+        "intro": "Le client en ligne de commande chiffre sur votre ordinateur, comme cette page, et ses liens fonctionnent aussi dans le navigateur.",
+        "install": "L’installer",
+        "server": "Le relier à ce serveur",
+        "send": "Envoyer des fichiers",
+        "get": "Télécharger un partage",
+        "copy": "Copier la commande",
+        "unix": "macOS et Linux",
+        "platform": "Votre système",
+        "agent": "Agent IA",
+        "agentIntro": "Collez ceci dans Claude Code, Codex ou un autre agent de code : il installera zs et le reliera à ce serveur pour vous.",
+        "copyPrompt": "Copier le prompt",
+        "login": "Se connecter",
+        "loginNote": "Votre navigateur s’ouvre pour l’approuver avec votre compte, puis zs retient ce serveur."
+    },
+    "cliLogin": {
+        "title": "Connecter zs",
+        "intro": "Vérifiez que ce code est celui affiché dans votre terminal, puis approuvez.",
+        "code": "Code",
+        "device": "Demandé par {{name}}",
+        "approve": "Approuver",
+        "notWaiting": "Ce code n’attend pas d’approbation, ou il a expiré. Relancez zs login.",
+        "warning_one": "N’approuvez qu’un code obtenu en lançant zs login vous-même : zs pourra alors envoyer des fichiers en votre nom. Un code dure {{count}} minute.",
+        "warning_other": "N’approuvez qu’un code obtenu en lançant zs login vous-même : zs pourra alors envoyer des fichiers en votre nom. Un code dure {{count}} minutes.",
+        "doneTitle": "zs est connecté",
+        "doneIntro": "Vous pouvez fermer cet onglet et revenir à votre terminal. Vous pouvez le révoquer depuis la page de votre compte."
     }
 }

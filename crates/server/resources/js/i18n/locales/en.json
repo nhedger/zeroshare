@@ -123,7 +123,7 @@
         "tooLarge": "These files add up to {{size}}. This server accepts up to {{max}} at a time.",
         "submit_one": "Send {{n}} file ({{size}})",
         "submit_other": "Send {{n}} files ({{size}})",
-        "wantFiles": "Want files from someone else? <to>Create a dropbox</to> and give them its link.",
+        "wantFiles": "Need someone to send you files? <to>Create a dropbox</to>: you get a link to give them, and only you can open what they upload with it.",
         "titleBadge": "Optional · not encrypted",
         "titleDescription": "Anyone with the link sees it, and so does this server: it isn’t encrypted, so leave out anything private.",
         "titleField": "Title",
@@ -336,5 +336,34 @@
         "downloadsOf_one": "{{n}} of {{max}} downloads",
         "downloadsOf_other": "{{n}} of {{max}} downloads",
         "confirmClearSignedIn": "Clear your history in this browser and in your account? You won’t be able to copy or delete these files from here anymore. They stay until they expire."
+    },
+    "cli": {
+        "button": "CLI",
+        "title": "Use zeroshare from a terminal",
+        "intro": "The command-line client encrypts on your computer, just like this page, and its links work in the browser too.",
+        "install": "Install it",
+        "server": "Point it at this server",
+        "send": "Send files",
+        "get": "Download a share",
+        "copy": "Copy command",
+        "unix": "macOS & Linux",
+        "platform": "Your system",
+        "agent": "AI agent",
+        "agentIntro": "Paste this into Claude Code, Codex or another coding agent, and it will install zs and point it at this server for you.",
+        "copyPrompt": "Copy prompt",
+        "login": "Sign in",
+        "loginNote": "It opens your browser to approve it with your account, then remembers this server."
+    },
+    "cliLogin": {
+        "title": "Sign in to zs",
+        "intro": "Check that this code matches the one in your terminal, then approve.",
+        "code": "Code",
+        "device": "Requested by {{name}}",
+        "approve": "Approve",
+        "notWaiting": "This code isn't waiting for approval, or it has expired. Run zs login again.",
+        "warning_one": "Approve only a code you got from running zs login yourself: zs can then send files as you. Codes last {{count}} minute.",
+        "warning_other": "Approve only a code you got from running zs login yourself: zs can then send files as you. Codes last {{count}} minutes.",
+        "doneTitle": "zs is signed in",
+        "doneIntro": "You can close this tab and go back to your terminal. You can revoke it from your account page."
     }
 }

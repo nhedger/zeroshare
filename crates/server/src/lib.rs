@@ -1,6 +1,7 @@
 pub mod accent;
 pub mod accounts;
 mod app;
+pub mod cli_logins;
 pub mod config;
 mod console;
 pub mod dropboxes;

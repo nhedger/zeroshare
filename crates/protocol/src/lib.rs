@@ -182,3 +182,31 @@ pub struct DropboxUpload {
     /// When the upload started, in RFC 3339 format.
     pub created_at: String,
 }
+
+/// Starts signing in the command-line client, which someone then approves in a browser.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct StartCliLogin {
+    /// The hash of the token the client will send once approved.
+    pub token_hash: TokenHash,
+    /// What the account page calls the token, such as the computer's name.
+    pub name: String,
+}
+
+/// A sign-in waiting for approval.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CliLogin {
+    /// The code to check in the browser, such as `WDJB-MJHT`.
+    pub code: String,
+    /// The page that approves it, with the code filled in.
+    pub url: String,
+    /// In seconds.
+    pub expires_in: u64,
+    /// How many seconds to wait between checks.
+    pub interval: u64,
+}
+
+/// The account that approved a sign-in.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CliAccount {
+    pub email: String,
+}

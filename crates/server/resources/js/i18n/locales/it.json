@@ -123,7 +123,7 @@
         "tooLarge": "Questi file occupano in tutto {{size}}. Questo server accetta fino a {{max}} alla volta.",
         "submit_one": "Invia {{n}} file ({{size}})",
         "submit_other": "Invia {{n}} file ({{size}})",
-        "wantFiles": "Vuoi ricevere file da qualcun altro? <to>Crea una casella di raccolta</to> e dagli il suo link.",
+        "wantFiles": "Ti serve che qualcuno ti invii dei file? <to>Crea una casella di raccolta</to>: ottieni un link da dargli, e solo tu puoi aprire ciò che caricano con esso.",
         "titleBadge": "Facoltativo · non cifrato",
         "titleDescription": "Chiunque abbia il link lo vede, e anche questo server: non è cifrato, quindi non scrivere nulla di privato.",
         "titleField": "Titolo",
@@ -339,5 +339,34 @@
         "downloadsOf_many": "{{n}} di {{max}} download",
         "downloadsOf_other": "{{n}} di {{max}} download",
         "confirmClearSignedIn": "Cancellare la cronologia in questo browser e nel tuo account? Non potrai più copiare né eliminare questi file da qui. Restano disponibili fino alla scadenza."
+    },
+    "cli": {
+        "button": "CLI",
+        "title": "Usa zeroshare dal terminale",
+        "intro": "Il client a riga di comando cifra sul tuo computer, proprio come questa pagina, e i suoi link funzionano anche nel browser.",
+        "install": "Installalo",
+        "server": "Collegalo a questo server",
+        "send": "Invia file",
+        "get": "Scarica una condivisione",
+        "copy": "Copia il comando",
+        "unix": "macOS e Linux",
+        "platform": "Il tuo sistema",
+        "agent": "Agente IA",
+        "agentIntro": "Incolla questo in Claude Code, Codex o un altro agente di programmazione: installerà zs e lo collegherà a questo server per te.",
+        "copyPrompt": "Copia il prompt",
+        "login": "Accedi",
+        "loginNote": "Si apre il browser per approvarlo con il tuo account, poi zs ricorda questo server."
+    },
+    "cliLogin": {
+        "title": "Accedi a zs",
+        "intro": "Controlla che questo codice sia quello mostrato nel terminale, poi approva.",
+        "code": "Codice",
+        "device": "Richiesto da {{name}}",
+        "approve": "Approva",
+        "notWaiting": "Quel codice non è in attesa di approvazione oppure è scaduto. Esegui di nuovo zs login.",
+        "warning_one": "Approva solo un codice ottenuto eseguendo tu stesso zs login: zs potrà inviare file a tuo nome. I codici durano {{count}} minuto.",
+        "warning_other": "Approva solo un codice ottenuto eseguendo tu stesso zs login: zs potrà inviare file a tuo nome. I codici durano {{count}} minuti.",
+        "doneTitle": "zs ha effettuato l’accesso",
+        "doneIntro": "Puoi chiudere questa scheda e tornare al terminale. Puoi revocarlo dalla pagina del tuo account."
     }
 }

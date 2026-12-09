@@ -3,7 +3,7 @@ title: How the encryption works
 description: What zeroshare encrypts, where the key lives, and what the server can and can't learn.
 ---
 
-Everything that must stay secret is encrypted in the client, which is either the `zeroshare` command or a browser. The server coordinates transfers and never handles content or keys. Both clients use the same Rust code, compiled to WebAssembly for the browser, so they share one implementation and one format.
+Everything that must stay secret is encrypted in the client, which is either the `zs` command or a browser. The server coordinates transfers and never handles content or keys. Both clients use the same Rust code, compiled to WebAssembly for the browser, so they share one implementation and one format.
 
 ## The key is in the link
 

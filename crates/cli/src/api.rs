@@ -4,11 +4,19 @@ use anyhow::{Context, Result, bail};
 use reqwest::{Client, Method, RequestBuilder, Response, StatusCode, Url};
 use serde::{Deserialize, Serialize};
 use zeroshare_protocol::{
-    CompleteShare, CreateDropbox, CreateShare, CreatedDropbox, CreatedShare, Download, DropboxContents, DropboxDetails,
-    ShareDetails, SignParts, SignedPart, Token, UploadedPart,
+    CliAccount, CliLogin, CompleteShare, CreateDropbox, CreateShare, CreatedDropbox, CreatedShare, Download,
+    DropboxContents, DropboxDetails, ShareDetails, SignParts, SignedPart, StartCliLogin, Token, UploadedPart,
 };
 
 pub const MAX_ATTEMPTS: u32 = 6;
+
+/// Where `zs login` stands.
+pub enum LoginStatus {
+    Waiting,
+    Approved(CliAccount),
+    /// Expired or declined.
+    Gone,
+}
 
 /// A zeroshare server's HTTP API.
 #[derive(Debug, Clone)]
@@ -57,7 +65,7 @@ impl Api {
         let response = request.send().await.context("could not reach the server")?;
         if response.status() == StatusCode::UNAUTHORIZED {
             bail!(
-                "the server needs a valid token: create one on your account page, or ask for the upload token, and set ZEROSHARE_TOKEN"
+                "the server needs you to sign in: run zs login, or set ZEROSHARE_TOKEN to a token from your account page or to the server's upload token"
             );
         }
 
@@ -124,7 +132,7 @@ impl Api {
         let response = request.send().await.context("could not reach the server")?;
         if response.status() == StatusCode::UNAUTHORIZED {
             bail!(
-                "the server needs a valid token: create one on your account page, or ask for the upload token, and set ZEROSHARE_TOKEN"
+                "the server needs you to sign in: run zs login, or set ZEROSHARE_TOKEN to a token from your account page or to the server's upload token"
             );
         }
 
@@ -160,6 +168,56 @@ impl Api {
         self.call(Method::DELETE, &path, owner, None::<&()>).await?;
 
         Ok(())
+    }
+
+    /// Starts `zs login`, or returns `None` on servers without accounts.
+    pub async fn start_login(&self, login: &StartCliLogin) -> Result<Option<CliLogin>> {
+        let response = self
+            .request(Method::POST, "cli-logins")?
+            .json(login)
+            .send()
+            .await
+            .context("could not reach the server")?;
+        if response.status() == StatusCode::NOT_FOUND {
+            return Ok(None);
+        }
+
+        Ok(Some(check(response).await?.json().await?))
+    }
+
+    /// Asks whether `zs login` is approved yet. A busy or unreachable server counts as not yet.
+    pub async fn login_status(&self, token: &Token) -> Result<LoginStatus> {
+        let response = self
+            .request(Method::GET, "cli-logins/current")?
+            .bearer_auth(token.expose())
+            .send()
+            .await;
+        let response = match response {
+            Ok(response) if !is_transient(response.status()) => response,
+            _ => return Ok(LoginStatus::Waiting),
+        };
+
+        match response.status() {
+            StatusCode::ACCEPTED => Ok(LoginStatus::Waiting),
+            StatusCode::NOT_FOUND => Ok(LoginStatus::Gone),
+            _ => Ok(LoginStatus::Approved(check(response).await?.json().await?)),
+        }
+    }
+
+    /// Revokes an account's token. Returns `false` if the server didn't know it.
+    pub async fn revoke_token(&self, token: &Token) -> Result<bool> {
+        let response = self
+            .request(Method::DELETE, "tokens/current")?
+            .bearer_auth(token.expose())
+            .send()
+            .await
+            .context("could not reach the server")?;
+        if matches!(response.status(), StatusCode::UNAUTHORIZED | StatusCode::NOT_FOUND) {
+            return Ok(false);
+        }
+        check(response).await?;
+
+        Ok(true)
     }
 
     fn request(&self, method: Method, path: &str) -> Result<RequestBuilder> {
