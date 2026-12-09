@@ -9,11 +9,10 @@ import {
     Sealer,
 } from '../wasm/zeroshare_wasm';
 import { completeShare, createShare, deleteShare, showDropbox, signPart, type UploadedPart } from './api';
+import { Concurrency } from './concurrency';
 import type { Report, SendOptions } from './messages';
 import { isTransient, retryAfter, retrying, TransientError } from './retry';
 import { Source } from './source';
-
-const CONCURRENT_UPLOADS = 4;
 
 /** The server's limit, from crates/protocol. */
 const MAX_MANIFEST_LENGTH = 1024 * 1024;
@@ -89,7 +88,7 @@ interface Upload {
     signal: AbortSignal;
 }
 
-/** Encrypts parts in order, while uploading several of them at a time. */
+/** Encrypts parts in order, while uploading as many of them at a time as speeds things up. */
 async function upload(
     source: Source,
     sealer: Sealer,
@@ -106,15 +105,24 @@ async function upload(
     const sent = new Map<number, number>();
     const uploaded: UploadedPart[] = [];
     const active = new Set<Promise<void>>();
+    const concurrency = new Concurrency(partSize);
 
     const uploadPart = async (number: number, body: Uint8Array<ArrayBuffer>) => {
         // Retries send the same ciphertext. Encrypting again could reuse a nonce for different data.
-        const etag = await retrying(signal, async () =>
-            put(await signPart(id, owner, number, signal), body, signal, (bytes) => {
-                sent.set(number, bytes);
-                report({ type: 'progress', done: [...sent.values()].reduce((a, b) => a + b, 0), total: size });
-            }),
-        );
+        const etag = await retrying(signal, async () => {
+            try {
+                return await put(await signPart(id, owner, number, signal), body, signal, (bytes) => {
+                    sent.set(number, bytes);
+                    report({ type: 'progress', done: [...sent.values()].reduce((a, b) => a + b, 0), total: size });
+                });
+            } catch (error) {
+                if (error instanceof TransientError) {
+                    concurrency.struggled();
+                }
+                throw error;
+            }
+        });
+        concurrency.uploaded(body.length);
         uploaded.push({ number, etag });
     };
 
@@ -127,7 +135,8 @@ async function upload(
                 .catch((error: unknown) => failed.abort(error))
                 .finally(() => active.delete(task));
             active.add(task);
-            if (active.size >= CONCURRENT_UPLOADS) {
+            // The limit may have dropped by more than one.
+            while (active.size >= concurrency.limit) {
                 await Promise.race(active);
             }
         }

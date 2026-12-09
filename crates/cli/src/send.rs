@@ -1,6 +1,7 @@
 use std::io::Read;
 use std::path::PathBuf;
-use std::time::Duration;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result, bail, ensure};
 use base64::Engine;
@@ -17,10 +18,9 @@ use zeroshare_protocol::{CreateShare, CreatedShare, ENCRYPTED_CHUNK_SIZE, MAX_MA
 
 use crate::api::{Api, MAX_ATTEMPTS, is_transient, retry_delay};
 use crate::archive::Reader;
+use crate::concurrency::Concurrency;
 use crate::link::{DeleteLink, ShareLink};
 use crate::progress_bar;
-
-const CONCURRENT_UPLOADS: usize = 4;
 
 /// Long enough for the largest part on a slow connection.
 const PART_TIMEOUT: Duration = Duration::from_secs(30 * 60);
@@ -146,8 +146,10 @@ async fn upload(api: &Api, share: &CreatedShare, owner: &Token, mut encryptor: E
     let mut uploads = JoinSet::new();
     let mut parts = Vec::new();
     let mut number = 0;
+    let concurrency = Arc::new(Mutex::new(Concurrency::new(share.part_size, Instant::now())));
     while let Some(part) = encrypted.recv().await {
-        if uploads.len() == CONCURRENT_UPLOADS
+        // The limit may have dropped by more than one.
+        while uploads.len() >= concurrency.lock().expect("lock poisoned").limit()
             && let Some(uploaded) = uploads.join_next().await
         {
             parts.push(uploaded??);
@@ -160,6 +162,7 @@ async fn upload(api: &Api, share: &CreatedShare, owner: &Token, mut encryptor: E
             number,
             part,
             progress.clone(),
+            Arc::clone(&concurrency),
         ));
     }
     encrypting.await??;
@@ -180,6 +183,7 @@ async fn upload_part(
     number: u32,
     part: Bytes,
     progress: ProgressBar,
+    concurrency: Arc<Mutex<Concurrency>>,
 ) -> Result<UploadedPart> {
     let mut attempt = 1;
     loop {
@@ -200,6 +204,10 @@ async fn upload_part(
                     .to_str()?
                     .to_owned();
                 progress.inc(part.len() as u64);
+                concurrency
+                    .lock()
+                    .expect("lock poisoned")
+                    .uploaded(part.len() as u64, Instant::now());
                 return Ok(UploadedPart { number, etag });
             }
             Ok(response) if !is_transient(response.status()) => {
@@ -210,7 +218,10 @@ async fn upload_part(
                 // The URL is a credential, so keep it out of the message.
                 Err(error) => return Err(error.without_url()).context(format!("could not upload part {number}")),
             },
-            _ => tokio::time::sleep(retry_delay(attempt, result.as_ref().ok())).await,
+            _ => {
+                concurrency.lock().expect("lock poisoned").struggled(Instant::now());
+                tokio::time::sleep(retry_delay(attempt, result.as_ref().ok())).await;
+            }
         }
         attempt += 1;
     }

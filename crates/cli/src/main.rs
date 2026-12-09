@@ -2,6 +2,7 @@
 
 mod api;
 mod archive;
+mod concurrency;
 mod config;
 mod dropbox;
 mod link;
