@@ -4,7 +4,9 @@ use laravel::prelude::*;
 use serde_json::{Value, json};
 
 use crate::accounts;
+use crate::http::toast;
 use crate::locale;
+use crate::mail::AccountDeleted;
 use crate::models::{ApiToken, Dropbox, Share, ShareStatus, User, share_id};
 use crate::services::ObjectStore;
 
@@ -107,13 +109,17 @@ pub async fn show(Params(id): Params<u64>) -> laravel::Result<Page> {
     ))
 }
 
-/// Deletes an account with everything it sent. Admins stay until `admin:revoke`.
+/// Deletes an account with everything it sent, and emails its owner. Admins stay until `admin:revoke`.
 pub async fn destroy(Params(id): Params<u64>, store: Inject<ObjectStore>) -> laravel::Result<Redirect> {
     let user = User::find(id).await?.or_abort(404)?;
     laravel::abort_if(user.is_admin, 403)?;
+    let (to, email) = (laravel::mail::to(&user), AccountDeleted::new(&user));
     accounts::remove(user, &store).await?;
+    to.send_background(email)?;
 
-    Ok(Redirect::to("/admin/accounts").with("status", locale::text().admin_account_deleted))
+    toast::success(locale::text().admin_account_deleted)?;
+
+    Ok(Redirect::to("/admin/accounts"))
 }
 
 pub fn summary(user: &User) -> Value {

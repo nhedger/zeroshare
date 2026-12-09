@@ -6,6 +6,7 @@ use laravel::validation::invalid;
 use serde_json::{Value, json};
 
 use crate::accounts;
+use crate::http::toast;
 use crate::locale;
 use crate::models::{ApiToken, Dropbox, Share, User, share_id};
 use crate::services::ObjectStore;
@@ -87,7 +88,9 @@ pub async fn update(
         .filter(|name| !name.is_empty());
     update!(user { name }).await?;
 
-    Ok(Redirect::back().with("status", locale::text().name_saved))
+    toast::success(locale::text().name_saved)?;
+
+    Ok(Redirect::back())
 }
 
 /// Deletes the account with everything it sent, once its address is typed to confirm.
@@ -106,5 +109,7 @@ pub async fn destroy(
     inertia.clear_history();
     accounts::remove(user, &store).await?;
 
-    Ok(Redirect::to("/").with("status", locale::text().account_deleted))
+    toast::success(locale::text().account_deleted)?;
+
+    Ok(Redirect::to("/"))
 }

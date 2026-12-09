@@ -8,6 +8,7 @@ use zeroshare_protocol::Token;
 
 use crate::config::{Accounts, Limits, Shares};
 use crate::dropboxes;
+use crate::locale::Locale;
 use crate::models::{ApiToken, Dropbox, Share, User};
 use crate::services::ObjectStore;
 use crate::shares;
@@ -119,6 +120,16 @@ async fn account_for_pass(presented: &str) -> laravel::Result<Option<User>> {
     }
 
     User::find(pass.user_id).await
+}
+
+/// Remembers the language the account signs in with, for the emails an admin's actions send it.
+pub async fn remember_locale(user: &mut User) -> laravel::Result<()> {
+    let locale = Locale::current().code();
+    if user.locale.as_deref() != Some(locale) {
+        update!(user { locale }).await?;
+    }
+
+    Ok(())
 }
 
 /// Deletes an account with its shares, dropboxes, and tokens.

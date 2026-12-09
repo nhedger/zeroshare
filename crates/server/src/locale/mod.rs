@@ -155,6 +155,19 @@ pub struct Text {
     pub files_expiry: &'static str,
     pub files_frequency: &'static str,
 
+    /// `{site}`
+    pub suspended_subject: &'static str,
+    /// `{site}` and `{email}`
+    pub suspended_intro: &'static str,
+    pub suspended_kept: &'static str,
+    /// `{site}`
+    pub deleted_subject: &'static str,
+    /// `{site}` and `{email}`
+    pub deleted_intro: &'static str,
+    pub deleted_kept: &'static str,
+    /// `{email}`, the operator's
+    pub contact: &'static str,
+
     pub months: [&'static str; 12],
     /// `{day}`, `{month}`, `{year}` and `{time}`, in UTC.
     pub date_time: &'static str,

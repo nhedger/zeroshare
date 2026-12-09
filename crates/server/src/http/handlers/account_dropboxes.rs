@@ -1,6 +1,7 @@
 use laravel::prelude::*;
 
 use crate::dropboxes;
+use crate::http::toast;
 use crate::locale;
 use crate::models::{Dropbox, User, share_id};
 use crate::services::ObjectStore;
@@ -17,5 +18,7 @@ pub async fn destroy(
         .or_abort(404)?;
     dropboxes::remove(dropbox, &store).await?;
 
-    Ok(Redirect::back().with("status", locale::text().dropbox_deleted))
+    toast::success(locale::text().dropbox_deleted)?;
+
+    Ok(Redirect::back())
 }

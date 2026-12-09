@@ -37,6 +37,14 @@ pub const TEXT: Text = Text {
     files_expiry: "La casella di raccolta e tutto il suo contenuto verranno eliminati il {date}.",
     files_frequency: "Ricevi al massimo un’email all’ora per casella di raccolta. Se non hai creato una casella di raccolta, puoi ignorare questa email.",
 
+    suspended_subject: "Il tuo account {site} è sospeso",
+    suspended_intro: "Un amministratore di {site} ha sospeso il tuo account {email}. Non puoi più accedere, inviare file né creare dropbox, e i suoi token per la riga di comando smettono di funzionare.",
+    suspended_kept: "Ciò che hai già inviato resta disponibile fino alla scadenza.",
+    deleted_subject: "Il tuo account {site} è stato eliminato",
+    deleted_intro: "Un amministratore di {site} ha eliminato il tuo account {email}, con tutto ciò che ha inviato, le sue dropbox e il loro contenuto, e i suoi token per la riga di comando.",
+    deleted_kept: "I file già scaricati non sono interessati. Se accedi di nuovo con questo indirizzo, inizi un account nuovo e vuoto.",
+    contact: "Se pensi che sia un errore, scrivi a {email}.",
+
     months: [
         "gennaio",
         "febbraio",

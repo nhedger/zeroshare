@@ -30,8 +30,9 @@ impl inertia::Middleware for HandleInertiaRequests {
             history => user.is_some() || !accounts.locks_out_guests(&config),
             brand => config.section::<Brand>().props(),
             locale => Locale::current().code(),
+            // For the inline styles and scripts Flux adds, such as its toasts.
+            cspNonce => laravel::view::csp_nonce(),
             user => user.map(|user| json!({ "name": user.name, "email": user.email, "avatar": user.avatar_url(), "isAdmin": user.is_admin })),
-            status => request.session()?.get::<String>("status"),
         })
     }
 }

@@ -37,6 +37,14 @@ pub const TEXT: Text = Text {
     files_expiry: "The dropbox and everything in it are deleted on {date}.",
     files_frequency: "You get at most one email an hour per dropbox. If you didn't create a dropbox, you can ignore this email.",
 
+    suspended_subject: "Your {site} account is suspended",
+    suspended_intro: "An administrator of {site} suspended your account {email}. You can no longer sign in, send files or create dropboxes with it, and its command-line tokens stop working.",
+    suspended_kept: "What you already sent stays available until it expires.",
+    deleted_subject: "Your {site} account was deleted",
+    deleted_intro: "An administrator of {site} deleted your account {email}, with everything it sent, its dropboxes and what was in them, and its command-line tokens.",
+    deleted_kept: "Files that people already downloaded aren’t affected. If you sign in again with this address, you start a new, empty account.",
+    contact: "If you think this is a mistake, write to {email}.",
+
     months: [
         "January",
         "February",

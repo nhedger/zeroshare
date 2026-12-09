@@ -1,12 +1,17 @@
+use app::mail::{AccountDeleted, AccountSuspended};
 use app::models::{ApiToken, User};
 
-use laravel::model::create;
+use laravel::mail;
+use laravel::model::{create, update};
 use laravel::testing::prelude::*;
 use zeroshare_protocol::Token;
 
 fn admin_app() -> Application {
     app::testing::configure()
-        .with_envs([("ZEROSHARE_EMAIL_LINKS", "true")])
+        .with_envs([
+            ("ZEROSHARE_EMAIL_LINKS", "true"),
+            ("ZEROSHARE_CONTACT_EMAIL", "abuse@example.com"),
+        ])
         .create()
 }
 
@@ -118,7 +123,14 @@ async fn suspended_accounts_are_signed_out_and_cannot_send_until_the_suspension_
     let token = api_token(&someone).await;
     let suspension = format!("/admin/accounts/{}/suspension", someone.id);
 
-    app.post(&suspension).acting_as(&admin).await.assert_redirect();
+    let suspending = app.post(&suspension).acting_as(&admin).await;
+    suspending.assert_redirect();
+    app.get(format!("/admin/accounts/{}", someone.id))
+        .acting_as(&admin)
+        .with_cookies_from(&suspending)
+        .await
+        .assert_inertia()
+        .flash("flux:toast.variant", "success");
     let suspended = User::find_or_fail(someone.id).await.unwrap();
     assert!(suspended.suspended_at.is_some());
 
@@ -132,7 +144,14 @@ async fn suspended_accounts_are_signed_out_and_cannot_send_until_the_suspension_
         .await
         .assert_redirect_to("/login");
 
-    app.delete(&suspension).acting_as(&admin).await.assert_redirect();
+    let lifted = app.delete(&suspension).acting_as(&admin).await;
+    lifted.assert_redirect();
+    app.get(format!("/admin/accounts/{}", someone.id))
+        .acting_as(&admin)
+        .with_cookies_from(&lifted)
+        .await
+        .assert_inertia()
+        .flash("flux:toast.variant", "success");
     app.post("/api/shares")
         .token(token.expose())
         .json(new_share())
@@ -185,4 +204,28 @@ async fn the_admin_command_makes_an_account_an_admin_or_creates_one(app: Applica
         .assert_successful();
     assert!(!User::find_or_fail(someone.id).await.unwrap().is_admin);
     app.command("admin:revoke nobody@example.com").await.assert_failed();
+}
+
+#[laravel::test(app = admin_app)]
+async fn owners_hear_in_their_language_when_their_account_is_suspended_or_deleted(app: Application) {
+    let mail = mail::fake();
+    let admin = account("admin@example.com", true).await;
+    let mut someone = account("someone@example.com", false).await;
+    update!(someone { locale: "fr" }).await.unwrap();
+
+    let suspension = format!("/admin/accounts/{}/suspension", someone.id);
+    app.post(&suspension).acting_as(&admin).await.assert_redirect();
+    app.post(&suspension).acting_as(&admin).await.assert_redirect();
+    mail.assert_sent_times::<AccountSuspended>(1);
+    mail.assert_sent_where::<AccountSuspended>(|email| {
+        email.subject() == "Votre compte zeroshare est suspendu"
+            && email.mailable().contact.as_deref()
+                == Some("Si vous pensez qu’il s’agit d’une erreur, écrivez à abuse@example.com.")
+    });
+
+    app.delete(format!("/admin/accounts/{}", someone.id))
+        .acting_as(&admin)
+        .await
+        .assert_redirect_to("/admin/accounts");
+    mail.assert_sent_where::<AccountDeleted>(|email| email.subject() == "Votre compte zeroshare a été supprimé");
 }

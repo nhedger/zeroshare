@@ -1,5 +1,6 @@
 use laravel::prelude::*;
 
+use crate::http::toast;
 use crate::locale;
 use crate::models::{Share, User, share_id};
 use crate::services::ObjectStore;
@@ -17,5 +18,7 @@ pub async fn destroy(
         .or_abort(404)?;
     shares::remove(share, &store).await?;
 
-    Ok(Redirect::back().with("status", locale::text().share_deleted))
+    toast::success(locale::text().share_deleted)?;
+
+    Ok(Redirect::back())
 }

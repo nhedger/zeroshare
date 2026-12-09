@@ -23,7 +23,7 @@ void startI18n(firstProps.locale, [initReactI18next]).then(() =>
         title: (title) => (title ? `${title} · ${siteName}` : siteName),
         // Its styles are injected inline, which the content security policy blocks.
         progress: false,
-        withApp: (app) => <FluxProvider toast={false}>{app}</FluxProvider>,
+        withApp: (app) => <FluxProvider>{app}</FluxProvider>,
     }),
 );
 

@@ -340,12 +340,18 @@ async fn a_provider_can_require_a_claim_such_as_a_group(app: Application) {
         .verified_email("taylor@example.com")
         .raw(serde_json::json!({ "groups": ["staff"] }));
     let _social = social::fake().with("oidc-1", outsider);
-    app.get("/auth/oidc-1/callback")
+    let refused = app.get("/auth/oidc-1/callback").await;
+    refused.assert_redirect_to("/login");
+    app.get("/login")
+        .with_cookies_from(&refused)
         .await
-        .assert_redirect_to("/login")
-        .assert_session_has(
-            "status",
-            "Your Okta account isn't allowed to sign in here. Ask this server's operator if you think it should be.",
+        .assert_inertia()
+        .flash(
+            "flux:toast",
+            json!({
+                "text": "Your Okta account isn't allowed to sign in here. Ask this server's operator if you think it should be.",
+                "variant": "danger",
+            }),
         );
     app.assert_database_missing("users", json!({ "email": "taylor@example.com" }))
         .await;

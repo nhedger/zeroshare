@@ -16,6 +16,10 @@ pub struct Accounts {
     #[env("ZEROSHARE_REQUIRE_ACCOUNT", default = false)]
     pub required: bool,
 
+    /// Where people can write to the operator, which emails about suspended or deleted accounts give.
+    #[env("ZEROSHARE_CONTACT_EMAIL")]
+    pub contact_email: Option<String>,
+
     /// Whether people may sign in with a link or code sent to their email address. The first
     /// sign-in creates their account.
     #[env("ZEROSHARE_EMAIL_LINKS", default = false)]
@@ -171,6 +175,7 @@ mod tests {
     fn allowing(list: &str) -> Accounts {
         Accounts {
             required: false,
+            contact_email: None,
             email_links: true,
             google: false,
             github: false,

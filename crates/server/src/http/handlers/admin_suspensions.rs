@@ -1,10 +1,12 @@
 use laravel::model::update;
 use laravel::prelude::*;
 
+use crate::http::toast;
 use crate::locale;
+use crate::mail::AccountSuspended;
 use crate::models::User;
 
-/// Suspends an account: it's signed out, and can't sign in or send until an admin lifts it.
+/// Suspends an account and emails its owner: it's signed out, and can't sign in or send until an admin lifts it.
 /// What it already sent stays available until it expires.
 pub async fn store(Params(id): Params<u64>) -> laravel::Result<Redirect> {
     let mut user = User::find(id).await?.or_abort(404)?;
@@ -14,9 +16,12 @@ pub async fn store(Params(id): Params<u64>) -> laravel::Result<Redirect> {
             suspended_at: laravel::now()
         })
         .await?;
+        laravel::mail::to(&user).send_background(AccountSuspended::new(&user))?;
     }
 
-    Ok(Redirect::back().with("status", locale::text().admin_account_suspended))
+    toast::success(locale::text().admin_account_suspended)?;
+
+    Ok(Redirect::back())
 }
 
 pub async fn destroy(Params(id): Params<u64>) -> laravel::Result<Redirect> {
@@ -26,5 +31,7 @@ pub async fn destroy(Params(id): Params<u64>) -> laravel::Result<Redirect> {
     })
     .await?;
 
-    Ok(Redirect::back().with("status", locale::text().admin_account_restored))
+    toast::success(locale::text().admin_account_restored)?;
+
+    Ok(Redirect::back())
 }

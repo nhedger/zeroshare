@@ -1,8 +1,8 @@
 use laravel::mail::Mailable;
 
-use crate::config::Brand;
-use crate::locale::Locale;
-use crate::models::Dropbox;
+use crate::config::{Accounts, Brand};
+use crate::locale::{Locale, Text};
+use crate::models::{Dropbox, User};
 
 /// Tells a dropbox's owner that something arrived, without saying what or linking to it:
 /// only the owner's own link can open the dropbox. It's in the language the owner used to create
@@ -64,6 +64,72 @@ impl SignInLink {
             ignore: text.sign_in_ignore.to_owned(),
         }
     }
+}
+
+/// Tells someone that an admin suspended their account, in the language they last signed in with.
+#[derive(Mailable)]
+#[mail(subject = "{subject}")]
+pub struct AccountSuspended {
+    pub subject: String,
+    pub intro: String,
+    pub kept: String,
+    pub contact: Option<String>,
+}
+
+impl AccountSuspended {
+    pub fn new(user: &User) -> Self {
+        let text = user_locale(user).text();
+        let site = site_name();
+
+        Self {
+            subject: text.suspended_subject.replace("{site}", &site),
+            intro: text
+                .suspended_intro
+                .replace("{site}", &site)
+                .replace("{email}", &user.email),
+            kept: text.suspended_kept.to_owned(),
+            contact: contact(text),
+        }
+    }
+}
+
+/// Tells someone that an admin deleted their account, in the language they last signed in with.
+#[derive(Mailable)]
+#[mail(subject = "{subject}")]
+pub struct AccountDeleted {
+    pub subject: String,
+    pub intro: String,
+    pub kept: String,
+    pub contact: Option<String>,
+}
+
+impl AccountDeleted {
+    pub fn new(user: &User) -> Self {
+        let text = user_locale(user).text();
+        let site = site_name();
+
+        Self {
+            subject: text.deleted_subject.replace("{site}", &site),
+            intro: text
+                .deleted_intro
+                .replace("{site}", &site)
+                .replace("{email}", &user.email),
+            kept: text.deleted_kept.to_owned(),
+            contact: contact(text),
+        }
+    }
+}
+
+fn user_locale(user: &User) -> Locale {
+    user.locale.as_deref().and_then(Locale::from_code).unwrap_or_default()
+}
+
+/// Where to write to the operator, if they gave an address.
+fn contact(text: &Text) -> Option<String> {
+    let config = laravel::config();
+    let email = config.section::<Accounts>().contact_email.clone()?;
+
+    Some(text.contact.replace("{email}", &email))
 }
 
 /// The operator's brand name, or zeroshare.

@@ -37,6 +37,14 @@ pub const TEXT: Text = Text {
     files_expiry: "La boîte de dépôt et tout son contenu seront supprimés le {date}.",
     files_frequency: "Vous recevez au plus un e-mail par heure et par boîte de dépôt. Si vous n’avez pas créé de boîte de dépôt, ignorez cet e-mail.",
 
+    suspended_subject: "Votre compte {site} est suspendu",
+    suspended_intro: "Un administrateur de {site} a suspendu votre compte {email}. Vous ne pouvez plus vous y connecter, envoyer de fichiers ni créer de boîtes de dépôt, et ses jetons pour la ligne de commande cessent de fonctionner.",
+    suspended_kept: "Ce que vous avez déjà envoyé reste disponible jusqu’à son expiration.",
+    deleted_subject: "Votre compte {site} a été supprimé",
+    deleted_intro: "Un administrateur de {site} a supprimé votre compte {email}, avec tout ce qu’il a envoyé, ses boîtes de dépôt et leur contenu, et ses jetons pour la ligne de commande.",
+    deleted_kept: "Les fichiers déjà téléchargés ne sont pas concernés. Si vous vous reconnectez avec cette adresse, vous démarrez un nouveau compte, vide.",
+    contact: "Si vous pensez qu’il s’agit d’une erreur, écrivez à {email}.",
+
     months: [
         "janvier",
         "février",

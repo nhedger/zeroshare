@@ -3,6 +3,7 @@ use laravel::http::{Next, middleware};
 use laravel::prelude::*;
 
 use crate::config::Accounts;
+use crate::http::toast;
 use crate::locale;
 use crate::models::User;
 
@@ -39,9 +40,8 @@ pub async fn signed_in_if_required(request: Request, next: Next) -> laravel::Res
 pub async fn not_suspended(auth: Auth<User>, request: Request, next: Next) -> laravel::Result<Response> {
     if auth.user().await?.is_some_and(|user| user.suspended_at.is_some()) {
         auth.logout().await?;
-        return Ok(Redirect::to("/login")
-            .with("status", locale::text().account_suspended)
-            .into_response());
+        toast::error(locale::text().account_suspended)?;
+        return Ok(Redirect::to("/login").into_response());
     }
 
     Ok(next.run(request).await)

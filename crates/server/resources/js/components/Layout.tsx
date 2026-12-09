@@ -1,4 +1,4 @@
-import { Avatar, Button, Callout, Dropdown, Heading, Link, Navbar, Text } from '@fluxui-dev/react';
+import { Avatar, Button, Dropdown, Heading, Link, Navbar, Text } from '@fluxui-dev/react';
 import {
     ArrowRightStartOnRectangleIcon,
     Bars3Icon,
@@ -31,7 +31,7 @@ export function Layout({
     children?: ReactNode;
 }) {
     const { t } = useTranslation();
-    const { accounts, brand, history, user, status } = useShared();
+    const { accounts, brand, history, user } = useShared();
     const path = usePage().url.split(/[?#]/)[0];
 
     return (
@@ -182,11 +182,6 @@ export function Layout({
                         : 'flex-1 py-10 sm:py-16'
                 }
             >
-                {status && (
-                    <Callout variant="success" className="mb-8" role="status">
-                        {status}
-                    </Callout>
-                )}
                 <Heading level={1} size="2xl" className={narrow ? 'text-center text-balance' : 'text-balance'}>
                     {title}
                 </Heading>
@@ -198,9 +193,15 @@ export function Layout({
                 <div className="mt-8 space-y-6">{children}</div>
             </main>
             <footer className="flex flex-col items-center gap-3 pt-6 text-xs text-zinc-500 sm:flex-row sm:justify-between dark:text-zinc-400">
-                <p className="inline-flex items-center gap-1">
-                    <Trans i18nKey="layout.poweredBy" components={{ brand: <PoweredBy /> }} />
-                </p>
+                <div className="flex items-center gap-3">
+                    <p className="inline-flex items-center gap-1">
+                        <Trans i18nKey="layout.poweredBy" components={{ brand: <PoweredBy /> }} />
+                    </p>
+                    <span aria-hidden="true">·</span>
+                    <p className="inline-flex items-center gap-1.5">
+                        <Trans i18nKey="layout.madeIn" components={{ flag: <SwissFlag /> }} />
+                    </p>
+                </div>
                 <div className="flex items-center gap-4">
                     <nav aria-label={t('layout.legal')} className="flex items-center gap-4">
                         <a href="/privacy" className={FOOTER_LINK} {...visitOnPress('/privacy')}>
@@ -222,6 +223,19 @@ function PoweredBy({ children }: { children?: ReactNode }) {
         <>
             <LockClosedIcon variant="micro" className="size-3 text-accent" />
             <span className="font-semibold text-zinc-700 dark:text-zinc-300">{children}</span>
+        </>
+    );
+}
+
+/** The Swiss flag, with the country's name for screen readers. */
+function SwissFlag({ children }: { children?: ReactNode }) {
+    return (
+        <>
+            <svg viewBox="0 0 32 32" aria-hidden="true" className="size-3.5 rounded-[2px]">
+                <rect width="32" height="32" fill="#DA291C" />
+                <path d="M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z" fill="#fff" />
+            </svg>
+            <span className="sr-only">{children}</span>
         </>
     );
 }

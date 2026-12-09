@@ -3,6 +3,7 @@ use laravel::model::create;
 use laravel::prelude::*;
 use zeroshare_protocol::Token;
 
+use crate::http::toast;
 use crate::locale;
 use crate::models::{ApiToken, User};
 
@@ -37,5 +38,7 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, Params(id): Param
         .await?;
     laravel::abort_if(deleted == 0, 404)?;
 
-    Ok(Redirect::back().with("status", locale::text().token_revoked))
+    toast::success(locale::text().token_revoked)?;
+
+    Ok(Redirect::back())
 }

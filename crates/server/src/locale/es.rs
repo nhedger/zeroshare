@@ -37,6 +37,14 @@ pub const TEXT: Text = Text {
     files_expiry: "El buzón y todo su contenido se eliminarán el {date}.",
     files_frequency: "Recibes como máximo un correo por hora y buzón. Si no has creado ningún buzón, puedes ignorar este correo.",
 
+    suspended_subject: "Tu cuenta de {site} está suspendida",
+    suspended_intro: "Un administrador de {site} ha suspendido tu cuenta {email}. Ya no puedes iniciar sesión con ella, enviar archivos ni crear buzones, y sus tokens para la línea de comandos dejan de funcionar.",
+    suspended_kept: "Lo que ya enviaste sigue disponible hasta que caduque.",
+    deleted_subject: "Tu cuenta de {site} se ha eliminado",
+    deleted_intro: "Un administrador de {site} ha eliminado tu cuenta {email}, con todo lo que envió, sus buzones y su contenido, y sus tokens para la línea de comandos.",
+    deleted_kept: "Los archivos que ya se descargaron no se ven afectados. Si vuelves a iniciar sesión con esta dirección, empiezas una cuenta nueva y vacía.",
+    contact: "Si crees que es un error, escribe a {email}.",
+
     months: [
         "enero",
         "febrero",

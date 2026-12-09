@@ -4,7 +4,9 @@ use laravel::model::{create, update};
 use laravel::prelude::*;
 
 use super::{sessions, share_pages};
+use crate::accounts;
 use crate::config::Accounts;
+use crate::http::toast;
 use crate::locale;
 use crate::models::User;
 
@@ -33,11 +35,16 @@ pub async fn show(Params(provider): Params<Provider>, auth: Auth<User>) -> larav
     let config = laravel::config();
     let mut user = match find_or_create_user(&profile, config.section::<Accounts>()).await? {
         Ok(user) => user,
-        Err(refusal) => return Ok(redirect!(sessions::create).with("status", refusal)),
+        Err(refusal) => {
+            toast::error(&refusal)?;
+            return Ok(redirect!(sessions::create));
+        }
     };
     if user.suspended_at.is_some() {
-        return Ok(redirect!(sessions::create).with("status", locale::text().account_suspended));
+        toast::error(locale::text().account_suspended)?;
+        return Ok(redirect!(sessions::create));
     }
+    accounts::remember_locale(&mut user).await?;
     if user.picture != profile.avatar {
         update!(user {
             picture: &profile.avatar

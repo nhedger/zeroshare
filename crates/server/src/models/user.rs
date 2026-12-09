@@ -29,6 +29,8 @@ pub struct User {
     pub is_admin: bool,
     /// When an admin suspended the account, which then can't sign in or send.
     pub suspended_at: Option<Timestamp>,
+    /// The language the account last signed in with, for emails about it.
+    pub locale: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }

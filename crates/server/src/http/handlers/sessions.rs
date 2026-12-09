@@ -6,7 +6,9 @@ use laravel::rate_limit::{self, Limit};
 use laravel::validation::invalid;
 
 use super::{share_pages, sign_in_codes, sign_in_links};
+use crate::accounts;
 use crate::config::Accounts;
+use crate::http::toast;
 use crate::locale;
 use crate::models::User;
 use crate::sign_in;
@@ -74,13 +76,16 @@ pub async fn store(session: Session, Valid(form): Valid<SignInRequest>) -> larav
 pub async fn finish(auth: &Auth<User>, session: &Session, email: &str) -> laravel::Result<Redirect> {
     let config = laravel::config();
     if !config.section::<Accounts>().allows(email) {
-        return Ok(redirect!(create).with("status", locale::text().address_no_longer_allowed));
+        toast::error(locale::text().address_no_longer_allowed)?;
+        return Ok(redirect!(create));
     }
 
-    let user = sign_in::account(email).await?;
+    let mut user = sign_in::account(email).await?;
     if user.suspended_at.is_some() {
-        return Ok(redirect!(create).with("status", locale::text().account_suspended));
+        toast::error(locale::text().account_suspended)?;
+        return Ok(redirect!(create));
     }
+    accounts::remember_locale(&mut user).await?;
     auth.login(&user).remember(true).await?;
     session.forget(PENDING_EMAIL);
 

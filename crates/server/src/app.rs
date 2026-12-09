@@ -5,6 +5,7 @@ use laravel::{Application, inertia, model};
 
 use crate::config::{Accounts, Brand, GITLAB, INFOMANIAK, OIDC_IDS, oidc_providers};
 use crate::http::middleware::{HandleInertiaRequests, content_security_policy, set_locale};
+use crate::http::toast;
 use crate::locale;
 use crate::models::User;
 use crate::oidc::OpenIdConnect;
@@ -50,10 +51,10 @@ pub fn configure() -> ApplicationBuilder {
         .with_errors(|errors, _| {
             // A form left open past its session would otherwise show a bare error page...
             errors.render(|_: &TokenMismatch, request, _| {
-                request
-                    .header("X-Inertia")
-                    .is_some()
-                    .then(|| Redirect::back().status(303).with("status", locale::text().page_expired))
+                request.header("X-Inertia").is_some().then(|| {
+                    let _ = toast::error(locale::text().page_expired);
+                    Redirect::back().status(303)
+                })
             });
         })
         .with_routing(|routing, _| {

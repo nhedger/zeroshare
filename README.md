@@ -127,6 +127,7 @@ Beyond Laravel's own settings, the server reads:
 | `ZEROSHARE_REQUIRE_ACCOUNT` | `false` | Whether sending and creating dropboxes needs an account or the upload token. Downloading and sending to a dropbox never do. |
 | `ZEROSHARE_EMAIL_LINKS` | `false` | Whether people may sign in with a link or code sent to their email address. The first sign-in creates the account. Needs mail, below. |
 | `ZEROSHARE_ALLOWED_EMAILS` | anyone | The addresses and domains that may have an account, separated by commas, such as `example.com, *.example.com, someone@example.org`. `*.` matches any subdomain, but not the domain itself. |
+| `ZEROSHARE_CONTACT_EMAIL` | none | Where people can write to you. The emails sent when an admin suspends or deletes an account give it. |
 | `GOOGLE_ENABLED`, `GITHUB_ENABLED`, `MICROSOFT_ENABLED`, `GITLAB_ENABLED`, `INFOMANIAK_ENABLED` | `false` | Whether to offer signing in with each provider, once its `_CLIENT_ID` and `_CLIENT_SECRET` are set. |
 | `GOOGLE_*`, `GITHUB_*`, `MICROSOFT_*`, `INFOMANIAK_*` | | Each provider's `_CLIENT_ID` and `_CLIENT_SECRET`. The callback URL is `/auth/{provider}/callback`. `MICROSOFT_TENANT` is `common` (any Microsoft account, the default), `organizations`, `consumers`, or one organization's tenant ID. |
 | `GITLAB_URL` | `https://gitlab.com` | Your own GitLab server, if you sign in with one. |

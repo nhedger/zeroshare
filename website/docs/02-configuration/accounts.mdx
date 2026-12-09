@@ -11,6 +11,7 @@ By default, anyone who can reach the server can send files and create dropboxes.
 | `ZEROSHARE_REQUIRE_ACCOUNT` | `false` | Whether sending and creating dropboxes needs an account or the upload token. |
 | `ZEROSHARE_EMAIL_LINKS` | `false` | Whether people may sign in with a link or code sent to their email address. The first sign-in creates the account. Needs [mail](/configuration/storage-and-limits#mail). |
 | `ZEROSHARE_ALLOWED_EMAILS` | anyone | The addresses and domains that may have an account, separated by commas. |
+| `ZEROSHARE_CONTACT_EMAIL` | none | Where people can write to you. The emails sent when an admin suspends or deletes an account give it. |
 
 :::warning
 Without `ZEROSHARE_UPLOAD_TOKEN`, and without `ZEROSHARE_REQUIRE_ACCOUNT`, anyone who can reach the server can upload.
@@ -48,7 +49,7 @@ ZEROSHARE_ALLOWED_EMAILS="example.com, *.example.com, someone@example.org"
 
 ### Admins
 
-Admins get an **Admin** item in their account menu, which opens `/admin`: how many accounts there are, what's stored now, and what was sent in the last week, then every account with what it has now, its shares, dropboxes and tokens. Admins can suspend an account, which signs it out and stops it signing in or sending until they lift the suspension, or delete it with everything it sent. Like everyone else, they can't open any files.
+Admins get an **Admin** item in their account menu, which opens `/admin`: how many accounts there are, what's stored now, and what was sent in the last week, then every account with what it has now, its shares, dropboxes and tokens. Admins can suspend an account, which signs it out and stops it signing in or sending until they lift the suspension, or delete it with everything it sent. Either way, its owner gets an email in the language they last signed in with, which gives `ZEROSHARE_CONTACT_EMAIL` if you set it. Like everyone else, they can't open any files.
 
 Nothing in the web pages makes someone an admin. Run this on the server, with the person's address:
 

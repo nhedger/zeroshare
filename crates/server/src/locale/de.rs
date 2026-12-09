@@ -37,6 +37,14 @@ pub const TEXT: Text = Text {
     files_expiry: "Die Dropbox und ihr gesamter Inhalt werden am {date} gelöscht.",
     files_frequency: "Sie erhalten höchstens eine E-Mail pro Stunde und Dropbox. Wenn Sie keine Dropbox erstellt haben, können Sie diese E-Mail ignorieren.",
 
+    suspended_subject: "Ihr {site}-Konto ist gesperrt",
+    suspended_intro: "Ein Administrator von {site} hat Ihr Konto {email} gesperrt. Sie können sich damit nicht mehr anmelden, keine Dateien senden und keine Dropboxen erstellen, und seine Tokens für die Befehlszeile funktionieren nicht mehr.",
+    suspended_kept: "Was Sie bereits gesendet haben, bleibt bis zum Ablauf verfügbar.",
+    deleted_subject: "Ihr {site}-Konto wurde gelöscht",
+    deleted_intro: "Ein Administrator von {site} hat Ihr Konto {email} gelöscht, mit allem, was es gesendet hat, seinen Dropboxen samt Inhalt und seinen Tokens für die Befehlszeile.",
+    deleted_kept: "Dateien, die bereits heruntergeladen wurden, sind nicht betroffen. Wenn Sie sich mit dieser Adresse wieder anmelden, beginnen Sie mit einem neuen, leeren Konto.",
+    contact: "Wenn Sie das für einen Fehler halten, schreiben Sie an {email}.",
+
     months: [
         "Januar",
         "Februar",

@@ -1,0 +1,8 @@
+{% extends "laravel::mail.message" %}
+
+{% block content %}
+    <h1>{{ subject }}</h1>
+    <p>{{ intro }}</p>
+    <p>{{ kept }}</p>
+    {% if contact %}<p>{{ contact }}</p>{% endif %}
+{% endblock %}
