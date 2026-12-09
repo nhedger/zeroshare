@@ -45,3 +45,15 @@ ZEROSHARE_ALLOWED_EMAILS="example.com, *.example.com, someone@example.org"
 ```
 
 `*.` matches any subdomain, but not the domain itself. Empty allows everyone. An account whose address is no longer allowed can't send.
+
+### Admins
+
+Admins get an **Admin** item in their account menu, which opens `/admin`: how many accounts there are, what's stored now, and what was sent in the last week, then every account with what it has now, its shares, dropboxes and tokens. Admins can suspend an account, which signs it out and stops it signing in or sending until they lift the suspension, or delete it with everything it sent. Like everyone else, they can't open any files.
+
+Nothing in the web pages makes someone an admin. Run this on the server, with the person's address:
+
+```bash
+zeroshare-server admin:grant someone@example.com
+```
+
+If nobody has signed in with that address yet, it creates the account, which starts when they first sign in, by email or with a provider that confirms the address. `admin:revoke` takes it back. Admins can't suspend or delete each other: revoke first.

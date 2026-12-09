@@ -24,6 +24,11 @@ pub struct User {
     /// The picture from the provider the account last signed in with.
     #[serde(skip)]
     pub picture: Option<String>,
+    /// Opens the admin pages. Only the `admin:grant` command grants it.
+    #[default]
+    pub is_admin: bool,
+    /// When an admin suspended the account, which then can't sign in or send.
+    pub suspended_at: Option<Timestamp>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }

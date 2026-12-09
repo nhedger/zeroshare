@@ -35,6 +35,9 @@ pub async fn show(Params(provider): Params<Provider>, auth: Auth<User>) -> larav
         Ok(user) => user,
         Err(refusal) => return Ok(redirect!(sessions::create).with("status", refusal)),
     };
+    if user.suspended_at.is_some() {
+        return Ok(redirect!(sessions::create).with("status", locale::text().account_suspended));
+    }
     if user.picture != profile.avatar {
         update!(user {
             picture: &profile.avatar

@@ -37,7 +37,8 @@
         "menu": "Menu",
         "privacy": "Privacy",
         "terms": "Terms",
-        "legal": "Legal"
+        "legal": "Legal",
+        "admin": "Admin"
     },
     "copy": {
         "copied": "Copied",
@@ -378,5 +379,73 @@
     "legal": {
         "privacy": "Privacy policy",
         "terms": "Terms of use"
+    },
+    "admin": {
+        "title": "Admin",
+        "overview": "Overview",
+        "accounts": "Accounts",
+        "sections": "Admin sections",
+        "stats": {
+            "accountsTitle": "Accounts",
+            "total": "Accounts",
+            "verified": "Confirmed addresses",
+            "suspended": "Suspended",
+            "newThisWeek": "New in the last 7 days",
+            "tokens": "Command-line tokens",
+            "storageTitle": "Stored now",
+            "liveShares": "Shares that can be downloaded",
+            "liveBytes": "Their size",
+            "storedBytes": "In the bucket",
+            "storedBytesHint": "Includes expired shares and unfinished uploads until the hourly clean-up",
+            "uploading": "Uploads in progress",
+            "liveDropboxes": "Open dropboxes",
+            "activityTitle": "Last 7 days",
+            "sharesToday": "Shares in the last 24 hours",
+            "sharesThisWeek": "Shares",
+            "byAccountsThisWeek": "Sent by accounts",
+            "toDropboxesThisWeek": "Sent to dropboxes",
+            "bytesThisWeek": "Sent in all"
+        },
+        "list": {
+            "intro_one": "{{n}} account",
+            "intro_other": "{{n}} accounts",
+            "search": "Search by address or name",
+            "searchButton": "Search",
+            "empty": "No accounts match.",
+            "clear": "Show all",
+            "account": "Account",
+            "signIn": "Signs in with",
+            "created": "Created"
+        },
+        "badges": {
+            "admin": "Admin",
+            "suspended": "Suspended",
+            "unverified": "Unconfirmed"
+        },
+        "emailSignIn": "Email",
+        "account": {
+            "back": "All accounts",
+            "details": "Signs in with {{provider}}. Created {{created}}.",
+            "suspendedSince": "Suspended since {{date}}. It can’t sign in or send, and what it already sent stays available until it expires.",
+            "adminNote": "Admins can’t be suspended or deleted here. Run admin:revoke on the server first.",
+            "suspend": "Suspend",
+            "confirmSuspend": "Suspend {{email}}? It’s signed out, and can’t sign in or send until you lift the suspension.",
+            "restore": "Lift suspension",
+            "delete": "Delete account",
+            "confirmDelete": "Delete {{email}} with everything it sent and its dropboxes? This can’t be undone.",
+            "shares": "Shares that can be downloaded",
+            "dropboxes": "Open dropboxes",
+            "tokens": "Command-line tokens",
+            "none": "None.",
+            "untitled": "Untitled",
+            "size": "Size",
+            "downloads": "Downloads",
+            "uploads": "Uploads",
+            "expires": "Expires",
+            "lastUsed": "Last used",
+            "never": "Never",
+            "toDropbox": "To a dropbox",
+            "notifies": "Emails its owner"
+        }
     }
 }

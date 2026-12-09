@@ -38,7 +38,8 @@
         "menu": "Menu",
         "privacy": "Confidentialité",
         "terms": "Conditions",
-        "legal": "Mentions légales"
+        "legal": "Mentions légales",
+        "admin": "Administration"
     },
     "copy": {
         "copied": "Copié",
@@ -391,5 +392,73 @@
     "legal": {
         "privacy": "Politique de confidentialité",
         "terms": "Conditions d’utilisation"
+    },
+    "admin": {
+        "title": "Administration",
+        "overview": "Vue d’ensemble",
+        "accounts": "Comptes",
+        "sections": "Sections d’administration",
+        "stats": {
+            "accountsTitle": "Comptes",
+            "total": "Comptes",
+            "verified": "Adresses confirmées",
+            "suspended": "Suspendus",
+            "newThisWeek": "Nouveaux ces 7 derniers jours",
+            "tokens": "Jetons pour la ligne de commande",
+            "storageTitle": "Stocké actuellement",
+            "liveShares": "Partages téléchargeables",
+            "liveBytes": "Leur taille",
+            "storedBytes": "Dans le bucket",
+            "storedBytesHint": "Comprend les partages expirés et les envois inachevés jusqu’au nettoyage horaire",
+            "uploading": "Envois en cours",
+            "liveDropboxes": "Boîtes de dépôt ouvertes",
+            "activityTitle": "7 derniers jours",
+            "sharesToday": "Partages des dernières 24 heures",
+            "sharesThisWeek": "Partages",
+            "byAccountsThisWeek": "Envoyés par des comptes",
+            "toDropboxesThisWeek": "Envoyés vers des boîtes de dépôt",
+            "bytesThisWeek": "Envoyé au total"
+        },
+        "list": {
+            "intro_one": "{{n}} compte",
+            "intro_other": "{{n}} comptes",
+            "search": "Rechercher par adresse ou nom",
+            "searchButton": "Rechercher",
+            "empty": "Aucun compte ne correspond.",
+            "clear": "Tout afficher",
+            "account": "Compte",
+            "signIn": "Se connecte avec",
+            "created": "Créé"
+        },
+        "badges": {
+            "admin": "Admin",
+            "suspended": "Suspendu",
+            "unverified": "Non confirmé"
+        },
+        "emailSignIn": "E-mail",
+        "account": {
+            "back": "Tous les comptes",
+            "details": "Se connecte avec {{provider}}. Créé le {{created}}.",
+            "suspendedSince": "Suspendu depuis le {{date}}. Il ne peut ni se connecter ni envoyer, et ce qu’il a déjà envoyé reste disponible jusqu’à expiration.",
+            "adminNote": "Les administrateurs ne peuvent pas être suspendus ni supprimés ici. Lancez d’abord admin:revoke sur le serveur.",
+            "suspend": "Suspendre",
+            "confirmSuspend": "Suspendre {{email}} ? Le compte est déconnecté, et ne peut ni se connecter ni envoyer tant que vous ne levez pas la suspension.",
+            "restore": "Lever la suspension",
+            "delete": "Supprimer le compte",
+            "confirmDelete": "Supprimer {{email}}, tout ce qu’il a envoyé et ses boîtes de dépôt ? Cette action est irréversible.",
+            "shares": "Partages téléchargeables",
+            "dropboxes": "Boîtes de dépôt ouvertes",
+            "tokens": "Jetons pour la ligne de commande",
+            "none": "Aucun.",
+            "untitled": "Sans titre",
+            "size": "Taille",
+            "downloads": "Téléchargements",
+            "uploads": "Envois",
+            "expires": "Expire",
+            "lastUsed": "Dernière utilisation",
+            "never": "Jamais",
+            "toDropbox": "Vers une boîte de dépôt",
+            "notifies": "Prévient son propriétaire"
+        }
     }
 }

@@ -1,3 +1,4 @@
+mod admins;
 mod allow_web_uploads;
 
 use laravel::schedule::{self, Schedule};

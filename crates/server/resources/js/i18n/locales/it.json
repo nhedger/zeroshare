@@ -37,7 +37,8 @@
         "menu": "Menu",
         "privacy": "Privacy",
         "terms": "Condizioni",
-        "legal": "Note legali"
+        "legal": "Note legali",
+        "admin": "Amministrazione"
     },
     "copy": {
         "copied": "Copiato",
@@ -381,5 +382,73 @@
     "legal": {
         "privacy": "Informativa sulla privacy",
         "terms": "Condizioni d’uso"
+    },
+    "admin": {
+        "title": "Amministrazione",
+        "overview": "Panoramica",
+        "accounts": "Account",
+        "sections": "Sezioni di amministrazione",
+        "stats": {
+            "accountsTitle": "Account",
+            "total": "Account",
+            "verified": "Indirizzi confermati",
+            "suspended": "Sospesi",
+            "newThisWeek": "Nuovi negli ultimi 7 giorni",
+            "tokens": "Token per la riga di comando",
+            "storageTitle": "Archiviato ora",
+            "liveShares": "Condivisioni scaricabili",
+            "liveBytes": "La loro dimensione",
+            "storedBytes": "Nel bucket",
+            "storedBytesHint": "Include condivisioni scadute e caricamenti incompleti fino alla pulizia oraria",
+            "uploading": "Caricamenti in corso",
+            "liveDropboxes": "Dropbox aperte",
+            "activityTitle": "Ultimi 7 giorni",
+            "sharesToday": "Condivisioni delle ultime 24 ore",
+            "sharesThisWeek": "Condivisioni",
+            "byAccountsThisWeek": "Inviate da account",
+            "toDropboxesThisWeek": "Inviate a dropbox",
+            "bytesThisWeek": "Inviato in totale"
+        },
+        "list": {
+            "intro_one": "{{n}} account",
+            "intro_other": "{{n}} account",
+            "search": "Cerca per indirizzo o nome",
+            "searchButton": "Cerca",
+            "empty": "Nessun account corrisponde.",
+            "clear": "Mostra tutti",
+            "account": "Account",
+            "signIn": "Accede con",
+            "created": "Creato"
+        },
+        "badges": {
+            "admin": "Admin",
+            "suspended": "Sospeso",
+            "unverified": "Non confermato"
+        },
+        "emailSignIn": "Email",
+        "account": {
+            "back": "Tutti gli account",
+            "details": "Accede con {{provider}}. Creato il {{created}}.",
+            "suspendedSince": "Sospeso dal {{date}}. Non può accedere né inviare, e ciò che ha già inviato resta disponibile fino alla scadenza.",
+            "adminNote": "Qui non si possono sospendere né eliminare gli amministratori. Esegui prima admin:revoke sul server.",
+            "suspend": "Sospendi",
+            "confirmSuspend": "Sospendere {{email}}? Viene disconnesso e non può accedere né inviare finché non revochi la sospensione.",
+            "restore": "Revoca sospensione",
+            "delete": "Elimina account",
+            "confirmDelete": "Eliminare {{email}} con tutto ciò che ha inviato e le sue dropbox? Non si può annullare.",
+            "shares": "Condivisioni scaricabili",
+            "dropboxes": "Dropbox aperte",
+            "tokens": "Token per la riga di comando",
+            "none": "Nessuno.",
+            "untitled": "Senza titolo",
+            "size": "Dimensione",
+            "downloads": "Download",
+            "uploads": "Caricamenti",
+            "expires": "Scade",
+            "lastUsed": "Ultimo utilizzo",
+            "never": "Mai",
+            "toDropbox": "A una dropbox",
+            "notifies": "Avvisa il proprietario"
+        }
     }
 }

@@ -5,6 +5,7 @@ import {
     ChevronUpDownIcon,
     LanguageIcon,
     LockClosedIcon,
+    ShieldCheckIcon,
     UserCircleIcon,
 } from '@fluxui-dev/react/icons';
 import { router, usePage } from '@inertiajs/react';
@@ -135,6 +136,11 @@ export function Layout({
                                             <Dropdown.Item href="/account" icon={UserCircleIcon}>
                                                 {t('layout.account')}
                                             </Dropdown.Item>
+                                            {user.isAdmin && (
+                                                <Dropdown.Item href="/admin" icon={ShieldCheckIcon}>
+                                                    {t('layout.admin')}
+                                                </Dropdown.Item>
+                                            )}
                                             <Dropdown.Separator />
                                             <Dropdown.Item
                                                 icon={ArrowRightStartOnRectangleIcon}

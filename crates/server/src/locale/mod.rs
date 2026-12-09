@@ -114,6 +114,7 @@ pub struct Text {
     pub address_not_allowed: &'static str,
     pub too_many_links: &'static str,
     pub address_no_longer_allowed: &'static str,
+    pub account_suspended: &'static str,
     pub wrong_code: &'static str,
     pub link_expired: &'static str,
     /// `{email}`
@@ -128,6 +129,9 @@ pub struct Text {
     pub name_saved: &'static str,
     pub confirm_with_email: &'static str,
     pub account_deleted: &'static str,
+    pub admin_account_deleted: &'static str,
+    pub admin_account_suspended: &'static str,
+    pub admin_account_restored: &'static str,
     pub token_revoked: &'static str,
     pub cli_code_invalid: &'static str,
     pub share_deleted: &'static str,

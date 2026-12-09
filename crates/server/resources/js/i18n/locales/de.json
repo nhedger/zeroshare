@@ -37,7 +37,8 @@
         "menu": "Menü",
         "privacy": "Datenschutz",
         "terms": "Nutzungsbedingungen",
-        "legal": "Rechtliches"
+        "legal": "Rechtliches",
+        "admin": "Verwaltung"
     },
     "copy": {
         "copied": "Kopiert",
@@ -378,5 +379,73 @@
     "legal": {
         "privacy": "Datenschutzerklärung",
         "terms": "Nutzungsbedingungen"
+    },
+    "admin": {
+        "title": "Verwaltung",
+        "overview": "Übersicht",
+        "accounts": "Konten",
+        "sections": "Verwaltungsbereiche",
+        "stats": {
+            "accountsTitle": "Konten",
+            "total": "Konten",
+            "verified": "Bestätigte Adressen",
+            "suspended": "Gesperrt",
+            "newThisWeek": "Neu in den letzten 7 Tagen",
+            "tokens": "Tokens für die Befehlszeile",
+            "storageTitle": "Derzeit gespeichert",
+            "liveShares": "Herunterladbare Freigaben",
+            "liveBytes": "Ihre Größe",
+            "storedBytes": "Im Bucket",
+            "storedBytesHint": "Inklusive abgelaufener Freigaben und unfertiger Uploads bis zur stündlichen Bereinigung",
+            "uploading": "Laufende Uploads",
+            "liveDropboxes": "Offene Dropboxen",
+            "activityTitle": "Letzte 7 Tage",
+            "sharesToday": "Freigaben der letzten 24 Stunden",
+            "sharesThisWeek": "Freigaben",
+            "byAccountsThisWeek": "Von Konten gesendet",
+            "toDropboxesThisWeek": "An Dropboxen gesendet",
+            "bytesThisWeek": "Insgesamt gesendet"
+        },
+        "list": {
+            "intro_one": "{{n}} Konto",
+            "intro_other": "{{n}} Konten",
+            "search": "Nach Adresse oder Name suchen",
+            "searchButton": "Suchen",
+            "empty": "Keine passenden Konten.",
+            "clear": "Alle anzeigen",
+            "account": "Konto",
+            "signIn": "Meldet sich an mit",
+            "created": "Erstellt"
+        },
+        "badges": {
+            "admin": "Admin",
+            "suspended": "Gesperrt",
+            "unverified": "Unbestätigt"
+        },
+        "emailSignIn": "E-Mail",
+        "account": {
+            "back": "Alle Konten",
+            "details": "Meldet sich an mit {{provider}}. Erstellt am {{created}}.",
+            "suspendedSince": "Gesperrt seit {{date}}. Es kann sich nicht anmelden oder senden, und was es schon gesendet hat, bleibt bis zum Ablauf verfügbar.",
+            "adminNote": "Admins können hier nicht gesperrt oder gelöscht werden. Führen Sie zuerst admin:revoke auf dem Server aus.",
+            "suspend": "Sperren",
+            "confirmSuspend": "{{email}} sperren? Das Konto wird abgemeldet und kann sich nicht anmelden oder senden, bis Sie die Sperre aufheben.",
+            "restore": "Sperre aufheben",
+            "delete": "Konto löschen",
+            "confirmDelete": "{{email}} mit allem, was es gesendet hat, und seinen Dropboxen löschen? Das lässt sich nicht rückgängig machen.",
+            "shares": "Herunterladbare Freigaben",
+            "dropboxes": "Offene Dropboxen",
+            "tokens": "Tokens für die Befehlszeile",
+            "none": "Keine.",
+            "untitled": "Ohne Titel",
+            "size": "Größe",
+            "downloads": "Downloads",
+            "uploads": "Uploads",
+            "expires": "Läuft ab",
+            "lastUsed": "Zuletzt verwendet",
+            "never": "Nie",
+            "toDropbox": "An eine Dropbox",
+            "notifies": "Benachrichtigt den Besitzer"
+        }
     }
 }

@@ -78,6 +78,9 @@ pub async fn finish(auth: &Auth<User>, session: &Session, email: &str) -> larave
     }
 
     let user = sign_in::account(email).await?;
+    if user.suspended_at.is_some() {
+        return Ok(redirect!(create).with("status", locale::text().account_suspended));
+    }
     auth.login(&user).remember(true).await?;
     session.forget(PENDING_EMAIL);
 

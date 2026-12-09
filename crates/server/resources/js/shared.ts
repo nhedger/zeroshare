@@ -10,7 +10,7 @@ export interface Shared {
     locale: string;
     /** The operator's own name and logo, in place of zeroshare's. */
     brand: { name: string; logo: string | null; logoDark: string | null } | null;
-    user: { name: string | null; email: string; avatar: string } | null;
+    user: { name: string | null; email: string; avatar: string; isAdmin: boolean } | null;
     /** A message from the last action, such as a sent link. */
     status: string | null;
     [key: string]: unknown;

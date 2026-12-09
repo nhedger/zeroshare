@@ -38,7 +38,8 @@
         "menu": "Menú",
         "privacy": "Privacidad",
         "terms": "Condiciones",
-        "legal": "Legal"
+        "legal": "Legal",
+        "admin": "Administración"
     },
     "copy": {
         "copied": "Copiado",
@@ -391,5 +392,73 @@
     "legal": {
         "privacy": "Política de privacidad",
         "terms": "Condiciones de uso"
+    },
+    "admin": {
+        "title": "Administración",
+        "overview": "Resumen",
+        "accounts": "Cuentas",
+        "sections": "Secciones de administración",
+        "stats": {
+            "accountsTitle": "Cuentas",
+            "total": "Cuentas",
+            "verified": "Direcciones confirmadas",
+            "suspended": "Suspendidas",
+            "newThisWeek": "Nuevas en los últimos 7 días",
+            "tokens": "Tokens para la línea de comandos",
+            "storageTitle": "Almacenado ahora",
+            "liveShares": "Envíos descargables",
+            "liveBytes": "Su tamaño",
+            "storedBytes": "En el bucket",
+            "storedBytesHint": "Incluye envíos caducados y subidas sin terminar hasta la limpieza de cada hora",
+            "uploading": "Subidas en curso",
+            "liveDropboxes": "Buzones abiertos",
+            "activityTitle": "Últimos 7 días",
+            "sharesToday": "Envíos de las últimas 24 horas",
+            "sharesThisWeek": "Envíos",
+            "byAccountsThisWeek": "Enviados por cuentas",
+            "toDropboxesThisWeek": "Enviados a buzones",
+            "bytesThisWeek": "Enviado en total"
+        },
+        "list": {
+            "intro_one": "{{n}} cuenta",
+            "intro_other": "{{n}} cuentas",
+            "search": "Buscar por dirección o nombre",
+            "searchButton": "Buscar",
+            "empty": "Ninguna cuenta coincide.",
+            "clear": "Mostrar todas",
+            "account": "Cuenta",
+            "signIn": "Inicia sesión con",
+            "created": "Creada"
+        },
+        "badges": {
+            "admin": "Admin",
+            "suspended": "Suspendida",
+            "unverified": "Sin confirmar"
+        },
+        "emailSignIn": "Correo",
+        "account": {
+            "back": "Todas las cuentas",
+            "details": "Inicia sesión con {{provider}}. Creada el {{created}}.",
+            "suspendedSince": "Suspendida desde el {{date}}. No puede iniciar sesión ni enviar, y lo que ya envió sigue disponible hasta que caduque.",
+            "adminNote": "Aquí no se puede suspender ni eliminar a los administradores. Ejecuta primero admin:revoke en el servidor.",
+            "suspend": "Suspender",
+            "confirmSuspend": "¿Suspender {{email}}? Se cierra su sesión y no puede iniciar sesión ni enviar hasta que levantes la suspensión.",
+            "restore": "Levantar suspensión",
+            "delete": "Eliminar cuenta",
+            "confirmDelete": "¿Eliminar {{email}} con todo lo que envió y sus buzones? No se puede deshacer.",
+            "shares": "Envíos descargables",
+            "dropboxes": "Buzones abiertos",
+            "tokens": "Tokens para la línea de comandos",
+            "none": "Ninguno.",
+            "untitled": "Sin título",
+            "size": "Tamaño",
+            "downloads": "Descargas",
+            "uploads": "Subidas",
+            "expires": "Caduca",
+            "lastUsed": "Último uso",
+            "never": "Nunca",
+            "toDropbox": "A un buzón",
+            "notifies": "Avisa a su propietario"
+        }
     }
 }

@@ -30,7 +30,7 @@ impl inertia::Middleware for HandleInertiaRequests {
             history => user.is_some() || !accounts.locks_out_guests(&config),
             brand => config.section::<Brand>().props(),
             locale => Locale::current().code(),
-            user => user.map(|user| json!({ "name": user.name, "email": user.email, "avatar": user.avatar_url() })),
+            user => user.map(|user| json!({ "name": user.name, "email": user.email, "avatar": user.avatar_url(), "isAdmin": user.is_admin })),
             status => request.session()?.get::<String>("status"),
         })
     }

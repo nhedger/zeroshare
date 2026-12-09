@@ -3,10 +3,13 @@ use laravel::http::middleware::Throttle;
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    account, account_dropboxes, account_history, account_shares, api_tokens, cli_approvals, dropbox_pages, history,
-    install_script, locale, privacy, sessions, share_pages, sign_in_codes, sign_in_links, social_logins, terms,
+    account, account_dropboxes, account_history, account_shares, admin_accounts, admin_overview, admin_suspensions,
+    api_tokens, cli_approvals, dropbox_pages, history, install_script, locale, privacy, sessions, share_pages,
+    sign_in_codes, sign_in_links, social_logins, terms,
 };
-use crate::http::middleware::{accounts_enabled, email_links_enabled, signed_in_if_required};
+use crate::http::middleware::{
+    accounts_enabled, admins_only, email_links_enabled, not_suspended, signed_in_if_required,
+};
 
 pub fn routes(route: &mut Router) {
     route.get("/", share_pages::create);
@@ -50,7 +53,7 @@ fn accounts(route: &mut Router) {
         });
     });
 
-    route.middleware(Authenticate).group(|route| {
+    route.middleware((Authenticate, not_suspended)).group(|route| {
         route.post("/logout", sessions::destroy);
         route.get("/account", account::show);
         route.put("/account", account::update);
@@ -64,5 +67,14 @@ fn accounts(route: &mut Router) {
         route.delete("/account/history", account_history::destroy);
         route.delete("/account/shares/{id}", account_shares::destroy);
         route.delete("/account/dropboxes/{id}", account_dropboxes::destroy);
+
+        route.middleware(admins_only).group(|route| {
+            route.get("/admin", admin_overview::show);
+            route.get("/admin/accounts", admin_accounts::index);
+            route.get("/admin/accounts/{id}", admin_accounts::show);
+            route.delete("/admin/accounts/{id}", admin_accounts::destroy);
+            route.post("/admin/accounts/{id}/suspension", admin_suspensions::store);
+            route.delete("/admin/accounts/{id}/suspension", admin_suspensions::destroy);
+        });
     });
 }

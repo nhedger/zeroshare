@@ -74,9 +74,9 @@ pub async fn sender(request: &Request) -> laravel::Result<Sender> {
     }
 }
 
-/// Whether an account may send: its address is confirmed and still allowed.
+/// Whether an account may send: its address is confirmed and still allowed, and it isn't suspended.
 pub fn may_send(user: &User, accounts: &Accounts) -> bool {
-    user.email_verified_at.is_some() && accounts.allows(&user.email)
+    user.email_verified_at.is_some() && user.suspended_at.is_none() && accounts.allows(&user.email)
 }
 
 async fn account_for_token(token: &Token) -> laravel::Result<Option<User>> {
