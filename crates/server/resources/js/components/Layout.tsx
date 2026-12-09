@@ -1,5 +1,5 @@
 import { Avatar, Button, Callout, Dropdown, Heading, Link, Navbar, Text } from '@fluxui-dev/react';
-import { ArrowRightStartOnRectangleIcon, LockClosedIcon, UserCircleIcon } from '@fluxui-dev/react/icons';
+import { ArrowRightStartOnRectangleIcon, Bars3Icon, LockClosedIcon, UserCircleIcon } from '@fluxui-dev/react/icons';
 import { router, usePage } from '@inertiajs/react';
 import type { MouseEvent, ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
@@ -56,7 +56,7 @@ export function Layout({
                 </Link>
                 {!bare && (
                     <>
-                        <Navbar className="order-last -mx-2 w-full justify-end sm:order-none sm:mx-0 sm:ml-auto sm:w-auto">
+                        <Navbar className="ml-auto max-sm:hidden">
                             <Navbar.Item
                                 href="/"
                                 current={path === '/'}
@@ -85,62 +85,80 @@ export function Layout({
                             )}
                         </Navbar>
                         <InstallCli />
-                        {accounts &&
-                            (user ? (
-                                <Dropdown align="end">
-                                    <Dropdown.Trigger>
-                                        <button
-                                            type="button"
-                                            aria-label={t('layout.yourAccount')}
-                                            className="squircle flex cursor-pointer transition hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                                        >
-                                            <Avatar
-                                                src={user.avatar}
-                                                name={user.name ?? undefined}
-                                                alt=""
-                                                size="sm"
-                                                className="squircle"
-                                            />
-                                        </button>
-                                    </Dropdown.Trigger>
-                                    <Dropdown.Menu>
-                                        <div className="flex items-center gap-3 px-2 py-1.5">
-                                            <Avatar
-                                                src={user.avatar}
-                                                name={user.name ?? undefined}
-                                                alt=""
-                                                size="sm"
-                                                className="squircle"
-                                            />
-                                            <div className="min-w-0">
-                                                {user.name && (
-                                                    <Text variant="strong" className="truncate">
-                                                        {user.name}
+                        <div className="flex items-center gap-2 max-sm:ml-auto">
+                            {accounts &&
+                                (user ? (
+                                    <Dropdown align="end">
+                                        <Dropdown.Trigger>
+                                            <button
+                                                type="button"
+                                                aria-label={t('layout.yourAccount')}
+                                                className="squircle flex cursor-pointer transition hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                                            >
+                                                <Avatar
+                                                    src={user.avatar}
+                                                    name={user.name ?? undefined}
+                                                    alt=""
+                                                    size="sm"
+                                                    className="squircle"
+                                                />
+                                            </button>
+                                        </Dropdown.Trigger>
+                                        <Dropdown.Menu>
+                                            <div className="flex items-center gap-3 px-2 py-1.5">
+                                                <Avatar
+                                                    src={user.avatar}
+                                                    name={user.name ?? undefined}
+                                                    alt=""
+                                                    size="sm"
+                                                    className="squircle"
+                                                />
+                                                <div className="min-w-0">
+                                                    {user.name && (
+                                                        <Text variant="strong" className="truncate">
+                                                            {user.name}
+                                                        </Text>
+                                                    )}
+                                                    <Text size="sm" className="truncate">
+                                                        {user.email}
                                                     </Text>
-                                                )}
-                                                <Text size="sm" className="truncate">
-                                                    {user.email}
-                                                </Text>
+                                                </div>
                                             </div>
-                                        </div>
-                                        <Dropdown.Separator />
-                                        <Dropdown.Item href="/account" icon={UserCircleIcon}>
-                                            {t('layout.account')}
-                                        </Dropdown.Item>
-                                        <Dropdown.Separator />
-                                        <Dropdown.Item
-                                            icon={ArrowRightStartOnRectangleIcon}
-                                            onClick={() => router.post('/logout')}
-                                        >
-                                            {t('common.signOut')}
-                                        </Dropdown.Item>
-                                    </Dropdown.Menu>
-                                </Dropdown>
-                            ) : (
-                                <Button href="/login" variant="ghost" size="sm">
-                                    {t('common.signIn')}
-                                </Button>
-                            ))}
+                                            <Dropdown.Separator />
+                                            <Dropdown.Item href="/account" icon={UserCircleIcon}>
+                                                {t('layout.account')}
+                                            </Dropdown.Item>
+                                            <Dropdown.Separator />
+                                            <Dropdown.Item
+                                                icon={ArrowRightStartOnRectangleIcon}
+                                                onClick={() => router.post('/logout')}
+                                            >
+                                                {t('common.signOut')}
+                                            </Dropdown.Item>
+                                        </Dropdown.Menu>
+                                    </Dropdown>
+                                ) : (
+                                    <Button href="/login" variant="ghost" size="sm">
+                                        {t('common.signIn')}
+                                    </Button>
+                                ))}
+                            <Dropdown align="end" className="sm:hidden">
+                                <Dropdown.Trigger>
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        square
+                                        icon={Bars3Icon}
+                                        aria-label={t('layout.menu')}
+                                    />
+                                </Dropdown.Trigger>
+                                <Dropdown.Menu>
+                                    <Dropdown.Item href="/">{t('layout.send')}</Dropdown.Item>
+                                    <Dropdown.Item href="/dropbox">{t('layout.receive')}</Dropdown.Item>
+                                    {history && <Dropdown.Item href="/history">{t('history.title')}</Dropdown.Item>}
+                                </Dropdown.Menu>
+                            </Dropdown>
+                        </div>
                     </>
                 )}
             </header>

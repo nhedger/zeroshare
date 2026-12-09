@@ -24,7 +24,7 @@ export function InstallCli() {
                     color="zinc"
                     size="sm"
                     icon={CommandLineIcon}
-                    className="rounded-xl! [corner-shape:squircle]"
+                    className="rounded-xl! [corner-shape:squircle] max-sm:hidden"
                 >
                     {t('cli.button')}
                 </Button>

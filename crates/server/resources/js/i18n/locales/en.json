@@ -33,7 +33,8 @@
         "poweredBy": "Powered by <brand>zeroshare</brand>",
         "language": "Language",
         "send": "Send",
-        "receive": "Receive"
+        "receive": "Receive",
+        "menu": "Menu"
     },
     "copy": {
         "copied": "Copied",

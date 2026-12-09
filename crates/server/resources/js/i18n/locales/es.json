@@ -34,7 +34,8 @@
         "poweredBy": "Con la tecnología de <brand>zeroshare</brand>",
         "language": "Idioma",
         "send": "Enviar",
-        "receive": "Recibir"
+        "receive": "Recibir",
+        "menu": "Menú"
     },
     "copy": {
         "copied": "Copiado",
