@@ -14,6 +14,18 @@ pub const CHUNK_SIZE: usize = 1024 * 1024;
 /// Bytes that encryption adds to each chunk.
 pub const TAG_SIZE: usize = 16;
 
+/// Returns how many chunks content has. Empty content still has one, to authenticate its end.
+#[must_use]
+pub fn chunk_count(plaintext_size: u64) -> u64 {
+    plaintext_size.div_ceil(CHUNK_SIZE as u64).max(1)
+}
+
+/// Returns the size of content once it's encrypted.
+#[must_use]
+pub fn encrypted_size(plaintext_size: u64) -> u64 {
+    plaintext_size.saturating_add(chunk_count(plaintext_size) * TAG_SIZE as u64)
+}
+
 /// A failure to create, parse, or use a share's keys.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 #[non_exhaustive]

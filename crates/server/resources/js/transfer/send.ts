@@ -1,0 +1,164 @@
+import { chunkSize, encryptedChunkSize, encryptedSize, OwnerToken, Sealer } from '../wasm/zeroshare_wasm';
+import { completeShare, createShare, deleteShare, signPart, type UploadedPart } from './api';
+import type { Report, SendOptions } from './messages';
+import { isTransient, retryAfter, retrying, TransientError } from './retry';
+import { Source } from './source';
+
+const CONCURRENT_UPLOADS = 4;
+
+/** The server's limit, from crates/protocol. */
+const MAX_MANIFEST_LENGTH = 1024 * 1024;
+
+export async function send(options: SendOptions, report: (report: Report) => void, signal: AbortSignal): Promise<void> {
+    const manifest = { files: options.files.map(({ path, file }) => ({ path, size: file.size })) };
+    const plaintextSize = manifest.files.reduce((total, file) => total + file.size, 0);
+    const size = Number(encryptedSize(BigInt(plaintextSize)));
+
+    const sealer = new Sealer(BigInt(plaintextSize), options.passphrase ?? undefined);
+    const sealedManifest = sealer.sealManifest(JSON.stringify(manifest));
+    if (sealedManifest.length > MAX_MANIFEST_LENGTH) {
+        throw new Error('That’s too many files for one share. Put them in an archive, such as a ZIP, first.');
+    }
+
+    const owner = new OwnerToken();
+    const ownerToken = owner.token();
+    const share = await createShare(
+        {
+            manifest: sealedManifest,
+            size,
+            access_hash: sealer.accessHash(),
+            owner_hash: owner.hash(),
+            expires_in: options.expiresIn,
+            max_downloads: options.maxDownloads,
+        },
+        options.uploadToken,
+        signal,
+    );
+
+    try {
+        const parts = await upload(new Source(options.files), sealer, share.id, ownerToken, {
+            size,
+            partSize: share.part_size,
+            report,
+            signal,
+        });
+        await completeShare(share.id, ownerToken, parts, signal);
+    } catch (error) {
+        // The server removes unfinished uploads itself if this fails.
+        await deleteShare(share.id, ownerToken).catch(() => undefined);
+        throw error;
+    }
+
+    report({ type: 'sent', id: share.id, fragment: sealer.fragment(), ownerToken, expiresAt: share.expires_at });
+}
+
+interface Upload {
+    size: number;
+    partSize: number;
+    report: (report: Report) => void;
+    signal: AbortSignal;
+}
+
+/** Encrypts parts in order, while uploading several of them at a time. */
+async function upload(
+    source: Source,
+    sealer: Sealer,
+    id: string,
+    owner: string,
+    { size, partSize, report, signal: cancelled }: Upload,
+): Promise<UploadedPart[]> {
+    if (partSize <= 0 || partSize % encryptedChunkSize() !== 0) {
+        throw new Error('The server asked for an unsupported part size.');
+    }
+    // One part failing stops the others.
+    const failed = new AbortController();
+    const signal = AbortSignal.any([cancelled, failed.signal]);
+    const sent = new Map<number, number>();
+    const uploaded: UploadedPart[] = [];
+    const active = new Set<Promise<void>>();
+
+    const uploadPart = async (number: number, body: Uint8Array<ArrayBuffer>) => {
+        // Retries send the same ciphertext. Encrypting again could reuse a nonce for different data.
+        const etag = await retrying(signal, async () =>
+            put(await signPart(id, owner, number, signal), body, signal, (bytes) => {
+                sent.set(number, bytes);
+                report({ type: 'progress', done: [...sent.values()].reduce((a, b) => a + b, 0), total: size });
+            }),
+        );
+        uploaded.push({ number, etag });
+    };
+
+    try {
+        for (let number = 1, offset = 0; offset < size; number += 1, offset += partSize) {
+            const body = await sealPart(source, sealer, Math.min(partSize, size - offset));
+            signal.throwIfAborted();
+            // Nothing may be waiting for this part when it fails, so the signal carries the error.
+            const task = uploadPart(number, body)
+                .catch((error: unknown) => failed.abort(error))
+                .finally(() => active.delete(task));
+            active.add(task);
+            if (active.size >= CONCURRENT_UPLOADS) {
+                await Promise.race(active);
+            }
+        }
+        await Promise.all(active);
+        signal.throwIfAborted();
+    } catch (error) {
+        failed.abort(error);
+        await Promise.all(active);
+        throw error;
+    }
+
+    return uploaded.sort((a, b) => a.number - b.number);
+}
+
+/** Returns a plain buffer, because browsers free the storage behind blobs too slowly for large uploads. */
+async function sealPart(source: Source, sealer: Sealer, size: number): Promise<Uint8Array<ArrayBuffer>> {
+    const part = new Uint8Array(size);
+    for (let sealed = 0; sealed < size;) {
+        const chunk = sealer.sealChunk(await source.read(chunkSize()));
+        part.set(chunk, sealed);
+        sealed += chunk.length;
+    }
+
+    return part;
+}
+
+/** Uploads to a presigned URL and returns the ETag. `fetch` can't report upload progress. */
+function put(
+    url: string,
+    body: Uint8Array<ArrayBuffer>,
+    signal: AbortSignal,
+    onProgress: (bytes: number) => void,
+): Promise<string> {
+    return new Promise((resolve, reject) => {
+        signal.throwIfAborted();
+        const request = new XMLHttpRequest();
+        const abort = () => request.abort();
+        signal.addEventListener('abort', abort, { once: true });
+
+        request.upload.onprogress = (event) => onProgress(event.loaded);
+        request.onload = () => {
+            if (isTransient(request.status)) {
+                const wait = retryAfter(request.getResponseHeader('retry-after'));
+                reject(new TransientError('The storage service is having trouble. Try again in a moment.', wait));
+            } else if (request.status >= 300) {
+                reject(new Error(`The storage service refused the upload (status ${request.status}).`));
+            } else {
+                const etag = request.getResponseHeader('etag');
+                if (etag === null) {
+                    reject(new Error('The storage bucket’s CORS rules don’t expose the ETag header.'));
+                } else {
+                    onProgress(body.length);
+                    resolve(etag);
+                }
+            }
+        };
+        request.onerror = () => reject(new TransientError('The upload was interrupted. Check your connection.'));
+        request.onabort = () => reject(signal.reason as Error);
+        request.onloadend = () => signal.removeEventListener('abort', abort);
+
+        request.open('PUT', url);
+        request.send(body);
+    });
+}

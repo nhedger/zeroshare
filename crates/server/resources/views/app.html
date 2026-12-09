@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="color-scheme" content="light dark">
+        <meta name="robots" content="noindex">
+        <meta name="referrer" content="no-referrer">
+
+        <script nonce="{{ csp_nonce() }}">
+            // Applies light or dark before the first paint, as Flux does once it has loaded.
+            (() => {
+                let saved;
+                try { saved = localStorage['flux.appearance']; } catch {}
+                const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+                document.documentElement.classList.toggle('dark', dark);
+                document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+            })();
+        </script>
+        {{ vite_react_refresh() }}
+        {{ vite("resources/js/app.tsx", "resources/js/pages/" ~ page.component ~ ".tsx") }}
+        {{ inertia_head }}
+    </head>
+    <body>
+        {{ inertia }}
+        <noscript>zeroshare encrypts and decrypts files in your browser, which needs JavaScript. You can use the command-line client instead.</noscript>
+    </body>
+</html>

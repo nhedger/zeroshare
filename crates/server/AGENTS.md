@@ -1,6 +1,6 @@
 # zeroshare server
 
-A Laravel for Rust API that opens multipart uploads, signs bucket URLs, and tracks shares. It must never receive plaintext, file names, or keys. Read `../../docs/DESIGN.md` before changing the API or anything cryptographic.
+A Laravel for Rust API that opens multipart uploads, signs bucket URLs, and tracks shares, and the web client that uses it. It must never receive plaintext, file names, or keys. Read `../../docs/DESIGN.md` before changing the API or anything cryptographic.
 
 ## Project Layout
 
@@ -11,9 +11,12 @@ A Laravel for Rust API that opens multipart uploads, signs bucket URLs, and trac
 - `src/shares.rs` — Removing and pruning shares.
 - `src/models/` — Database models.
 - `src/config/` — Application configuration structs.
-- `src/console/` — The schedule.
+- `src/http/middleware/` — The content security policy and Inertia.
+- `src/console/` — The schedule and commands.
 - `database/migrations/` — Migrations.
-- `resources/views/` — The landing pages. They have no JavaScript, because the share page's URL holds the key.
+- `resources/js/pages/`, `resources/js/components/` — The web client's pages. Use [Flux](https://fluxui.dev) components (`@fluxui-dev/react`) before writing new ones.
+- `resources/js/transfer/` — Uploads and downloads, which run in a worker. The share page's URL holds the key, so never send the fragment anywhere or load code from other origins.
+- `resources/js/wasm/` — Generated from `../wasm` by `npm run wasm`. Not committed.
 - `tests/` — Feature tests (`#[laravel::test]`), which need the services in `../../compose.yaml`.
 
 ## Commands
@@ -22,6 +25,8 @@ Run these from `crates/server`:
 
 - Run tests: `cargo test` (filter by name, e.g. `cargo test pruning`)
 - Run app commands: `cargo run -- <command>` (e.g. `route:list`, `migrate`)
+- Build the web client: `npm run build` (the page tests need it); develop with `npm run dev`
+- Check and test the web client: `npm run check` (`check:fix` to fix), `npm test`
 - Lint: `cargo clippy --workspace --all-targets`
 - Format: `cargo fmt --all`
 

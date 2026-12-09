@@ -18,9 +18,18 @@ serde_json = "1"
 sha2 = "0.10"
 thiserror = "2"
 tokio = "1"
+wasm-bindgen = "0.2"
+wasm-bindgen-cli-support = "0.2"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
+
+# The web client's encryption, where throughput matters more than a few kilobytes.
+[profile.wasm]
+inherits = "release"
+lto = true
+codegen-units = 1
+panic = "abort"
 
 [profile.dev]
 debug = "line-tables-only"

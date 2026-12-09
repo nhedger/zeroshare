@@ -1,12 +1,15 @@
+mod allow_web_uploads;
+
 use laravel::schedule::{self, Schedule};
 
 use crate::shares;
 
 #[schedule::tasks]
 fn schedule(schedule: &mut Schedule) {
+    // Shares stop working on time without this. Running it more often would keep serverless databases awake...
     schedule
         .call(shares::prune)
         .name("prune-shares")
-        .every_five_minutes()
+        .hourly()
         .without_overlapping();
 }

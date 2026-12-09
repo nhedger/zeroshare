@@ -82,7 +82,7 @@ fn split(link: &str) -> Result<(Url, String, String)> {
         .rsplit_once("/s/")
         .map(|(base, id)| (format!("{base}/"), id.to_owned()))
         .context("this isn't a zeroshare link")?;
-    if id.is_empty() || !id.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+    if id.is_empty() || !id.bytes().all(|byte| byte.is_ascii_alphanumeric()) {
         bail!("the link's share ID is malformed");
     }
     server.set_path(&base);

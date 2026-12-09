@@ -1,5 +1,6 @@
 //! These tests upload to the real bucket from `compose.yaml`.
 
+use app::models::{Share, share_id};
 use app::services::ObjectStore;
 use app::shares;
 use laravel::testing::prelude::*;
@@ -9,6 +10,7 @@ const CONTENT: &[u8] = b"pretend this is ciphertext";
 
 struct Upload {
     id: String,
+    object_key: String,
     owner: Token,
     access: Token,
 }
@@ -25,6 +27,10 @@ impl Upload {
         let created: CreatedShare = serde_json::from_value(created).unwrap();
 
         Self {
+            object_key: Share::find_or_fail(share_id::decode(&created.id).unwrap())
+                .await
+                .unwrap()
+                .object_key,
             id: created.id,
             owner,
             access,
@@ -65,7 +71,7 @@ impl Upload {
 
     async fn stored_size(&self, app: &Application) -> Option<i64> {
         let store = app.resolve::<ObjectStore>().await;
-        store.size(&format!("shares/{}", self.id)).await.unwrap()
+        store.size(&self.object_key).await.unwrap()
     }
 }
 

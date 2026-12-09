@@ -9,7 +9,9 @@ use bytes::Bytes;
 use indicatif::ProgressBar;
 use tokio::sync::mpsc;
 use tokio::task::{self, JoinSet};
-use zeroshare_crypto::{CHUNK_SIZE, ChunkPosition, Protection, ShareKeys, ShareSecret, TAG_SIZE};
+use zeroshare_crypto::{
+    CHUNK_SIZE, ChunkPosition, Protection, ShareKeys, ShareSecret, TAG_SIZE, chunk_count, encrypted_size,
+};
 use zeroshare_protocol::{CreateShare, CreatedShare, ENCRYPTED_CHUNK_SIZE, MAX_MANIFEST_LENGTH, Token, UploadedPart};
 
 use crate::api::{Api, MAX_ATTEMPTS, is_transient, retry_delay};
@@ -221,13 +223,4 @@ impl Encryptor {
 
         Ok(Some(part))
     }
-}
-
-/// Returns how many chunks content has. Empty content still has one, to authenticate its end.
-pub fn chunk_count(plaintext_size: u64) -> u64 {
-    plaintext_size.div_ceil(CHUNK_SIZE as u64).max(1)
-}
-
-pub fn encrypted_size(plaintext_size: u64) -> u64 {
-    plaintext_size.saturating_add(chunk_count(plaintext_size) * TAG_SIZE as u64)
 }

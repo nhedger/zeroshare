@@ -1,11 +1,13 @@
 //! The HTTP API that zeroshare's server and clients share.
 
 mod layout;
+mod manifest;
 mod token;
 
 use serde::{Deserialize, Serialize};
 
 pub use layout::{ENCRYPTED_CHUNK_SIZE, MAX_PARTS, part_count, part_length, part_size};
+pub use manifest::{InvalidManifestError, Manifest, ManifestEntry};
 pub use token::{MalformedTokenError, Token, TokenHash};
 
 /// Most part URLs that one request may ask for.

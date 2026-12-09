@@ -9,7 +9,7 @@ use zeroshare_protocol::{CreatedShare, MAX_MANIFEST_LENGTH, ShareDetails, Token,
 
 use super::{find_available, find_owned};
 use crate::config::Shares;
-use crate::models::{Share, ShareStatus, object_key};
+use crate::models::{Share, ShareStatus, share_id};
 use crate::services::ObjectStore;
 use crate::shares;
 
@@ -40,11 +40,10 @@ pub async fn store(
     authorize_upload(limits, &request)?;
     check_limits(&input, limits)?;
 
-    let id = random_id()?;
-    let key = object_key(&id);
+    let key = new_object_key()?;
     let upload_id = store.start_upload(&key).await?;
     let created = create!(Share {
-        id: id,
+        object_key: key.clone(),
         status: ShareStatus::Uploading,
         manifest: input.manifest,
         size: i64::try_from(input.size)?,
@@ -61,13 +60,13 @@ pub async fn store(
     let share = match created {
         Ok(share) => share,
         Err(error) => {
-            store.delete(&key, &upload_id).await?;
+            store.abort_upload(&key, &upload_id).await?;
             return Err(error);
         }
     };
 
     Ok(Created(CreatedShare {
-        id: share.id,
+        id: share_id::encode(share.id)?,
         part_size: part_size(input.size),
         expires_at: share.expires_at.to_string(),
     }))
@@ -124,9 +123,10 @@ fn check_limits(input: &NewShare, limits: &Shares) -> laravel::Result<()> {
     Ok(())
 }
 
-fn random_id() -> laravel::Result<String> {
+/// Generates a key that no other object has, even if share numbers ever start over.
+fn new_object_key() -> laravel::Result<String> {
     let mut bytes = [0; 16];
     getrandom::fill(&mut bytes)?;
 
-    Ok(format!("{:032x}", u128::from_be_bytes(bytes)))
+    Ok(format!("shares/{:032x}", u128::from_be_bytes(bytes)))
 }

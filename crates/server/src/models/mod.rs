@@ -1,3 +1,4 @@
 mod share;
+pub mod share_id;
 
-pub use share::{Share, ShareStatus, object_key};
+pub use share::{Share, ShareStatus};

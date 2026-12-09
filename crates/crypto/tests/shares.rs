@@ -78,19 +78,40 @@ fn chunks_cannot_be_altered_reordered_truncated_or_moved_between_shares() {
 }
 
 #[test]
+fn fragments_are_short_and_keep_every_bit() {
+    for protection in [Protection::Link, Protection::LinkAndPassphrase] {
+        for _ in 0..1000 {
+            let fragment = ShareSecret::generate(protection).unwrap().to_fragment();
+            let restored: ShareSecret = fragment.parse().unwrap();
+
+            assert_eq!(fragment.len(), 22);
+            assert_eq!(restored.protection(), protection);
+            assert_eq!(restored.to_fragment(), fragment);
+        }
+    }
+}
+
+#[test]
 fn malformed_fragments_are_rejected() {
     let fragment = ShareSecret::generate(Protection::Link).unwrap().to_fragment();
 
-    for malformed in ["", "AQ", "not base64!", &fragment[..fragment.len() - 4]] {
+    for malformed in [
+        "",
+        "AQ",
+        "this is not base64 at!",
+        &fragment[1..],
+        &format!("{fragment}A"),
+    ] {
         assert_eq!(
             malformed.parse::<ShareSecret>().unwrap_err(),
             CryptoError::MalformedSecret,
             "{malformed:?}"
         );
     }
-    let future = format!("Ag{}", &fragment[2..]);
-    assert!(matches!(
-        future.parse::<ShareSecret>(),
-        Err(CryptoError::UnsupportedVersion(_))
-    ));
+    // The last character's low 4 bits are the version and protection, and `E` sets them to version 2.
+    let future = format!("{}E", &fragment[..21]);
+    assert_eq!(
+        future.parse::<ShareSecret>().unwrap_err(),
+        CryptoError::UnsupportedVersion(2)
+    );
 }

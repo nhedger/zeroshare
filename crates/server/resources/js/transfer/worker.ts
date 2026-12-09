@@ -1,0 +1,58 @@
+import init, { needsPassphrase } from '../wasm/zeroshare_wasm';
+import wasmUrl from '../wasm/zeroshare_wasm_bg.wasm?url';
+import type { Command, Report, Request } from './messages';
+import { OpenShare } from './receive';
+import { send } from './send';
+import { StreamCancelled } from './stream-sink';
+
+const ready = init({ module_or_path: new URL(wasmUrl, import.meta.url) });
+let share: OpenShare | null = null;
+let current = new AbortController();
+
+self.addEventListener('message', (event: MessageEvent<Command>) => {
+    if (event.data.type === 'cancel') {
+        current.abort();
+        return;
+    }
+    current = new AbortController();
+    const { signal } = current;
+    run(event.data, signal).catch((error: unknown) => {
+        report(
+            signal.aborted || error instanceof StreamCancelled
+                ? { type: 'cancelled' }
+                : { type: 'failed', message: describe(error) },
+        );
+    });
+});
+
+async function run(command: Exclude<Command, { type: 'cancel' }>, signal: AbortSignal): Promise<void> {
+    await ready;
+    switch (command.type) {
+        case 'send':
+            return send(command.options, report, signal);
+        case 'open':
+            if (command.passphrase === null && needsPassphrase(command.fragment)) {
+                report({ type: 'passphrase-needed' });
+                return;
+            }
+            share = await OpenShare.open(command.id, command.fragment, command.passphrase, report, signal);
+            return;
+        case 'download':
+            return share?.download(report, ask, signal);
+    }
+}
+
+function report(message: Report): void {
+    self.postMessage(message);
+}
+
+function ask(request: Request): void {
+    self.postMessage(request, { transfer: 'port' in request ? [request.port] : [] });
+}
+
+/** Errors from the WebAssembly module are lowercase fragments, for use in other messages. */
+function describe(error: unknown): string {
+    const message = error instanceof Error ? error.message : String(error);
+
+    return `${message.charAt(0).toUpperCase()}${message.slice(1)}${/[.!?]$/.test(message) ? '' : '.'}`;
+}

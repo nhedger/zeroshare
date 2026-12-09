@@ -15,7 +15,7 @@ const PRUNE_BATCH: u64 = 500;
 
 /// Deletes a share's content, then its record, so that a failure never orphans content.
 pub async fn remove(share: Share, store: &ObjectStore) -> laravel::Result<()> {
-    store.delete(&share.object_key(), &share.upload_id).await?;
+    store.delete(&share.object_key, &share.upload_id).await?;
     share.delete().await?;
 
     Ok(())
@@ -40,9 +40,9 @@ pub async fn prune() -> laravel::Result<()> {
         .await?;
 
     for share in shares {
-        let id = share.id.clone();
+        let id = share.id;
         if let Err(error) = remove(share, &store).await {
-            tracing::error!(%id, %error, "could not prune share");
+            tracing::error!(id, %error, "could not prune share");
         }
     }
 

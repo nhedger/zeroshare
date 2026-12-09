@@ -7,8 +7,14 @@ use zeroize::Zeroizing;
 
 use crate::{CryptoError, ShareKeys};
 
+/// The link format's version, from 0 to 7.
 const VERSION: u8 = 1;
-const SECRET_SIZE: usize = 32;
+
+/// 128 bits, which can't be guessed, and keep links short.
+pub(crate) const SECRET_SIZE: usize = 16;
+
+/// The characters in a fragment, at 6 bits each: the secret, and 4 bits for the version and protection.
+const FRAGMENT_LENGTH: usize = 22;
 
 /// Whether a share needs a passphrase on top of its link.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -49,15 +55,19 @@ impl ShareSecret {
     /// Encodes the secret for a URL fragment. [`FromStr`] reverses it.
     #[must_use]
     pub fn to_fragment(&self) -> String {
-        let mut encoded = Zeroizing::new([0; SECRET_SIZE + 2]);
-        encoded[0] = VERSION;
-        encoded[1] = match self.protection {
+        let protection = match self.protection {
             Protection::Link => 0,
             Protection::LinkAndPassphrase => 1,
         };
-        encoded[2..].copy_from_slice(self.bytes.as_slice());
+        let mut encoded = Zeroizing::new([0; SECRET_SIZE + 1]);
+        encoded[..SECRET_SIZE].copy_from_slice(self.bytes.as_slice());
+        encoded[SECRET_SIZE] = (VERSION << 1 | protection) << 4;
 
-        URL_SAFE_NO_PAD.encode(encoded.as_slice())
+        let mut fragment = URL_SAFE_NO_PAD.encode(encoded.as_slice());
+        // The last byte's low bits are zero, so the character after these is always `A`.
+        fragment.truncate(FRAGMENT_LENGTH);
+
+        fragment
     }
 
     /// Derives the share's keys. With a passphrase this deliberately takes a noticeable time.
@@ -82,28 +92,35 @@ impl FromStr for ShareSecret {
     type Err = CryptoError;
 
     fn from_str(fragment: &str) -> Result<Self, Self::Err> {
+        if fragment.len() != FRAGMENT_LENGTH {
+            return Err(CryptoError::MalformedSecret);
+        }
+        let padded = Zeroizing::new(format!("{fragment}A"));
         let decoded = URL_SAFE_NO_PAD
-            .decode(fragment)
+            .decode(padded.as_bytes())
             .map(Zeroizing::new)
             .map_err(|_| CryptoError::MalformedSecret)?;
-        let [version, protection, secret @ ..] = decoded.as_slice() else {
+        let (secret, &[settings]) = decoded
+            .split_first_chunk::<SECRET_SIZE>()
+            .ok_or(CryptoError::MalformedSecret)?
+        else {
             return Err(CryptoError::MalformedSecret);
         };
-        if *version != VERSION {
-            return Err(CryptoError::UnsupportedVersion(*version));
-        }
-        let protection = match protection {
-            0 => Protection::Link,
-            1 => Protection::LinkAndPassphrase,
-            _ => return Err(CryptoError::MalformedSecret),
-        };
-        if secret.len() != SECRET_SIZE {
-            return Err(CryptoError::MalformedSecret);
-        }
-        let mut bytes = Zeroizing::new([0; SECRET_SIZE]);
-        bytes.copy_from_slice(secret);
 
-        Ok(Self { bytes, protection })
+        let version = settings >> 5;
+        if version != VERSION {
+            return Err(CryptoError::UnsupportedVersion(version));
+        }
+        let protection = if settings >> 4 & 1 == 0 {
+            Protection::Link
+        } else {
+            Protection::LinkAndPassphrase
+        };
+
+        Ok(Self {
+            bytes: Zeroizing::new(*secret),
+            protection,
+        })
     }
 }
 

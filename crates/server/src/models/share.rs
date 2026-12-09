@@ -12,10 +12,12 @@ pub enum ShareStatus {
 
 #[model]
 pub struct Share {
-    pub id: String,
+    pub id: u64,
     pub status: ShareStatus,
     pub manifest: String,
     pub size: i64,
+    #[serde(skip)]
+    pub object_key: String,
     #[serde(skip)]
     pub upload_id: String,
     #[serde(skip)]
@@ -31,10 +33,6 @@ pub struct Share {
 }
 
 impl Share {
-    pub fn object_key(&self) -> String {
-        object_key(&self.id)
-    }
-
     pub fn is_available(&self) -> bool {
         self.status == ShareStatus::Ready && !self.is_expired() && self.downloads_left() != Some(0)
     }
@@ -46,8 +44,4 @@ impl Share {
     pub fn downloads_left(&self) -> Option<i64> {
         self.max_downloads.map(|max| (max - self.downloads).max(0))
     }
-}
-
-pub fn object_key(id: &str) -> String {
-    format!("shares/{id}")
 }

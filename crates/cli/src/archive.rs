@@ -1,36 +1,13 @@
 //! A share's files, concatenated into one stream and described by an encrypted manifest.
 
-use std::collections::HashSet;
 use std::fs::{self, File};
 use std::io::{self, Read, Write};
 use std::path::{Component, Path, PathBuf};
 
 use anyhow::{Context, Result, bail, ensure};
-use serde::{Deserialize, Serialize};
 use tempfile::TempDir;
 use walkdir::WalkDir;
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Manifest {
-    pub files: Vec<Entry>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Entry {
-    /// The file's path in the share, separated by `/`.
-    pub path: String,
-    pub size: u64,
-}
-
-impl Manifest {
-    /// Returns the size of all files together.
-    pub fn size(&self) -> Result<u64> {
-        self.files
-            .iter()
-            .try_fold(0_u64, |total, file| total.checked_add(file.size))
-            .context("the share's manifest is invalid")
-    }
-}
+use zeroshare_protocol::{Manifest, ManifestEntry};
 
 /// Reads the files of a share one after another.
 #[derive(Debug)]
@@ -44,7 +21,6 @@ impl Reader {
     pub fn open(paths: &[PathBuf]) -> Result<(Manifest, Self)> {
         let mut entries = Vec::new();
         let mut sources = Vec::new();
-        let mut names = HashSet::new();
 
         for root in paths {
             let root = fs::canonicalize(root).with_context(|| format!("could not open {}", root.display()))?;
@@ -59,22 +35,19 @@ impl Reader {
                     continue;
                 }
                 let path = share_path(item.path().strip_prefix(parent)?)?;
-                ensure!(
-                    names.insert(path.clone()),
-                    "two of the files would both be named {path}"
-                );
                 let size = item.metadata()?.len();
-                entries.push(Entry { path, size });
+                entries.push(ManifestEntry { path, size });
                 sources.push((item.into_path(), size));
             }
         }
-        ensure!(!entries.is_empty(), "there are no files to share");
+        let manifest = Manifest { files: entries };
+        manifest.validate()?;
 
         let reader = Self {
             files: sources.into_iter(),
             current: None,
         };
-        Ok((Manifest { files: entries }, reader))
+        Ok((manifest, reader))
     }
 }
 
@@ -227,14 +200,12 @@ fn share_path(path: &Path) -> Result<String> {
         .join("/"))
 }
 
-/// Converts a path from a manifest, refusing any that could leave the output folder.
+/// Converts a path from a valid manifest, refusing any that this system would read differently,
+/// such as `C:\file` on Windows.
 fn local_path(path: &str) -> Result<PathBuf> {
     let local = PathBuf::from(path);
-    let is_plain = !path.is_empty()
-        && path.split('/').all(|part| !matches!(part, "" | "." | ".."))
-        && local.components().all(|part| matches!(part, Component::Normal(_)));
     ensure!(
-        is_plain,
+        local.components().all(|part| matches!(part, Component::Normal(_))),
         "the share has an unsafe file path: {}",
         crate::printable(path)
     );
@@ -271,18 +242,11 @@ mod tests {
     }
 
     #[test]
-    fn unsafe_paths_are_refused() {
-        for path in ["", "/etc/passwd", "../up", "a/../../up", "a//b", "./a", "a/"] {
-            assert!(local_path(path).is_err(), "{path:?}");
-        }
-    }
-
-    #[test]
     fn existing_files_are_never_overwritten() {
         let target = tempfile::tempdir().unwrap();
         fs::write(target.path().join("a"), "mine").unwrap();
         let manifest = Manifest {
-            files: vec![Entry {
+            files: vec![ManifestEntry {
                 path: "a".into(),
                 size: 1,
             }],

@@ -40,7 +40,7 @@ pub async fn store(
     }
 
     // A retry may follow a completion that reached the bucket but not the database...
-    let key = share.object_key();
+    let key = share.object_key.clone();
     let size = match store.size(&key).await? {
         Some(size) => Some(size),
         None => {

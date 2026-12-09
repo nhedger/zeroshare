@@ -7,14 +7,13 @@ use base64::engine::general_purpose::STANDARD;
 use reqwest::StatusCode;
 use reqwest::header::RANGE;
 use tokio::task;
-use zeroshare_crypto::{CHUNK_SIZE, ChunkPosition, ShareKeys, TAG_SIZE};
-use zeroshare_protocol::Token;
+use zeroshare_crypto::{CHUNK_SIZE, ChunkPosition, ShareKeys, TAG_SIZE, chunk_count, encrypted_size};
+use zeroshare_protocol::{Manifest, Token};
 
 use crate::api::{Api, MAX_ATTEMPTS, is_transient, retry_delay};
-use crate::archive::{Manifest, Writer};
+use crate::archive::Writer;
 use crate::link::ShareLink;
 use crate::progress_bar;
-use crate::send::{chunk_count, encrypted_size};
 
 /// Downloads a share into `output` and returns the paths it saved.
 pub async fn receive(link: &ShareLink, passphrase: Option<&str>, output: &Path) -> Result<Vec<PathBuf>> {
@@ -25,6 +24,7 @@ pub async fn receive(link: &ShareLink, passphrase: Option<&str>, output: &Path) 
     let details = api.details(&link.id, &access).await?;
     let manifest = keys.open_manifest(&STANDARD.decode(details.manifest)?)?;
     let manifest: Manifest = serde_json::from_slice(&manifest).context("the share's manifest is invalid")?;
+    manifest.validate()?;
     let plaintext_size = manifest.size()?;
     ensure!(
         encrypted_size(plaintext_size) == details.size,

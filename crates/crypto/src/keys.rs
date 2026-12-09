@@ -8,6 +8,7 @@ use sha2::Sha256;
 use zeroize::Zeroizing;
 
 use crate::CryptoError;
+use crate::secret::SECRET_SIZE;
 
 const MANIFEST_NONCE_SIZE: usize = 24;
 const MANIFEST_AAD: &[u8] = b"zeroshare/v1/manifest";
@@ -36,15 +37,15 @@ pub struct ShareKeys {
 }
 
 impl ShareKeys {
-    pub(crate) fn derive(secret: &[u8; 32], stretched_passphrase: Option<&[u8; 32]>) -> Self {
-        let mut input = Zeroizing::new([0; 64]);
-        input[..32].copy_from_slice(secret);
+    pub(crate) fn derive(secret: &[u8; SECRET_SIZE], stretched_passphrase: Option<&[u8; 32]>) -> Self {
+        let mut input = Zeroizing::new([0; SECRET_SIZE + 32]);
+        input[..SECRET_SIZE].copy_from_slice(secret);
         let length = match stretched_passphrase {
             Some(stretched) => {
-                input[32..].copy_from_slice(stretched);
-                64
+                input[SECRET_SIZE..].copy_from_slice(stretched);
+                input.len()
             }
-            None => 32,
+            None => SECRET_SIZE,
         };
         let hkdf = Hkdf::<Sha256>::new(None, &input[..length]);
 
@@ -56,7 +57,10 @@ impl ShareKeys {
     }
 
     /// Stretches a passphrase, salted by the share's own secret so that the salt is unique to it.
-    pub(crate) fn stretch_passphrase(secret: &[u8; 32], passphrase: &str) -> Result<Zeroizing<[u8; 32]>, CryptoError> {
+    pub(crate) fn stretch_passphrase(
+        secret: &[u8; SECRET_SIZE],
+        passphrase: &str,
+    ) -> Result<Zeroizing<[u8; 32]>, CryptoError> {
         let salt = expand(&Hkdf::new(None, secret), b"zeroshare/v1/passphrase-salt");
         let params = Params::new(ARGON2_MEMORY_KIB, ARGON2_PASSES, ARGON2_LANES, Some(32))
             .map_err(|_| CryptoError::PassphraseHash)?;

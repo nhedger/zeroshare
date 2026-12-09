@@ -5,9 +5,10 @@ use aws_sdk_s3::Client;
 use aws_sdk_s3::config::{Credentials, RequestChecksumCalculation};
 use aws_sdk_s3::error::ProvideErrorMetadata;
 use aws_sdk_s3::presigning::PresigningConfig;
-use aws_sdk_s3::types::{CompletedMultipartUpload, CompletedPart};
+use aws_sdk_s3::types::{CompletedMultipartUpload, CompletedPart, CorsConfiguration, CorsRule};
 use aws_smithy_http_client::tls::{Provider, rustls_provider::CryptoMode};
 use laravel::config::filesystems::{DiskConfig, Filesystems, S3Disk};
+use url::Url;
 use zeroshare_protocol::UploadedPart;
 
 /// The bucket that holds encrypted content.
@@ -17,12 +18,13 @@ use zeroshare_protocol::UploadedPart;
 pub struct ObjectStore {
     client: Client,
     bucket: String,
+    origin: String,
 }
 
 impl ObjectStore {
     pub async fn from_config(filesystems: &Filesystems) -> laravel::Result<Self> {
         match filesystems.disks.get(&filesystems.default) {
-            Some(DiskConfig::S3(disk)) if !disk.bucket.is_empty() => Ok(Self::connect(disk).await),
+            Some(DiskConfig::S3(disk)) if !disk.bucket.is_empty() => Self::connect(disk).await,
             Some(DiskConfig::LaravelCloud(disk)) => {
                 let disk = S3Disk {
                     bucket: disk.bucket.clone(),
@@ -32,7 +34,7 @@ impl ObjectStore {
                     credentials: Some(disk.credentials.clone()),
                     public_url: None,
                 };
-                Ok(Self::connect(&disk).await)
+                Self::connect(&disk).await
             }
             _ => Err(laravel::Error::msg(
                 "the default disk must be an S3 bucket; set FILESYSTEM_DISK=s3 and AWS_BUCKET",
@@ -40,7 +42,7 @@ impl ObjectStore {
         }
     }
 
-    async fn connect(disk: &S3Disk) -> Self {
+    async fn connect(disk: &S3Disk) -> laravel::Result<Self> {
         let http_client = aws_smithy_http_client::Builder::new()
             .tls_provider(Provider::Rustls(CryptoMode::Ring))
             .build_https();
@@ -64,10 +66,42 @@ impl ObjectStore {
             config = config.endpoint_url(endpoint);
         }
 
-        Self {
+        let mut store = Self {
             client: Client::from_conf(config.build()),
             bucket: disk.bucket.clone(),
-        }
+            origin: String::new(),
+        };
+        // Only the SDK knows whether the bucket is in the host or the path...
+        let url = store.download_url("origin", Duration::from_secs(1)).await?;
+        store.origin = Url::parse(&url)?.origin().ascii_serialization();
+
+        Ok(store)
+    }
+
+    /// Returns the origin of presigned URLs, such as `https://bucket.s3.eu-west-1.amazonaws.com`.
+    pub fn origin(&self) -> &str {
+        &self.origin
+    }
+
+    /// Replaces the bucket's CORS rules with one that lets browsers on `origin` transfer parts.
+    pub async fn allow_origin(&self, origin: &str) -> laravel::Result<()> {
+        let rule = CorsRule::builder()
+            .allowed_origins(origin)
+            .allowed_methods("GET")
+            .allowed_methods("PUT")
+            .allowed_headers("*")
+            .expose_headers("ETag")
+            .max_age_seconds(3600)
+            .build()?;
+
+        self.client
+            .put_bucket_cors()
+            .bucket(&self.bucket)
+            .cors_configuration(CorsConfiguration::builder().cors_rules(rule).build()?)
+            .send()
+            .await?;
+
+        Ok(())
     }
 
     pub async fn start_upload(&self, key: &str) -> laravel::Result<String> {
@@ -155,6 +189,14 @@ impl ObjectStore {
 
     /// Removes the object and any unfinished upload. Succeeds when they're already gone.
     pub async fn delete(&self, key: &str, upload_id: &str) -> laravel::Result<()> {
+        self.abort_upload(key, upload_id).await?;
+        self.client.delete_object().bucket(&self.bucket).key(key).send().await?;
+
+        Ok(())
+    }
+
+    /// Discards an unfinished upload, leaving any object with the same key alone.
+    pub async fn abort_upload(&self, key: &str, upload_id: &str) -> laravel::Result<()> {
         let aborted = self
             .client
             .abort_multipart_upload()
@@ -163,14 +205,10 @@ impl ObjectStore {
             .upload_id(upload_id)
             .send()
             .await;
-        if let Err(error) = aborted
-            && error.code() != Some("NoSuchUpload")
-        {
-            return Err(error.into());
+
+        match aborted {
+            Err(error) if error.code() != Some("NoSuchUpload") => Err(error.into()),
+            _ => Ok(()),
         }
-
-        self.client.delete_object().bucket(&self.bucket).key(key).send().await?;
-
-        Ok(())
     }
 }

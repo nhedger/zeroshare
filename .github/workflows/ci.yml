@@ -25,6 +25,7 @@ jobs:
             - uses: dtolnay/rust-toolchain@stable
               with:
                   components: rustfmt, clippy
+                  targets: wasm32-unknown-unknown
 
             - name: Check formatting
               run: cargo fmt --all --check
@@ -39,6 +40,24 @@ jobs:
             # Building it alone catches dependency features that only the server enables.
             - name: Build the client
               run: cargo build --package zeroshare --locked
+
+            - uses: actions/setup-node@v6
+              with:
+                  node-version: 24
+                  cache: npm
+                  cache-dependency-path: crates/server/package-lock.json
+
+            - name: Build the web client
+              working-directory: crates/server
+              run: |
+                  npm ci
+                  npm run build
+
+            - name: Check and test the web client
+              working-directory: crates/server
+              run: |
+                  npm run check
+                  npm test
 
             - name: Start the database and bucket
               run: |

@@ -8,12 +8,16 @@ pub fn routes(route: &mut Router) {
         .post("/shares", shares::store)
         .middleware(Throttle::per_minute(20).bucket("create"));
 
+    // Clients ask for each 8 MiB part as they reach it, so a low limit would slow large uploads down...
+    route
+        .post("/shares/{id}/parts", share_parts::store)
+        .middleware(Throttle::per_minute(6000).bucket("parts"));
+
     route
         .middleware(Throttle::per_minute(600).bucket("shares"))
         .group(|route| {
             route.get("/shares/{id}", shares::show);
             route.delete("/shares/{id}", shares::destroy);
-            route.post("/shares/{id}/parts", share_parts::store);
             route.post("/shares/{id}/completion", share_completions::store);
             route.post("/shares/{id}/downloads", share_downloads::store);
         });

@@ -32,7 +32,7 @@ pub async fn store(
         let length = part_length(u64::try_from(share.size)?, number).or_abort(422)?;
         let url = store
             .part_url(
-                &share.object_key(),
+                &share.object_key,
                 &share.upload_id,
                 i32::try_from(number)?,
                 i64::try_from(length)?,
