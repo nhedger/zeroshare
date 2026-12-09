@@ -31,12 +31,14 @@ export async function send(options: SendOptions, report: (report: Report) => voi
 
     let uploadToken = options.uploadToken;
     let dropbox = {};
+    let notifies = false;
     if (options.dropbox) {
         // The server sends the key, and the link proves that it's the dropbox owner's.
         uploadToken = dropboxUploadToken(options.dropbox.fragment);
         const details = await showDropbox(options.dropbox.id, uploadToken, signal);
         checkDropboxKey(options.dropbox.fragment, details.public_key);
         dropbox = { dropbox: options.dropbox.id, sealed_secret: sealer.sealTo(details.public_key) };
+        notifies = details.notifies;
     }
 
     const owner = new OwnerToken();
@@ -70,7 +72,14 @@ export async function send(options: SendOptions, report: (report: Report) => voi
         throw error;
     }
 
-    report({ type: 'sent', id: share.id, fragment: sealer.fragment(), ownerToken, expiresAt: share.expires_at });
+    report({
+        type: 'sent',
+        id: share.id,
+        fragment: sealer.fragment(),
+        ownerToken,
+        expiresAt: share.expires_at,
+        notifies,
+    });
 }
 
 interface Upload {

@@ -103,6 +103,7 @@
         "title": "Dateien senden",
         "intro": "Teilen Sie Dateien und Ordner mit einem Link. Sie werden verschlüsselt, bevor sie Ihr Gerät verlassen, sodass nur Personen mit dem Link sie öffnen können.",
         "dropboxTitle": "Dateien an diese Dropbox senden",
+        "dropboxTitleNamed": "Dateien an „{{title}}“ senden",
         "dropboxIntro": "Sie werden in Ihrem Browser verschlüsselt, bevor sie hochgeladen werden, sodass nur die Inhaberin oder der Inhaber der Dropbox sie öffnen kann. Nach dem Senden nicht einmal mehr Sie selbst.",
         "dropboxHeadTitle": "An eine Dropbox senden",
         "sending": {
@@ -124,8 +125,9 @@
         "submit_other": "{{n}} Dateien senden ({{size}})",
         "wantFiles": "Möchten Sie Dateien von jemand anderem erhalten? <to>Erstellen Sie eine Dropbox</to> und geben Sie den Link weiter.",
         "titleBadge": "Optional · nicht verschlüsselt",
-        "titleDescription": "Damit Sie die Dateien im Verlauf Ihrer anderen Geräte wiederfinden. Dieser Server kann ihn lesen, schreiben Sie also nichts Privates hinein.",
-        "titleField": "Titel"
+        "titleDescription": "Alle mit dem Link sehen ihn, dieser Server auch: Er ist nicht verschlüsselt, schreiben Sie also nichts Privates hinein.",
+        "titleField": "Titel",
+        "generatePassphrase": "Passphrase erzeugen"
     },
     "sent": {
         "title": "Ihr Link ist bereit",
@@ -137,6 +139,7 @@
         "dropbox": {
             "title": "Ihre Dateien sind gesendet",
             "intro": "Nur die Inhaberin oder der Inhaber der Dropbox kann sie öffnen.",
+            "introNotified": "Nur die Inhaberin oder der Inhaber der Dropbox kann sie öffnen. Wir haben per E-Mail Bescheid gegeben.",
             "headTitle": "Gesendet",
             "takeBack": "Um die Dateien zurückzunehmen, speichern Sie den Lösch-Link für sich."
         },
@@ -189,7 +192,7 @@
             "copyPrivate": "Privaten Link kopieren",
             "warning": "Jeder mit dem privaten Link kann Ihre Dateien öffnen. Geben Sie ihn nicht an Absender weiter."
         },
-        "titleDescription": "Damit Sie sie in Ihrem Konto wiederfinden. Dieser Server kann ihn lesen, schreiben Sie also nichts Privates hinein.",
+        "titleDescription": "Wer Ihnen Dateien sendet, sieht ihn, dieser Server auch: Er ist nicht verschlüsselt, schreiben Sie also nichts Privates hinein.",
         "sections": {
             "details": "Details",
             "notifications": "Benachrichtigungen"

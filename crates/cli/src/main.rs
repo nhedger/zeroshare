@@ -89,6 +89,9 @@ struct CreateDropboxArgs {
     /// Get an email when something arrives, at most once an hour. The server stores this address.
     #[arg(long)]
     email: Option<String>,
+    /// A title that senders see. It isn't encrypted: the server stores it as it is.
+    #[arg(long, value_parser = title)]
+    title: Option<String>,
     /// Your account's token, or the server's upload token, if it needs one.
     #[arg(
         long = "token",
@@ -109,7 +112,7 @@ struct SendArgs {
     #[arg(long, env = "ZEROSHARE_SERVER", required_unless_present = "to")]
     server: Option<Url>,
     /// Send to a dropbox instead of making a link, using the link its owner gave you.
-    #[arg(long, conflicts_with_all = ["max_downloads", "passphrase"])]
+    #[arg(long, conflicts_with_all = ["max_downloads", "passphrase", "title"])]
     to: Option<String>,
     /// How long the share lasts, such as `1h` or `7d`.
     #[arg(long, default_value = "7d", value_parser = humantime::parse_duration)]
@@ -120,6 +123,9 @@ struct SendArgs {
     /// Also require a passphrase, read from `ZEROSHARE_PASSPHRASE` or a prompt.
     #[arg(long)]
     passphrase: bool,
+    /// A title that recipients see. It isn't encrypted: the server stores it as it is.
+    #[arg(long, value_parser = title)]
+    title: Option<String>,
     /// Your account's token, or the server's upload token, if it needs one.
     #[arg(
         long = "token",
@@ -164,18 +170,31 @@ async fn send(args: SendArgs) -> Result<()> {
         (None, None) => bail!("say which server to upload to, with --server or ZEROSHARE_SERVER"),
     };
     let to_dropbox = dropbox.is_some();
+    let notifies = dropbox.as_ref().is_some_and(|dropbox| dropbox.notifies);
+    let dropbox_title = dropbox.as_ref().and_then(|dropbox| dropbox.title.clone());
     let options = send::Options {
         expires: args.expires,
         max_downloads: args.max_downloads,
         passphrase,
         upload_token,
         dropbox,
+        title: args.title,
     };
 
     let sent = send::send(&api, &args.paths, options).await?;
 
     if to_dropbox {
-        eprintln!("Sent. Only the dropbox's owner can open it. To take it back, run:");
+        match dropbox_title {
+            Some(title) => eprintln!(
+                "Sent to \"{}\". Only the dropbox's owner can open it.",
+                printable(&title)
+            ),
+            None => eprintln!("Sent. Only the dropbox's owner can open it."),
+        }
+        if notifies {
+            eprintln!("We've let them know by email.");
+        }
+        eprintln!("To take it back, run:");
         eprintln!("  zeroshare delete '{}'", sent.delete_link);
     } else {
         eprintln!("Expires {}. To delete it sooner, run:", sent.expires_at);
@@ -193,6 +212,7 @@ async fn dropbox(command: DropboxCommand) -> Result<()> {
                 expires: args.expires,
                 passphrase: if args.passphrase { Some(new_passphrase()?) } else { None },
                 email: args.email.filter(|email| !email.is_empty()),
+                title: args.title,
                 upload_token: parse_upload_token(args.upload_token)?,
             };
             let created = dropbox::create(&Api::new(args.server)?, options).await?;
@@ -208,6 +228,9 @@ async fn dropbox(command: DropboxCommand) -> Result<()> {
         DropboxCommand::List { link } => {
             let link: DropboxOwnerLink = read_link(&link)?.parse()?;
             let opened = dropbox::open(&link, owner_passphrase(&link)?.as_deref()).await?;
+            if let Some(title) = &opened.contents.title {
+                eprintln!("{}", printable(title));
+            }
             eprintln!("Expires {}.", opened.contents.expires_at);
             if opened.uploads.is_empty() {
                 eprintln!("Nothing has arrived yet.");
@@ -267,7 +290,11 @@ async fn get(args: GetArgs) -> Result<()> {
         Protection::LinkAndPassphrase => Some(existing_passphrase("Passphrase: ")?),
     };
 
-    for path in receive::receive(&link, passphrase.as_deref(), &args.output).await? {
+    let received = receive::receive(&link, passphrase.as_deref(), &args.output).await?;
+    if let Some(title) = &received.title {
+        eprintln!("{}", printable(title));
+    }
+    for path in received.paths {
         println!("{}", printable(&path.to_string_lossy()));
     }
 
@@ -335,4 +362,14 @@ fn printable(name: &str) -> String {
             }
         })
         .collect()
+}
+
+/// A title the server accepts: at most 100 characters, without surrounding spaces.
+fn title(value: &str) -> Result<String, String> {
+    let title = value.trim();
+    if title.chars().count() > 100 {
+        return Err("a title can have at most 100 characters".into());
+    }
+
+    Ok(title.to_owned())
 }

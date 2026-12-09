@@ -31,6 +31,8 @@ interface Contents {
     ownerToken: string;
     expiresAt: string;
     notifies: boolean;
+    /** The owner's title, which isn't encrypted. */
+    title: string | null;
     uploads: DropboxUpload[];
 }
 
@@ -153,7 +155,7 @@ function OpenDropbox({ id, fragment }: { id: string; fragment: string }) {
 
     return (
         <Layout
-            title={t('dropboxFiles.title')}
+            title={contents.title ?? t('dropboxFiles.title')}
             intro={t(contents.notifies ? 'dropboxFiles.introWithEmail' : 'dropboxFiles.intro', {
                 date: formatDate(contents.expiresAt),
             })}

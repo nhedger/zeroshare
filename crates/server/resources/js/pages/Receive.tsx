@@ -36,6 +36,8 @@ export default function Receive({ id }: { id: string }) {
 
 interface Details {
     manifest: Manifest;
+    /** The sender's title, which isn't encrypted. */
+    title: string | null;
     expiresAt: string;
     downloadsLeft: number | null;
 }
@@ -139,7 +141,7 @@ function ReceiveShare({ id, fragment }: { id: string; fragment: string }) {
 
     return (
         <Layout
-            title={t('receive.title', { count: files.length, n: formatNumber(files.length) })}
+            title={details.title ?? t('receive.title', { count: files.length, n: formatNumber(files.length) })}
             intro={describeLimits(details)}
         >
             <Head title={t('receive.headTitle')} />

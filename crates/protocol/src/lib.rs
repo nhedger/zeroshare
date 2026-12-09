@@ -42,6 +42,9 @@ pub struct CreateShare {
     /// For a dropbox, the share's secret sealed to its public key, in standard base64.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sealed_secret: Option<String>,
+    /// A title for the people with the link. It isn't encrypted: the server stores it as it is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
 }
 
 /// The response to `POST /api/shares`.
@@ -98,6 +101,9 @@ pub struct ShareDetails {
     pub expires_at: String,
     /// How many downloads are left, or `None` for no limit.
     pub downloads_left: Option<u32>,
+    /// The sender's title, which isn't encrypted.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
 }
 
 /// The response to `POST /api/shares/{id}/downloads`.
@@ -121,6 +127,9 @@ pub struct CreateDropbox {
     /// Where to send a note when something arrives.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub email: Option<String>,
+    /// A title for the people with the link. It isn't encrypted: the server stores it as it is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
 }
 
 /// The response to `POST /api/dropboxes`.
@@ -139,6 +148,12 @@ pub struct DropboxDetails {
     pub public_key: String,
     /// When the dropbox expires, in RFC 3339 format.
     pub expires_at: String,
+    /// Whether the owner gets an email when files arrive, so senders can say they were told.
+    #[serde(default)]
+    pub notifies: bool,
+    /// The owner's title, which isn't encrypted.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
 }
 
 /// The response to `GET /api/dropboxes/{id}/uploads`, for the owner.
@@ -148,6 +163,9 @@ pub struct DropboxContents {
     pub expires_at: String,
     /// Whether the owner gets an email when something arrives.
     pub notifies: bool,
+    /// The owner's title, which isn't encrypted.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
     /// Finished uploads, oldest first.
     pub uploads: Vec<DropboxUpload>,
 }

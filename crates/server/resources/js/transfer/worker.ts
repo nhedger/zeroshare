@@ -54,6 +54,8 @@ async function run(command: Exclude<Command, { type: 'cancel' | 'locale' }>, sig
                 return;
             }
             return dropbox.open(command.id, command.fragment, command.passphrase, report, signal);
+        case 'find-dropbox':
+            return dropbox.find(command.id, command.fragment, report, signal);
     }
 }
 

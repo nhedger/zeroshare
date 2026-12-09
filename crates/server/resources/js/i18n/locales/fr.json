@@ -105,6 +105,7 @@
         "title": "Envoyer des fichiers",
         "intro": "Partagez fichiers et dossiers avec un lien. Ils sont chiffrés avant de quitter votre appareil : seules les personnes qui ont le lien peuvent les ouvrir.",
         "dropboxTitle": "Envoyer des fichiers à cette boîte de dépôt",
+        "dropboxTitleNamed": "Envoyer des fichiers à « {{title}} »",
         "dropboxIntro": "Ils sont chiffrés dans votre navigateur avant d’être envoyés, pour que seul le propriétaire de la boîte de dépôt puisse les ouvrir. Même vous ne le pourrez plus une fois qu’ils seront envoyés.",
         "dropboxHeadTitle": "Envoyer vers une boîte de dépôt",
         "sending": {
@@ -129,8 +130,9 @@
         "submit_other": "Envoyer {{n}} fichiers ({{size}})",
         "wantFiles": "Vous voulez recevoir des fichiers de quelqu’un ? <to>Créez une boîte de dépôt</to> et donnez-lui son lien.",
         "titleBadge": "Facultatif · non chiffré",
-        "titleDescription": "Pour le retrouver dans votre historique sur vos autres appareils. Ce serveur peut le lire : n’y mettez rien de privé.",
-        "titleField": "Titre"
+        "titleDescription": "Toute personne ayant le lien le voit, ce serveur aussi : il n’est pas chiffré, n’y mettez rien de privé.",
+        "titleField": "Titre",
+        "generatePassphrase": "Générer une phrase secrète"
     },
     "sent": {
         "title": "Votre lien est prêt",
@@ -142,6 +144,7 @@
         "dropbox": {
             "title": "Vos fichiers sont envoyés",
             "intro": "Seul le propriétaire de la boîte de dépôt peut les ouvrir.",
+            "introNotified": "Seul le propriétaire de la boîte de dépôt peut les ouvrir. Nous l’avons prévenu par e-mail.",
             "headTitle": "Envoyé",
             "takeBack": "Pour retirer les fichiers, gardez le lien de suppression pour vous."
         },
@@ -196,7 +199,7 @@
             "copyPrivate": "Copier le lien privé",
             "warning": "Toute personne disposant du lien privé peut ouvrir vos fichiers. Ne le donnez pas aux expéditeurs."
         },
-        "titleDescription": "Pour la retrouver dans votre compte. Ce serveur peut le lire : n’y mettez rien de privé.",
+        "titleDescription": "Les personnes qui vous envoient des fichiers le voient, ce serveur aussi : il n’est pas chiffré, n’y mettez rien de privé.",
         "sections": {
             "details": "Détails",
             "notifications": "Notifications"

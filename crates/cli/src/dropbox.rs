@@ -19,6 +19,7 @@ pub struct Options {
     pub passphrase: Option<String>,
     pub email: Option<String>,
     pub upload_token: Option<Token>,
+    pub title: Option<String>,
 }
 
 #[derive(Debug)]
@@ -42,6 +43,7 @@ pub async fn create(api: &Api, options: Options) -> Result<Created> {
         owner_hash: Token::from(*keys.owner_token()).hash(),
         expires_in: options.expires.as_secs(),
         email: options.email,
+        title: options.title,
     };
     let created = api.create_dropbox(&request, options.upload_token.as_ref()).await?;
 
@@ -76,6 +78,8 @@ pub async fn recipient(api: &Api, link: &DropboxLink) -> Result<send::Dropbox> {
         id: link.id.clone(),
         upload_token,
         key,
+        notifies: details.notifies,
+        title: details.title,
     })
 }
 
@@ -110,7 +114,7 @@ pub async fn open(link: &DropboxOwnerLink, passphrase: Option<&str>) -> Result<O
             id: upload.id.clone(),
             secret,
         };
-        let manifest = receive::manifest(&api, &share, None).await?.0;
+        let (manifest, ..) = receive::manifest(&api, &share, None).await?;
         uploads.push(Upload {
             link: share,
             manifest,
@@ -127,7 +131,7 @@ pub async fn download(uploads: &[Upload], output: &Path) -> Result<Vec<PathBuf>>
     for upload in uploads {
         let folder = output.join(&upload.link.id);
         std::fs::create_dir_all(&folder).with_context(|| format!("could not create {}", folder.display()))?;
-        saved.extend(receive::receive(&upload.link, None, &folder).await?);
+        saved.extend(receive::receive(&upload.link, None, &folder).await?.paths);
     }
 
     Ok(saved)

@@ -3,6 +3,7 @@
 use app::models::{Share, share_id};
 use app::services::ObjectStore;
 use app::shares;
+use laravel::model::update;
 use laravel::testing::prelude::*;
 use zeroshare_protocol::{CreatedShare, Download, SignedPart, Token};
 
@@ -237,15 +238,33 @@ async fn shares_beyond_the_limits_are_rejected(app: Application) {
 }
 
 #[laravel::test]
-async fn guests_shares_have_no_title(app: Application) {
+async fn guests_may_title_their_shares(app: Application) {
     let (owner, access) = (Token::generate().unwrap(), Token::generate().unwrap());
     let mut share = new_share(&owner, &access, None);
-    share["title"] = json!("Contract");
+    share["title"] = json!(" Contract ");
     let created = app.post("/api/shares").json(share).await.assert_created().json();
     let created: CreatedShare = serde_json::from_value(created).unwrap();
 
     let share = Share::find_or_fail(share_id::decode(&created.id).unwrap())
         .await
         .unwrap();
-    assert_eq!(share.title, None);
+    assert_eq!(share.title.as_deref(), Some("Contract"));
+}
+
+#[laravel::test]
+async fn recipients_see_the_title(app: Application) {
+    let upload = Upload::finished(&app, None).await;
+    app.get(upload.path(""))
+        .token(upload.access.expose())
+        .await
+        .assert_json_missing_path("title");
+
+    let id = share_id::decode(&upload.id).unwrap();
+    update!(Share::query().filter(Share::id.eq(id)) { title: Some("Contract") })
+        .await
+        .unwrap();
+    app.get(upload.path(""))
+        .token(upload.access.expose())
+        .await
+        .assert_json(json!({ "title": "Contract" }));
 }

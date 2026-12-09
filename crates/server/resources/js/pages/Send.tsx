@@ -1,7 +1,7 @@
-import { Button, Card, Input, Link, Select, Text } from '@fluxui-dev/react';
-import { LockClosedIcon } from '@fluxui-dev/react/icons';
+import { Button, Card, Input, Link, Select, Text, Tooltip } from '@fluxui-dev/react';
+import { LockClosedIcon, SparklesIcon } from '@fluxui-dev/react/icons';
 import { Head } from '@inertiajs/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { CopyButton } from '../components/CopyButton';
 import { DropZone } from '../components/DropZone';
@@ -9,6 +9,7 @@ import { ErrorMessage } from '../components/ErrorMessage';
 import { Features } from '../components/Features';
 import { FileList } from '../components/FileList';
 import { Layout } from '../components/Layout';
+import { generatePassphrase } from '../passphrase';
 import { Progress } from '../components/Progress';
 import { mergeFiles } from '../files';
 import { formatDate, formatNumber, formatSize } from '../format';
@@ -33,6 +34,7 @@ interface Sent {
     fragment: string;
     ownerToken: string;
     expiresAt: string;
+    notifies: boolean;
 }
 
 type State =
@@ -71,6 +73,7 @@ function SendFiles({ maxSize, maxExpiry, sending, dropbox, fragment }: Props & {
     const [passphrase, setPassphrase] = useState('');
     const [title, setTitle] = useState('');
     const [uploadToken, setUploadToken] = useState('');
+    const [dropboxTitle, setDropboxTitle] = useState<string | null>(null);
     useLeaveWarning(state.step === 'sending');
 
     const run = useTransfer((report) => {
@@ -90,12 +93,20 @@ function SendFiles({ maxSize, maxExpiry, sending, dropbox, fragment }: Props & {
                     toDropbox,
                 });
                 return setState({ step: 'sent', share: report });
+            case 'dropbox-found':
+                return setDropboxTitle(report.title);
             case 'cancelled':
                 return setState({ step: 'choosing' });
             case 'failed':
                 return setState({ step: 'choosing', error: report.message });
         }
     });
+
+    useEffect(() => {
+        if (dropbox !== undefined) {
+            run({ type: 'find-dropbox', id: dropbox, fragment });
+        }
+    }, [run, dropbox, fragment]);
 
     const size = files.reduce((total, { file }) => total + file.size, 0);
     const tooLarge = size > maxSize;
@@ -111,7 +122,7 @@ function SendFiles({ maxSize, maxExpiry, sending, dropbox, fragment }: Props & {
                 passphrase: toDropbox ? null : passphrase || null,
                 uploadToken: pass ?? (uploadToken.trim() || null),
                 dropbox: toDropbox ? { id: dropbox, fragment } : null,
-                title: pass === null ? null : title.trim() || null,
+                title: toDropbox ? null : title.trim() || null,
             },
         });
     };
@@ -149,7 +160,13 @@ function SendFiles({ maxSize, maxExpiry, sending, dropbox, fragment }: Props & {
 
     return (
         <Layout
-            title={toDropbox ? t('send.dropboxTitle') : t('send.title')}
+            title={
+                toDropbox
+                    ? dropboxTitle === null
+                        ? t('send.dropboxTitle')
+                        : t('send.dropboxTitleNamed', { title: dropboxTitle })
+                    : t('send.title')
+            }
             intro={toDropbox ? t('send.dropboxIntro') : t('send.intro')}
         >
             <Head title={toDropbox ? t('send.dropboxHeadTitle') : ''} />
@@ -211,11 +228,24 @@ function SendFiles({ maxSize, maxExpiry, sending, dropbox, fragment }: Props & {
                                         autoComplete="off"
                                         autoCapitalize="none"
                                         spellCheck={false}
+                                        copyable={passphrase !== ''}
+                                        iconTrailing={
+                                            <Tooltip content={t('send.generatePassphrase')}>
+                                                <Button
+                                                    size="sm"
+                                                    variant="subtle"
+                                                    icon={SparklesIcon}
+                                                    className="-mr-1"
+                                                    aria-label={t('send.generatePassphrase')}
+                                                    onClick={() => setPassphrase(generatePassphrase())}
+                                                />
+                                            </Tooltip>
+                                        }
                                         onValueChange={setPassphrase}
                                     />
                                 </>
                             )}
-                            {pass !== null && (
+                            {!toDropbox && (
                                 <Input
                                     label={t('send.titleField')}
                                     badge={t('send.titleBadge')}
@@ -325,7 +355,10 @@ function SentToDropbox({ share, onStartOver }: { share: Sent; onStartOver: () =>
     const deleteLink = `${window.location.origin}/s/${share.id}#delete.${share.ownerToken}`;
 
     return (
-        <Layout title={t('sent.dropbox.title')} intro={t('sent.dropbox.intro')}>
+        <Layout
+            title={t('sent.dropbox.title')}
+            intro={t(share.notifies ? 'sent.dropbox.introNotified' : 'sent.dropbox.intro')}
+        >
             <Head title={t('sent.dropbox.headTitle')} />
             <div className="flex flex-wrap gap-3">
                 <Button variant="primary" onClick={onStartOver}>

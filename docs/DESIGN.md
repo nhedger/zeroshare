@@ -112,7 +112,7 @@ An account that's no longer allowed can't send. Uploads to a dropbox belong to n
 
 ## What the server can learn
 
-The server and bucket see each share's total size, which account sent it if there was one, its timing and limits, how often it's downloaded, the size of its manifest, and clients' IP addresses. For a dropbox, they also see which uploads it received, and its owner's email address if they gave one. A signed-in sender may give a share a title, to find it in their history on other devices; the web client says that it isn't encrypted.
+The server and bucket see each share's total size, which account sent it if there was one, its timing and limits, how often it's downloaded, the size of its manifest, and clients' IP addresses. For a dropbox, they also see which uploads it received, and its owner's email address if they gave one. Senders may give a share, and owners a dropbox, a title. It isn't encrypted: the server stores it, and shows it to anyone with the link, and to the account that made it. The clients say so where the title is entered.
 
 They can't see file contents, names, or individual sizes, or the link's secret or passphrase. Someone who takes over the server or bucket can delete or withhold shares, but can't alter one without the client noticing. This assumes a client that they don't control; see the limits below for the web client.
 

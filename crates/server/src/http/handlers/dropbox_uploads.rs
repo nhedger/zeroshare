@@ -30,6 +30,7 @@ pub async fn index(Params(id): Params<String>, request: Request) -> laravel::Res
     Ok(Json(DropboxContents {
         expires_at: dropbox.expires_at.to_string(),
         notifies: dropbox.email.is_some(),
+        title: dropbox.title,
         uploads,
     }))
 }

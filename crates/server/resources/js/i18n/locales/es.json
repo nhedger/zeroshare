@@ -105,6 +105,7 @@
         "title": "Enviar archivos",
         "intro": "Comparte archivos y carpetas con un enlace. Se cifran antes de salir de tu dispositivo, así que solo quien tenga el enlace puede abrirlos.",
         "dropboxTitle": "Enviar archivos a este buzón",
+        "dropboxTitleNamed": "Enviar archivos a «{{title}}»",
         "dropboxIntro": "Se cifran en tu navegador antes de subirse, para que solo el propietario del buzón pueda abrirlos. Ni siquiera tú podrás, una vez enviados.",
         "dropboxHeadTitle": "Enviar a un buzón",
         "sending": {
@@ -129,8 +130,9 @@
         "submit_other": "Enviar {{n}} archivos ({{size}})",
         "wantFiles": "¿Quieres que alguien te envíe archivos? <to>Crea un buzón</to> y dale su enlace.",
         "titleBadge": "Opcional · sin cifrar",
-        "titleDescription": "Te ayuda a encontrarlo en tu historial desde otros dispositivos. Este servidor puede leerlo, así que no pongas nada privado.",
-        "titleField": "Título"
+        "titleDescription": "Cualquiera con el enlace lo ve, y también este servidor: no está cifrado, así que no pongas nada privado.",
+        "titleField": "Título",
+        "generatePassphrase": "Generar una frase de contraseña"
     },
     "sent": {
         "title": "Tu enlace está listo",
@@ -142,6 +144,7 @@
         "dropbox": {
             "title": "Tus archivos se han enviado",
             "intro": "Solo el propietario del buzón puede abrirlos.",
+            "introNotified": "Solo el propietario del buzón puede abrirlos. Le hemos avisado por correo electrónico.",
             "headTitle": "Enviado",
             "takeBack": "Para retirar los archivos, guárdate el enlace de eliminación."
         },
@@ -196,7 +199,7 @@
             "copyPrivate": "Copiar enlace privado",
             "warning": "Cualquiera con el enlace privado puede abrir tus archivos. No se lo des a los remitentes."
         },
-        "titleDescription": "Te ayuda a encontrarlo en tu cuenta. Este servidor puede leerlo, así que no pongas nada privado.",
+        "titleDescription": "Quienes te envían archivos lo ven, y también este servidor: no está cifrado, así que no pongas nada privado.",
         "sections": {
             "details": "Detalles",
             "notifications": "Notificaciones"

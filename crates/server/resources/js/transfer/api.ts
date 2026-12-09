@@ -36,11 +36,15 @@ export interface CreatedDropbox {
 export interface DropboxDetails {
     public_key: string;
     expires_at: string;
+    /** Whether the owner gets an email when files arrive. */
+    notifies: boolean;
+    title?: string;
 }
 
 export interface DropboxContents {
     expires_at: string;
     notifies: boolean;
+    title?: string;
     uploads: { id: string; sealed_secret: string; size: number; created_at: string }[];
 }
 
@@ -55,6 +59,8 @@ export interface ShareDetails {
     size: number;
     expires_at: string;
     downloads_left: number | null;
+    /** The sender's title, which isn't encrypted. */
+    title?: string;
 }
 
 export interface UploadedPart {

@@ -103,6 +103,7 @@
         "title": "Invia file",
         "intro": "Condividi file e cartelle con un link. Vengono cifrati prima di lasciare il tuo dispositivo, quindi solo chi ha il link può aprirli.",
         "dropboxTitle": "Invia file a questa casella di raccolta",
+        "dropboxTitleNamed": "Invia file a «{{title}}»",
         "dropboxIntro": "Vengono cifrati nel tuo browser prima del caricamento, così solo il proprietario della casella di raccolta può aprirli. Nemmeno tu potrai farlo, una volta inviati.",
         "dropboxHeadTitle": "Invia a una casella di raccolta",
         "sending": {
@@ -124,8 +125,9 @@
         "submit_other": "Invia {{n}} file ({{size}})",
         "wantFiles": "Vuoi ricevere file da qualcun altro? <to>Crea una casella di raccolta</to> e dagli il suo link.",
         "titleBadge": "Facoltativo · non cifrato",
-        "titleDescription": "Ti aiuta a ritrovarlo nella cronologia sugli altri dispositivi. Questo server può leggerlo, quindi non scrivere nulla di privato.",
-        "titleField": "Titolo"
+        "titleDescription": "Chiunque abbia il link lo vede, e anche questo server: non è cifrato, quindi non scrivere nulla di privato.",
+        "titleField": "Titolo",
+        "generatePassphrase": "Genera una passphrase"
     },
     "sent": {
         "title": "Il tuo link è pronto",
@@ -137,6 +139,7 @@
         "dropbox": {
             "title": "I tuoi file sono stati inviati",
             "intro": "Solo il proprietario della casella di raccolta può aprirli.",
+            "introNotified": "Solo il proprietario della casella di raccolta può aprirli. Lo abbiamo avvisato via email.",
             "headTitle": "Inviati",
             "takeBack": "Per ritirare i file, conserva il link di eliminazione."
         },
@@ -189,7 +192,7 @@
             "copyPrivate": "Copia link privato",
             "warning": "Chiunque abbia il link privato può aprire i tuoi file. Non darlo ai mittenti."
         },
-        "titleDescription": "Ti aiuta a ritrovarla nel tuo account. Questo server può leggerlo, quindi non scrivere nulla di privato.",
+        "titleDescription": "Chi ti invia file lo vede, e anche questo server: non è cifrato, quindi non scrivere nulla di privato.",
         "sections": {
             "details": "Dettagli",
             "notifications": "Notifiche"

@@ -1,6 +1,6 @@
-import { DropboxOpener, NewDropbox, Opener } from '../wasm/zeroshare_wasm';
+import { checkDropboxKey, DropboxOpener, dropboxUploadToken, NewDropbox, Opener } from '../wasm/zeroshare_wasm';
 import { currentLocale } from '../i18n';
-import { createDropbox, dropboxContents, showShare } from './api';
+import { createDropbox, dropboxContents, showDropbox, showShare } from './api';
 import type { DropboxOptions, DropboxUpload, Manifest, Report } from './messages';
 
 export async function create(options: DropboxOptions, report: (report: Report) => void, signal: AbortSignal) {
@@ -55,6 +55,13 @@ export async function open(
         ownerToken,
         expiresAt: contents.expires_at,
         notifies: contents.notifies,
+        title: contents.title ?? null,
         uploads,
     });
+}
+
+export async function find(id: string, fragment: string, report: (report: Report) => void, signal: AbortSignal) {
+    const details = await showDropbox(id, dropboxUploadToken(fragment), signal);
+    checkDropboxKey(fragment, details.public_key);
+    report({ type: 'dropbox-found', title: details.title ?? null });
 }

@@ -103,6 +103,7 @@
         "title": "Send files",
         "intro": "Share files and folders with a link. They’re encrypted before they leave your device, so only people with the link can open them.",
         "dropboxTitle": "Send files to this dropbox",
+        "dropboxTitleNamed": "Send files to “{{title}}”",
         "dropboxIntro": "They’re encrypted in your browser before they’re uploaded, so that only the dropbox’s owner can open them. Not even you can, once they’re sent.",
         "dropboxHeadTitle": "Send to a dropbox",
         "sending": {
@@ -124,8 +125,9 @@
         "submit_other": "Send {{n}} files ({{size}})",
         "wantFiles": "Want files from someone else? <to>Create a dropbox</to> and give them its link.",
         "titleBadge": "Optional · not encrypted",
-        "titleDescription": "Helps you find this in your history on other devices. This server can read it, so leave out anything private.",
-        "titleField": "Title"
+        "titleDescription": "Anyone with the link sees it, and so does this server: it isn’t encrypted, so leave out anything private.",
+        "titleField": "Title",
+        "generatePassphrase": "Generate a passphrase"
     },
     "sent": {
         "title": "Your link is ready",
@@ -137,6 +139,7 @@
         "dropbox": {
             "title": "Your files are sent",
             "intro": "Only the dropbox’s owner can open them.",
+            "introNotified": "Only the dropbox’s owner can open them. We’ve let them know by email.",
             "headTitle": "Sent",
             "takeBack": "To take the files back, save the delete link for yourself."
         },
@@ -189,7 +192,7 @@
             "copyPrivate": "Copy private link",
             "warning": "Anyone with the private link can open your files. Don’t give it to senders."
         },
-        "titleDescription": "Helps you find it in your account. This server can read it, so leave out anything private.",
+        "titleDescription": "People who send you files see it, and so does this server: it isn’t encrypted, so leave out anything private.",
         "sections": {
             "details": "Details",
             "notifications": "Notifications"

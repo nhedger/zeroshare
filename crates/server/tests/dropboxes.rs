@@ -105,7 +105,7 @@ async fn senders_see_the_key_and_the_owner_sees_the_uploads(app: Application) {
         .token(dropbox.upload.expose())
         .await
         .assert_ok()
-        .assert_json(json!({ "public_key": PUBLIC_KEY }));
+        .assert_json(json!({ "public_key": PUBLIC_KEY, "notifies": false }));
     let upload = dropbox.send(&app).await;
 
     let contents = dropbox.contents(&app).await;
@@ -175,6 +175,10 @@ async fn uploads_need_the_dropbox_token_and_a_sealed_secret(app: Application) {
 async fn the_owner_hears_of_arrivals_at_most_hourly(app: Application) {
     let mail = mail::fake();
     let dropbox = TestDropbox::create(&app, Some("owner@example.com")).await;
+    app.get(format!("/api/dropboxes/{}", dropbox.id))
+        .token(dropbox.upload.expose())
+        .await
+        .assert_json(json!({ "notifies": true }));
 
     dropbox.send(&app).await;
     dropbox.send(&app).await;
@@ -266,4 +270,31 @@ async fn expired_dropboxes_are_pruned_with_their_uploads(app: Application) -> la
     app.assert_database_empty("dropboxes").await;
 
     Ok(())
+}
+
+#[laravel::test]
+async fn senders_and_the_owner_see_the_title(app: Application) {
+    let (owner, upload) = (Token::generate().unwrap(), Token::generate().unwrap());
+    let created = app
+        .post("/api/dropboxes")
+        .json(json!({
+            "public_key": PUBLIC_KEY,
+            "upload_hash": upload.hash(),
+            "owner_hash": owner.hash(),
+            "expires_in": 3600,
+            "title": " Tax papers ",
+        }))
+        .await
+        .assert_created()
+        .json();
+    let created: CreatedDropbox = serde_json::from_value(created).unwrap();
+
+    app.get(format!("/api/dropboxes/{}", created.id))
+        .token(upload.expose())
+        .await
+        .assert_json(json!({ "title": "Tax papers" }));
+    app.get(format!("/api/dropboxes/{}/uploads", created.id))
+        .token(owner.expose())
+        .await
+        .assert_json(json!({ "title": "Tax papers" }));
 }

@@ -32,7 +32,13 @@ export class OpenShare {
         const opener = new Opener(fragment, passphrase ?? undefined);
         const details = await showShare(id, opener.accessToken(), signal);
         const manifest = JSON.parse(opener.openManifest(details.manifest, BigInt(details.size))) as Manifest;
-        report({ type: 'opened', manifest, expiresAt: details.expires_at, downloadsLeft: details.downloads_left });
+        report({
+            type: 'opened',
+            manifest,
+            title: details.title ?? null,
+            expiresAt: details.expires_at,
+            downloadsLeft: details.downloads_left,
+        });
 
         return new OpenShare(id, fragment, passphrase, opener, details.manifest, details.size, manifest);
     }

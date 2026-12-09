@@ -64,8 +64,7 @@ pub async fn store(input: ValidRequest<NewDropbox>) -> laravel::Result<Created<C
             .unwrap_or_default()
             .code(),
         user_id: sender.user_id(),
-        // Only an account can see its titles, so a guest's would just sit unread on the server.
-        title: sender.user_id().and(titles::clean(input.title)),
+        title: titles::clean(input.title),
         expires_at: laravel::now()
             .plus(i64::try_from(input.expires_in)?.seconds())
             .timestamp(),
@@ -83,7 +82,9 @@ pub async fn show(Params(id): Params<String>, request: Request) -> laravel::Resu
 
     Ok(Json(DropboxDetails {
         expires_at: dropbox.expires_at.to_string(),
+        notifies: dropbox.email.is_some(),
         public_key: dropbox.public_key,
+        title: dropbox.title,
     }))
 }
 

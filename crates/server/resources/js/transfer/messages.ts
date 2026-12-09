@@ -17,7 +17,7 @@ export interface SendOptions {
     uploadToken: string | null;
     /** Sends to a dropbox instead, using its upload link. */
     dropbox: { id: string; fragment: string } | null;
-    /** Sent to the server as is, for the sender's history. */
+    /** Stored by the server as is, and shown to the people with the link. */
     title: string | null;
 }
 
@@ -44,6 +44,8 @@ export type Command =
     | { type: 'download' }
     | { type: 'create-dropbox'; options: DropboxOptions }
     | { type: 'open-dropbox'; id: string; fragment: string; passphrase: string | null }
+    /** Checks a dropbox's upload link before sending, and reports its title. */
+    | { type: 'find-dropbox'; id: string; fragment: string }
     | { type: 'cancel' }
     /** The page's language, for the worker's messages. Sent before anything else. */
     | { type: 'locale'; code: string };
@@ -54,7 +56,8 @@ export type Request = { type: 'save-stream'; name: string; size: number; port: M
 /** What the worker reports back. */
 export type Report =
     | { type: 'progress'; done: number; total: number }
-    | { type: 'sent'; id: string; fragment: string; ownerToken: string; expiresAt: string }
+    /** `notifies` says a dropbox's owner gets an email that files arrived. */
+    | { type: 'sent'; id: string; fragment: string; ownerToken: string; expiresAt: string; notifies: boolean }
     | { type: 'passphrase-needed' }
     | { type: 'dropbox-created'; id: string; uploadFragment: string; ownerFragment: string; expiresAt: string }
     | {
@@ -62,9 +65,11 @@ export type Report =
           ownerToken: string;
           expiresAt: string;
           notifies: boolean;
+          title: string | null;
           uploads: DropboxUpload[];
       }
-    | { type: 'opened'; manifest: Manifest; expiresAt: string; downloadsLeft: number | null }
+    | { type: 'dropbox-found'; title: string | null }
+    | { type: 'opened'; manifest: Manifest; title: string | null; expiresAt: string; downloadsLeft: number | null }
     | { type: 'download-started' }
     /** Without a file, the browser has saved it already. */
     | { type: 'downloaded'; name: string; file: Blob | null }

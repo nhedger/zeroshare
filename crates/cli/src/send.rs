@@ -32,6 +32,7 @@ pub struct Options {
     pub passphrase: Option<String>,
     pub upload_token: Option<Token>,
     pub dropbox: Option<Dropbox>,
+    pub title: Option<String>,
 }
 
 /// A dropbox to send to, whose key has been checked against its link.
@@ -40,6 +41,10 @@ pub struct Dropbox {
     pub id: String,
     pub upload_token: Token,
     pub key: DropboxPublicKey,
+    /// Whether the owner gets an email that files arrived.
+    pub notifies: bool,
+    /// The owner's title for the dropbox.
+    pub title: Option<String>,
 }
 
 #[derive(Debug)]
@@ -80,6 +85,7 @@ pub async fn send(api: &Api, paths: &[PathBuf], options: Options) -> Result<Sent
         max_downloads: options.max_downloads,
         dropbox: options.dropbox.as_ref().map(|dropbox| dropbox.id.clone()),
         sealed_secret,
+        title: options.title.clone(),
     };
     let token = match &options.dropbox {
         Some(dropbox) => Some(&dropbox.upload_token),

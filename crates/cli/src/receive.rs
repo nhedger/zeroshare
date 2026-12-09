@@ -8,17 +8,24 @@ use reqwest::StatusCode;
 use reqwest::header::RANGE;
 use tokio::task;
 use zeroshare_crypto::{CHUNK_SIZE, ChunkPosition, ShareKeys, TAG_SIZE, chunk_count, encrypted_size};
-use zeroshare_protocol::{Manifest, Token};
+use zeroshare_protocol::{Manifest, ShareDetails, Token};
 
 use crate::api::{Api, MAX_ATTEMPTS, is_transient, retry_delay};
 use crate::archive::Writer;
 use crate::link::ShareLink;
 use crate::progress_bar;
 
-/// Downloads a share into `output` and returns the paths it saved.
-pub async fn receive(link: &ShareLink, passphrase: Option<&str>, output: &Path) -> Result<Vec<PathBuf>> {
+/// A downloaded share.
+pub struct Received {
+    /// The sender's title, which isn't encrypted.
+    pub title: Option<String>,
+    pub paths: Vec<PathBuf>,
+}
+
+/// Downloads a share into `output`.
+pub async fn receive(link: &ShareLink, passphrase: Option<&str>, output: &Path) -> Result<Received> {
     let api = Api::new(link.server.clone())?;
-    let (manifest, keys, size) = manifest(&api, link, passphrase).await?;
+    let (manifest, keys, details) = manifest(&api, link, passphrase).await?;
     let access = Token::from(*keys.access_token());
     let plaintext_size = manifest.size()?;
 
@@ -33,14 +40,23 @@ pub async fn receive(link: &ShareLink, passphrase: Option<&str>, output: &Path) 
         chunks: chunk_count(plaintext_size),
     };
 
-    download(&api, &url, size, decryptor).await
+    let paths = download(&api, &url, details.size, decryptor).await?;
+
+    Ok(Received {
+        title: details.title,
+        paths,
+    })
 }
 
-/// Fetches and checks a share's file list, and returns it with the share's keys and encrypted size.
-pub async fn manifest(api: &Api, link: &ShareLink, passphrase: Option<&str>) -> Result<(Manifest, ShareKeys, u64)> {
+/// Fetches and checks a share's file list, and returns it with the share's keys and details.
+pub async fn manifest(
+    api: &Api,
+    link: &ShareLink,
+    passphrase: Option<&str>,
+) -> Result<(Manifest, ShareKeys, ShareDetails)> {
     let keys = link.secret.derive_keys(passphrase)?;
     let details = api.details(&link.id, &Token::from(*keys.access_token())).await?;
-    let manifest = keys.open_manifest(&STANDARD.decode(details.manifest)?)?;
+    let manifest = keys.open_manifest(&STANDARD.decode(&details.manifest)?)?;
     let manifest: Manifest = serde_json::from_slice(&manifest).context("the share's manifest is invalid")?;
     manifest.validate()?;
     ensure!(
@@ -48,7 +64,7 @@ pub async fn manifest(api: &Api, link: &ShareLink, passphrase: Option<&str>) -> 
         "the stored content doesn't match the share's manifest"
     );
 
-    Ok((manifest, keys, details.size))
+    Ok((manifest, keys, details))
 }
 
 /// Streams the content through the decryptor, resuming where it stopped when the connection drops.

@@ -70,8 +70,7 @@ pub async fn store(
         user_id: destination.user_id,
         sealed_secret: destination.sealed_secret,
         max_downloads: destination.max_downloads,
-        // Only an account can see its titles, so a guest's would just sit unread on the server.
-        title: destination.user_id.and(titles::clean(input.title)),
+        title: titles::clean(input.title),
         expires_at: destination.expires_at,
     })
     .await;
@@ -99,6 +98,7 @@ pub async fn show(Params(id): Params<String>, request: Request) -> laravel::Resu
         expires_at: share.expires_at.to_string(),
         downloads_left: share.downloads_left().map(u32::try_from).transpose()?,
         manifest: share.manifest,
+        title: share.title,
     }))
 }
 

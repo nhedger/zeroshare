@@ -70,24 +70,22 @@ export default function CreateDropbox({ maxExpiry, sending }: Props) {
                             options: {
                                 expiresIn,
                                 email: email.trim() || null,
-                                title: pass === null ? null : title.trim() || null,
+                                title: title.trim() || null,
                                 uploadToken: pass ?? (uploadToken.trim() || null),
                             },
                         });
                     }}
                 >
                     <FormSection title={t('dropbox.sections.details')}>
-                        {pass !== null && (
-                            <Input
-                                label={t('send.titleField')}
-                                badge={t('send.titleBadge')}
-                                descriptionTrailing={t('dropbox.titleDescription')}
-                                value={title}
-                                maxLength={100}
-                                autoComplete="off"
-                                onValueChange={setTitle}
-                            />
-                        )}
+                        <Input
+                            label={t('send.titleField')}
+                            badge={t('send.titleBadge')}
+                            descriptionTrailing={t('dropbox.titleDescription')}
+                            value={title}
+                            maxLength={100}
+                            autoComplete="off"
+                            onValueChange={setTitle}
+                        />
                         <Select
                             label={t('common.expiresAfter')}
                             descriptionTrailing={t('dropbox.expiresDescription')}
