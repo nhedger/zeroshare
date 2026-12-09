@@ -16,6 +16,7 @@ zeroshare.app (« zeroshare », « nous ») vous permet d’envoyer des fichiers
 - Vos fichiers et leurs noms sont chiffrés sur votre appareil avant d’être envoyés. La clé se trouve dans la partie du lien après le `#`, que votre navigateur ne nous transmet jamais. Nous ne pouvons pas ouvrir vos fichiers.
 - Nous voyons ce dont nous avons besoin pour faire fonctionner le service : la taille d’un partage, sa date d’expiration, le nombre de téléchargements, et les adresses IP qui se connectent à nous.
 - Les partages et les boîtes de dépôt sont supprimés automatiquement, quelques heures après leur expiration.
+- Si quelqu’un nous signale un partage, il nous transmet son lien complet, clé comprise. Nos administrateurs peuvent alors voir ce partage.
 - Vous n’avez pas besoin de compte pour envoyer des fichiers. Si vous en créez un, nous conservons votre adresse e-mail et vos informations de connexion jusqu’à ce que vous le supprimiez.
 - Pas de publicité, pas de mesure d’audience, pas de suivi d’un site à l’autre, et nous ne vendons aucune donnée.
 
@@ -23,7 +24,7 @@ zeroshare.app (« zeroshare », « nous ») vous permet d’envoyer des fichiers
 
 - Le contenu de vos fichiers.
 - Les noms des fichiers et des dossiers, et la taille de chaque fichier.
-- La clé du lien, ni la phrase secrète si vous en avez choisi une.
+- La clé du lien, ni la phrase secrète si vous en avez choisi une, sauf si quelqu’un qui les détient nous signale le partage (voir ci-dessous).
 
 Le chiffrement et le déchiffrement ont lieu dans votre navigateur ou dans le client en ligne de commande `zs`. Les pages web sont du code que notre serveur vous envoie : vous nous faites donc confiance pour envoyer un code honnête. Le client en ligne de commande n’a pas cette faiblesse.
 
@@ -46,6 +47,18 @@ Nous utilisons ces informations pour livrer, limiter et supprimer les partages.
 Nous conservons sa clé publique, les empreintes de ses jetons d’envoi et de propriétaire, sa date d’expiration, son titre si vous en donnez un (non chiffré, montré aux personnes qui y envoient des fichiers), et le compte qui l’a créée, le cas échéant.
 
 Si vous indiquez une adresse e-mail, nous l’utilisons uniquement pour vous prévenir quand des fichiers arrivent, au plus une fois par heure, dans la langue dans laquelle vous avez créé la boîte de dépôt. Nous ne vérifions pas que l’adresse est la vôtre.
+
+### Quand vous signalez un partage
+
+Le formulaire d’abus demande le lien complet du partage, clé comprise, et, s’il en a une, sa phrase secrète : sans eux, personne ne peut voir ce qui est signalé, et nous n’agissons pas sur une simple déclaration. Nous conservons le lien, la phrase secrète, votre description et votre adresse e-mail si vous en donnez une ; seuls nos administrateurs y ont accès. Pour un signalement de violation du droit d’auteur, nous conservons aussi qui détient les droits, si vous êtes ce titulaire ou agissez pour lui, et l’œuvre concernée, et votre adresse e-mail est obligatoire.
+
+Nous conservons également le partage concerné, la catégorie choisie, la date, et l’adresse e-mail du compte qui a envoyé le partage, le cas échéant, pour pouvoir agir même si le compte est supprimé entre-temps.
+
+Une fois le signalement traité, nous supprimons le lien, la phrase secrète, votre description, votre adresse e-mail et les informations sur le droit d’auteur. Nous ne gardons que la catégorie, les dates et ce que nous savions du partage.
+
+Nos administrateurs ouvrent le partage signalé pour vérifier ce qu’il contient. S’il enfreint la loi, nous pouvons le retenir comme preuve, ce qui empêche tout téléchargement et sa suppression automatique, et le signaler aux autorités avec son lien et ce que nous savons de lui.
+
+Un partage signalé comme contenu d’abus sexuels sur des enfants, nous ne l’ouvrons pas : nous le retenons, suspendons sans préavis le compte qui l’a envoyé, le cas échéant, et transmettons systématiquement le signalement à l’Office fédéral de la police (fedpol), qui vérifie le contenu. Nous lui communiquons le lien, la phrase secrète, la date et la description du signalement, ce que nous savons du partage, et l’adresse e-mail du compte qui l’a envoyé. Si fedpol ne retient rien d’illégal, nous libérons le partage et levons la suspension. Nous recevons une notification par e-mail pour chaque signalement, sans son contenu.
 
 ### Quand vous avez un compte
 
@@ -80,6 +93,9 @@ Comme tout site web, notre hébergement reçoit votre adresse IP, l’identifica
 | Les liens et codes de connexion par e-mail | Environ 15 minutes, supprimés dans l’heure qui suit |
 | Les demandes de connexion de la ligne de commande | Environ 10 minutes, supprimées dans l’heure qui suit |
 | Votre compte, ses jetons et son historique | Jusqu’à la suppression de votre compte |
+| Le lien, la phrase secrète et ce que la personne a écrit dans un signalement | Jusqu’à ce que le signalement soit traité |
+| Le reste d’un signalement : catégorie, dates, partage et compte concernés | Tant qu’il est nécessaire pour traiter l’abus signalé ou une procédure qui en découle |
+| Les partages retenus après un signalement | Jusqu’à ce que les autorités n’en aient plus besoin, puis supprimés |
 | Les sauvegardes de la base de données | Remplacées chaque jour : des données supprimées peuvent subsister dans une sauvegarde pendant environ un jour |
 
 Effacer votre historique depuis la page de votre compte le retire de la liste, mais les partages restent jusqu’à leur expiration. Pour les retirer plus tôt, supprimez-les, ou supprimez votre compte.
@@ -101,7 +117,7 @@ Nous ne partageons des données qu’avec les prestataires ci-dessous, et unique
 | Gravatar (Automattic Inc.) | Votre photo de profil si votre fournisseur ne nous en a pas donné : votre navigateur la demande à Gravatar au moyen d’une empreinte (hachage) de votre adresse e-mail | États-Unis |
 | GitHub, Inc. | Télécharger le client en ligne de commande `zs` depuis GitHub Releases | États-Unis |
 
-Nous communiquerons des données si la loi nous y oblige. Comme les fichiers sont chiffrés avec des clés que nous n’avons pas, nous ne pouvons pas en remettre le contenu.
+Nous communiquerons des données si la loi nous y oblige. Comme les fichiers sont chiffrés avec des clés que nous n’avons pas, nous ne pouvons pas en remettre le contenu. Seule exception : un partage qui nous a été signalé avec son lien complet, dont nous pouvons transmettre le lien aux autorités, et que nous transmettons toujours lorsqu’il est signalé comme contenu d’abus sexuels sur des enfants.
 
 ## Vos droits
 
@@ -114,6 +130,7 @@ Vous pouvez aussi vous adresser à votre autorité de protection des données : 
 - **Fournir le service que vous avez demandé** (envoyer, recevoir, votre compte) : l’exécution d’un contrat.
 - **La sécurité et la prévention des abus**, les journaux et la protection contre les robots : notre intérêt légitime à garder le service sûr.
 - **Les e-mails de notification des boîtes de dépôt** : votre demande, lorsque vous indiquez une adresse.
+- **Les signalements**, et ce que nous transmettons aux autorités : notre intérêt légitime à lutter contre les abus, et nos obligations légales.
 
 ## Enfants
 

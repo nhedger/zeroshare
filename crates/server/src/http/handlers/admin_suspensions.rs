@@ -6,9 +6,16 @@ use crate::locale;
 use crate::mail::AccountSuspended;
 use crate::models::User;
 
-/// Suspends an account and emails its owner: it's signed out, and can't sign in or send until an admin lifts it.
-/// What it already sent stays available until it expires.
-pub async fn store(Params(id): Params<u64>) -> laravel::Result<Redirect> {
+#[laravel::input]
+#[validate(authenticated)]
+pub struct Suspension {
+    /// Whether to email the owner. Not when it would warn someone the police should reach first.
+    notify: Option<bool>,
+}
+
+/// Suspends an account and, unless asked not to, emails its owner: it's signed out, and can't sign in or send until
+/// an admin lifts it. What it already sent stays available until it expires.
+pub async fn store(Params(id): Params<u64>, Valid(input): Valid<Suspension>) -> laravel::Result<Redirect> {
     let mut user = User::find(id).await?.or_abort(404)?;
     laravel::abort_if(user.is_admin, 403)?;
     if user.suspended_at.is_none() {
@@ -16,7 +23,9 @@ pub async fn store(Params(id): Params<u64>) -> laravel::Result<Redirect> {
             suspended_at: laravel::now()
         })
         .await?;
-        laravel::mail::to(&user).send_background(AccountSuspended::new(&user))?;
+        if input.notify.unwrap_or(true) {
+            laravel::mail::to(&user).send_background(AccountSuspended::new(&user))?;
+        }
     }
 
     toast::success(locale::text().admin_account_suspended)?;

@@ -63,6 +63,19 @@ export interface ShareDetails {
     title?: string;
 }
 
+export interface NewReport {
+    share: string;
+    category: string;
+    link: string;
+    passphrase: string | null;
+    description: string;
+    email: string | null;
+    claimant_role?: string;
+    rights_holder?: string;
+    work?: string;
+    declaration?: boolean;
+}
+
 export interface UploadedPart {
     number: number;
     etag: string;
@@ -109,6 +122,11 @@ export async function startDownload(id: string, access: string, signal: AbortSig
     const response = await call('POST', `shares/${id}/downloads`, access, signal);
 
     return ((await response.json()) as { url: string }).url;
+}
+
+/** Files a report. This isn't retried, because a lost response would file it twice. */
+export async function createReport(report: NewReport, signal: AbortSignal): Promise<void> {
+    await call('POST', 'reports', null, signal, report);
 }
 
 export async function deleteShare(id: string, owner: string): Promise<void> {

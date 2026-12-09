@@ -35,9 +35,9 @@ N’utilisez pas zeroshare pour :
 
 ## Signalements et suppression
 
-Comme nous ne pouvons pas voir le contenu d’un partage, nous comptons sur les signalements. Si un lien enfreint ces conditions ou la loi, écrivez à [nicolas@hedger.ch](mailto:nicolas@hedger.ch) en indiquant le lien et le problème.
+Comme nous ne pouvons pas voir le contenu d’un partage, nous comptons sur les signalements. Si un lien enfreint ces conditions ou la loi, signalez-le avec le [formulaire d’abus](/abuse). Donnez le lien complet, y compris tout ce qui suit `#` : sans lui, nous ne pouvons pas voir le partage, et nous n’agissons pas sur une simple déclaration. Un signalement pour violation du droit d’auteur doit venir du titulaire des droits ou de son représentant, qui le déclare de bonne foi et nous donne une adresse e-mail : nous pouvons lui demander une preuve avant d’agir. Pour toute autre question, écrivez à [nicolas@hedger.ch](mailto:nicolas@hedger.ch).
 
-Nous pouvons supprimer un partage ou une boîte de dépôt, suspendre ou supprimer un compte, ou bloquer l’accès, sans préavis, lorsque nous estimons que ces conditions ou la loi sont enfreintes, ou lorsque la loi nous y oblige. Lorsque la loi l’exige, nous pouvons communiquer ce que nous détenons, comme le décrit la politique de confidentialité. Nous n’avons jamais les clés de vos fichiers.
+Nous pouvons supprimer un partage ou une boîte de dépôt, suspendre ou supprimer un compte, ou bloquer l’accès, sans préavis, lorsque nous estimons que ces conditions ou la loi sont enfreintes, ou lorsque la loi nous y oblige. Lorsque la loi l’exige, nous pouvons communiquer ce que nous détenons, comme le décrit la politique de confidentialité. Nous pouvons aussi retenir un partage signalé comme preuve : il ne peut alors plus être téléchargé, et n’est pas supprimé à son expiration. Nous transmettons systématiquement aux autorités tout signalement de contenu d’abus sexuels sur des enfants, sans ouvrir le partage, que nous retenons, et suspendons le compte qui l’a envoyé en attendant leur réponse. Nous n’avons jamais les clés de vos fichiers, sauf celles qu’un signalement nous transmet.
 
 ## Comptes
 

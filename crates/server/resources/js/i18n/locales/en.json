@@ -31,15 +31,16 @@
         "yourAccount": "Your account",
         "account": "Account",
         "poweredBy": "Powered by <brand>zeroshare</brand>",
-        "madeIn": "Made in <flag>Switzerland</flag>",
         "language": "Language",
         "send": "Send",
         "receive": "Receive",
         "menu": "Menu",
         "privacy": "Privacy",
         "terms": "Terms",
+        "source": "Source",
         "legal": "Legal",
-        "admin": "Admin"
+        "admin": "Admin",
+        "report": "Abuse"
     },
     "copy": {
         "copied": "Copied",
@@ -177,7 +178,8 @@
             "intro": "The link you shared will stop working. This can’t be undone, and doesn’t affect copies that were already downloaded.",
             "headTitle": "Delete files",
             "button": "Delete files"
-        }
+        },
+        "report": "Report this share"
     },
     "dropbox": {
         "title": "Receive files",
@@ -446,7 +448,107 @@
             "lastUsed": "Last used",
             "never": "Never",
             "toDropbox": "To a dropbox",
-            "notifies": "Emails its owner"
+            "notifies": "Emails its owner",
+            "suspendQuietly": "Suspend without email",
+            "confirmSuspendQuietly": "Suspend {{email}} without telling them? Do this when an email could warn someone before the police act."
+        },
+        "reports": {
+            "title": "Reports",
+            "openTitle": "Open",
+            "resolvedTitle": "Resolved",
+            "noneOpen": "No open reports.",
+            "reportedOn": "Reported on {{date}}",
+            "resolvedOn": "Resolved on {{date}}",
+            "passphrase": "Passphrase: {{passphrase}}",
+            "reporter": "Reported by {{email}}",
+            "anonymous": "Reported anonymously",
+            "held": "Held",
+            "unavailable": "Not downloadable",
+            "shareDetails": "{{size}}, {{downloads}} downloads, sent on {{created}}, expires on {{expires}}",
+            "shareGone": "The share was deleted.",
+            "sentBy": "Sent by",
+            "sentByDeleted": "Sent by {{email}}, whose account was deleted",
+            "sentByGuest": "Sent by a guest",
+            "hold": "Hold",
+            "release": "Release",
+            "confirmRelease": "Release this share? It can be downloaded again, and it’s deleted once it expires.",
+            "deleteShare": "Delete share",
+            "confirmDelete": "Delete this share for good? Its files can’t be recovered, even for the police.",
+            "resolve": "Resolve",
+            "reopen": "Reopen",
+            "childAbuse": {
+                "title": "Reported as child sexual abuse: don’t open the link",
+                "check": "Don’t open the link, even to check: viewing this material may be an offence in itself. Checking it is fedpol’s job.",
+                "hold": "Hold the share: nobody can download it any more, and it’s kept as evidence.",
+                "quiet": "If an account sent it, suspend it without email, so that the sender isn’t warned.",
+                "report": "Forward the report to fedpol, with the details below:",
+                "fedpol": "fedpol’s form",
+                "delete": "If fedpol confirms, delete the share once they’re done with it. If they find nothing illegal, release it and lift the suspension.",
+                "copyLink": "Copy link",
+                "copyForFedpol": "Copy details for fedpol",
+                "intro": "Third-party report received through the abuse form of {{site}}. We haven’t viewed the content. The share is held: nobody can download it, and it’s kept as evidence.",
+                "link": "Link",
+                "passphrase": "Passphrase",
+                "reported": "Reported on",
+                "description": "Reporter’s description",
+                "share": "Share",
+                "sender": "Sent by",
+                "guest": "a guest, without an account"
+            },
+            "cleared": "The link and what the reporter wrote were deleted when the report was resolved.",
+            "copyright": {
+                "byHolder": "Reported by the rights holder, {{holder}}",
+                "byRepresentative": "Reported on behalf of the rights holder, {{holder}}",
+                "work": "Protected work: {{work}}",
+                "proof": "Act only once the reporter has shown they hold the rights or represent their holder. If that isn’t clear, ask them for proof by email."
+            }
+        }
+    },
+    "report": {
+        "title": "Abuse form",
+        "intro": "Tell us about a share that breaks the law or our terms. We look at what was reported before acting on it.",
+        "sections": {
+            "share": "What you’re reporting",
+            "contact": "Your contact details"
+        },
+        "link": "Link",
+        "linkDescription": "The share’s complete link, including everything after #. Without it, nobody can see what’s inside, so we can’t act on the report.",
+        "passphrase": "Passphrase",
+        "passphraseDescription": "If the share needs one, so that we can open it.",
+        "category": "What’s wrong with it",
+        "chooseCategory": "Choose…",
+        "categories": {
+            "child_sexual_abuse": "Child sexual abuse",
+            "malware": "Malware",
+            "phishing": "Phishing or fraud",
+            "copyright": "Copyright infringement",
+            "harassment": "Harassment or threats",
+            "other": "Something else illegal"
+        },
+        "childAbuseNote": "We systematically report child sexual abuse material to the authorities. Don’t download or keep copies of it, even to prove it: that’s an offence in itself. In Switzerland, you can also report it to fedpol directly.",
+        "description": "Details",
+        "emailDescription": "If you’d like a reply. Only administrators see it.",
+        "privacy": "Only this server’s administrators read reports. We delete the link and what you wrote once the report is dealt with.",
+        "send": "Send report",
+        "badLink": "Paste the share’s complete link from this site, including everything after #.",
+        "noCategory": "Choose what’s wrong with the share.",
+        "doesntOpen": "This link doesn’t open a share: it may be incomplete, expired or already removed, or the passphrase may be wrong.",
+        "sentTitle": "Thanks for your report",
+        "sentIntro": "An administrator will look at the share and act on it if it breaks the law or our terms.",
+        "missingKey": "This link is missing its key, the part after #. Without it nobody can see what’s in the share, so we can’t act on the report. Copy the complete link from where you received it.",
+        "copyright": {
+            "title": "Copyright",
+            "note": "We only act on copyright reports from the rights holder or someone acting for them. We may ask you for proof, such as a registration, a contract or a power of attorney, before we remove anything.",
+            "role": "You are",
+            "holder": "The rights holder",
+            "representative": "Acting for the rights holder, such as their lawyer or agent",
+            "rightsHolder": "Rights holder",
+            "rightsHolderDescription": "The person or company that holds the rights.",
+            "work": "The protected work",
+            "workDescription": "What the share infringes, and where it’s legitimately published, if it is.",
+            "emailDescription": "So that we can reply, and ask for proof if we need it.",
+            "declaration": "I declare in good faith that this information is accurate, that I hold these rights or may act for their holder, and that the share infringes them.",
+            "incomplete": "For a copyright report, say who you are and confirm the declaration."
         }
     }
 }

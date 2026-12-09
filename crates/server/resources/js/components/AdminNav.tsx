@@ -1,5 +1,5 @@
 import { Navbar } from '@fluxui-dev/react';
-import { ChartBarIcon, UsersIcon } from '@fluxui-dev/react/icons';
+import { ChartBarIcon, FlagIcon, UsersIcon } from '@fluxui-dev/react/icons';
 import { usePage } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 
@@ -20,6 +20,14 @@ export function AdminNav() {
                 className="after:hidden"
             >
                 {t('admin.accounts')}
+            </Navbar.Item>
+            <Navbar.Item
+                href="/admin/reports"
+                icon={FlagIcon}
+                current={path.startsWith('/admin/reports')}
+                className="after:hidden"
+            >
+                {t('admin.reports.title')}
             </Navbar.Item>
         </Navbar>
     );

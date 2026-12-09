@@ -14,6 +14,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { currentLocale, i18next, LOCALES } from '../i18n';
 import { useShared } from '../shared';
 import { InstallCli } from './InstallCli';
+import { providerIcon } from './ProviderIcon';
 
 export function Layout({
     title,
@@ -193,22 +194,28 @@ export function Layout({
                 <div className="mt-8 space-y-6">{children}</div>
             </main>
             <footer className="flex flex-col items-center gap-3 pt-6 text-xs text-zinc-500 sm:flex-row sm:justify-between dark:text-zinc-400">
-                <div className="flex items-center gap-3">
-                    <p className="inline-flex items-center gap-1">
-                        <Trans i18nKey="layout.poweredBy" components={{ brand: <PoweredBy /> }} />
-                    </p>
-                    <span aria-hidden="true">·</span>
-                    <p className="inline-flex items-center gap-1.5">
-                        <Trans i18nKey="layout.madeIn" components={{ flag: <SwissFlag /> }} />
-                    </p>
-                </div>
+                <p className="inline-flex items-center gap-1">
+                    <Trans i18nKey="layout.poweredBy" components={{ brand: <PoweredBy /> }} />
+                </p>
                 <div className="flex items-center gap-4">
                     <nav aria-label={t('layout.legal')} className="flex items-center gap-4">
                         <a href="/privacy" className={FOOTER_LINK} {...visitOnPress('/privacy')}>
                             {t('layout.privacy')}
                         </a>
+                        <a href="/abuse" className={FOOTER_LINK} {...visitOnPress('/abuse')}>
+                            {t('layout.report')}
+                        </a>
                         <a href="/terms" className={FOOTER_LINK} {...visitOnPress('/terms')}>
                             {t('layout.terms')}
+                        </a>
+                        <a
+                            href="https://github.com/nhedger/zeroshare"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`inline-flex items-center gap-1 ${FOOTER_LINK} [&>svg]:size-3.5`}
+                        >
+                            {providerIcon('github')}
+                            {t('layout.source')}
                         </a>
                     </nav>
                     <Languages />
@@ -223,19 +230,6 @@ function PoweredBy({ children }: { children?: ReactNode }) {
         <>
             <LockClosedIcon variant="micro" className="size-3 text-accent" />
             <span className="font-semibold text-zinc-700 dark:text-zinc-300">{children}</span>
-        </>
-    );
-}
-
-/** The Swiss flag, with the country's name for screen readers. */
-function SwissFlag({ children }: { children?: ReactNode }) {
-    return (
-        <>
-            <svg viewBox="0 0 32 32" aria-hidden="true" className="size-3.5 rounded-[2px]">
-                <rect width="32" height="32" fill="#DA291C" />
-                <path d="M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z" fill="#fff" />
-            </svg>
-            <span className="sr-only">{children}</span>
         </>
     );
 }

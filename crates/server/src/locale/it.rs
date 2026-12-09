@@ -44,6 +44,14 @@ pub const TEXT: Text = Text {
     deleted_intro: "Un amministratore di {site} ha eliminato il tuo account {email}, con tutto ciò che ha inviato, le sue dropbox e il loro contenuto, e i suoi token per la riga di comando.",
     deleted_kept: "I file già scaricati non sono interessati. Se accedi di nuovo con questo indirizzo, inizi un account nuovo e vuoto.",
     contact: "Se pensi che sia un errore, scrivi a {email}.",
+    report_subject: "{site}: è stata segnalata una condivisione",
+    report_intro: "Qualcuno ha segnalato una condivisione su {site}. Leggi la segnalazione e gestiscila nell’amministrazione.",
+    report_button: "Leggi la segnalazione",
+    report_resolved: "Segnalazione risolta.",
+    report_reopened: "Segnalazione riaperta.",
+    share_held: "Condivisione trattenuta: nessuno può scaricarla e non verrà eliminata.",
+    share_released: "Condivisione rilasciata.",
+    admin_share_deleted: "Condivisione eliminata.",
 
     months: [
         "gennaio",

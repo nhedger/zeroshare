@@ -44,6 +44,14 @@ pub const TEXT: Text = Text {
     deleted_intro: "Un administrateur de {site} a supprimé votre compte {email}, avec tout ce qu’il a envoyé, ses boîtes de dépôt et leur contenu, et ses jetons pour la ligne de commande.",
     deleted_kept: "Les fichiers déjà téléchargés ne sont pas concernés. Si vous vous reconnectez avec cette adresse, vous démarrez un nouveau compte, vide.",
     contact: "Si vous pensez qu’il s’agit d’une erreur, écrivez à {email}.",
+    report_subject: "{site} : un partage a été signalé",
+    report_intro: "Quelqu’un a signalé un partage sur {site}. Lisez le signalement et traitez-le dans l’administration.",
+    report_button: "Lire le signalement",
+    report_resolved: "Signalement traité.",
+    report_reopened: "Signalement rouvert.",
+    share_held: "Partage retenu : personne ne peut le télécharger, et il ne sera pas supprimé.",
+    share_released: "Partage libéré.",
+    admin_share_deleted: "Partage supprimé.",
 
     months: [
         "janvier",

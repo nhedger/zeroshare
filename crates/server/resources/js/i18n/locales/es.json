@@ -32,15 +32,16 @@
         "yourAccount": "Tu cuenta",
         "account": "Cuenta",
         "poweredBy": "Con la tecnología de <brand>zeroshare</brand>",
-        "madeIn": "Hecho en <flag>Suiza</flag>",
         "language": "Idioma",
         "send": "Enviar",
         "receive": "Recibir",
         "menu": "Menú",
         "privacy": "Privacidad",
         "terms": "Condiciones",
+        "source": "Código fuente",
         "legal": "Legal",
-        "admin": "Administración"
+        "admin": "Administración",
+        "report": "Abuso"
     },
     "copy": {
         "copied": "Copiado",
@@ -184,7 +185,8 @@
             "intro": "El enlace que compartiste dejará de funcionar. Esto no se puede deshacer y no afecta a las copias que ya se hayan descargado.",
             "headTitle": "Eliminar archivos",
             "button": "Eliminar archivos"
-        }
+        },
+        "report": "Denunciar este envío"
     },
     "dropbox": {
         "title": "Recibir archivos",
@@ -459,7 +461,107 @@
             "lastUsed": "Último uso",
             "never": "Nunca",
             "toDropbox": "A un buzón",
-            "notifies": "Avisa a su propietario"
+            "notifies": "Avisa a su propietario",
+            "suspendQuietly": "Suspender sin correo",
+            "confirmSuspendQuietly": "¿Suspender {{email}} sin avisarle? Hazlo cuando un correo podría alertar a alguien antes de que actúe la policía."
+        },
+        "reports": {
+            "title": "Denuncias",
+            "openTitle": "Abiertas",
+            "resolvedTitle": "Resueltas",
+            "noneOpen": "No hay denuncias abiertas.",
+            "reportedOn": "Denunciado el {{date}}",
+            "resolvedOn": "Resuelta el {{date}}",
+            "passphrase": "Frase de contraseña: {{passphrase}}",
+            "reporter": "Denunciado por {{email}}",
+            "anonymous": "Denunciado de forma anónima",
+            "held": "Retenido",
+            "unavailable": "No descargable",
+            "shareDetails": "{{size}}, {{downloads}} descargas, enviado el {{created}}, caduca el {{expires}}",
+            "shareGone": "El envío se eliminó.",
+            "sentBy": "Enviado por",
+            "sentByDeleted": "Enviado por {{email}}, cuya cuenta se eliminó",
+            "sentByGuest": "Enviado por un invitado",
+            "hold": "Retener",
+            "release": "Liberar",
+            "confirmRelease": "¿Liberar este envío? Se podrá descargar de nuevo y se eliminará cuando caduque.",
+            "deleteShare": "Eliminar envío",
+            "confirmDelete": "¿Eliminar este envío para siempre? Sus archivos no se podrán recuperar, ni siquiera para la policía.",
+            "resolve": "Marcar como resuelta",
+            "reopen": "Reabrir",
+            "childAbuse": {
+                "title": "Denunciado como abuso sexual infantil: no abras el enlace",
+                "check": "No abras el enlace, ni siquiera para comprobarlo: ver este material puede ser delito en sí mismo. Comprobarlo es trabajo de fedpol.",
+                "hold": "Retén el envío: nadie podrá descargarlo y se conservará como prueba.",
+                "quiet": "Si lo envió una cuenta, suspéndela sin correo, para no alertar al remitente.",
+                "report": "Reenvía la denuncia a fedpol, con los detalles de abajo:",
+                "fedpol": "formulario de fedpol",
+                "delete": "Si fedpol lo confirma, elimina el envío cuando ya no lo necesite. Si no encuentra nada ilegal, libéralo y levanta la suspensión.",
+                "copyLink": "Copiar enlace",
+                "copyForFedpol": "Copiar los detalles para fedpol",
+                "intro": "Denuncia de un tercero recibida a través del formulario de abuso de {{site}}. No hemos visto el contenido. El envío está retenido: nadie puede descargarlo y se conserva como prueba.",
+                "link": "Enlace",
+                "passphrase": "Frase de contraseña",
+                "reported": "Denunciado el",
+                "description": "Descripción de quien denuncia",
+                "share": "Envío",
+                "sender": "Enviado por",
+                "guest": "un invitado, sin cuenta"
+            },
+            "cleared": "El enlace y lo que escribió quien denunció se eliminaron al resolver la denuncia.",
+            "copyright": {
+                "byHolder": "Denunciado por el titular de los derechos, {{holder}}",
+                "byRepresentative": "Denunciado en nombre del titular de los derechos, {{holder}}",
+                "work": "Obra protegida: {{work}}",
+                "proof": "Actúa solo cuando quien denuncia haya demostrado que tiene los derechos o representa a su titular. Si no está claro, pídele una prueba por correo."
+            }
+        }
+    },
+    "report": {
+        "title": "Formulario de abuso",
+        "intro": "Avísanos de un envío que infringe la ley o nuestras condiciones. Revisamos lo denunciado antes de actuar.",
+        "sections": {
+            "share": "Lo que denuncias",
+            "contact": "Tus datos de contacto"
+        },
+        "link": "Enlace",
+        "linkDescription": "El enlace completo del envío, incluido todo lo que va tras #. Sin él nadie puede ver su contenido, y no podemos actuar.",
+        "passphrase": "Frase de contraseña",
+        "passphraseDescription": "Si el envío la pide, para que podamos abrirlo.",
+        "category": "Qué tiene de malo",
+        "chooseCategory": "Elegir…",
+        "categories": {
+            "child_sexual_abuse": "Abuso sexual infantil",
+            "malware": "Software malicioso",
+            "phishing": "Phishing o fraude",
+            "copyright": "Infracción de derechos de autor",
+            "harassment": "Acoso o amenazas",
+            "other": "Otro contenido ilegal"
+        },
+        "childAbuseNote": "Denunciamos sistemáticamente a las autoridades el material de abuso sexual infantil. No lo descargues ni guardes copias, ni siquiera como prueba: eso ya es un delito. En Suiza también puedes denunciarlo directamente a fedpol.",
+        "description": "Detalles",
+        "emailDescription": "Si quieres una respuesta. Solo los administradores lo ven.",
+        "privacy": "Solo los administradores de este servidor leen las denuncias. Eliminamos el enlace y lo que escribiste una vez gestionada la denuncia.",
+        "send": "Enviar denuncia",
+        "badLink": "Pega el enlace completo del envío de este sitio, incluido todo lo que va tras #.",
+        "noCategory": "Elige qué tiene de malo el envío.",
+        "doesntOpen": "Este enlace no abre ningún envío: puede estar incompleto, caducado o ya eliminado, o la frase de contraseña es incorrecta.",
+        "sentTitle": "Gracias por tu denuncia",
+        "sentIntro": "Un administrador revisará el envío y actuará si infringe la ley o nuestras condiciones.",
+        "missingKey": "A este enlace le falta la clave, la parte tras #. Sin ella nadie puede ver el contenido del envío, y no podemos actuar. Copia el enlace completo desde donde lo recibiste.",
+        "copyright": {
+            "title": "Derechos de autor",
+            "note": "Solo actuamos ante denuncias de derechos de autor del titular de los derechos o de alguien que actúe en su nombre. Podemos pedirte una prueba, como un registro, un contrato o un poder, antes de retirar nada.",
+            "role": "Eres",
+            "holder": "El titular de los derechos",
+            "representative": "Quien actúa en nombre del titular, como su abogado o agente",
+            "rightsHolder": "Titular de los derechos",
+            "rightsHolderDescription": "La persona o empresa que tiene los derechos.",
+            "work": "La obra protegida",
+            "workDescription": "Lo que infringe el envío, y dónde se publica legítimamente la obra, si es el caso.",
+            "emailDescription": "Para poder responderte y pedirte una prueba si hace falta.",
+            "declaration": "Declaro de buena fe que esta información es correcta, que tengo estos derechos o puedo actuar en nombre de su titular, y que el envío los infringe.",
+            "incomplete": "Para una denuncia de derechos de autor, indica quién eres y confirma la declaración."
         }
     }
 }

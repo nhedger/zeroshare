@@ -32,6 +32,8 @@ pub struct Share {
     pub title: Option<String>,
     /// When the sender cleared it from their history.
     pub cleared_at: Option<Timestamp>,
+    /// When an admin held it after a report: it can't be downloaded, and isn't deleted.
+    pub held_at: Option<Timestamp>,
     #[default]
     pub downloads: i64,
     pub expires_at: Timestamp,
@@ -41,7 +43,10 @@ pub struct Share {
 
 impl Share {
     pub fn is_available(&self) -> bool {
-        self.status == ShareStatus::Ready && !self.is_expired() && self.downloads_left() != Some(0)
+        self.status == ShareStatus::Ready
+            && self.held_at.is_none()
+            && !self.is_expired()
+            && self.downloads_left() != Some(0)
     }
 
     pub fn is_expired(&self) -> bool {

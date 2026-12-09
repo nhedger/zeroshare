@@ -2,6 +2,7 @@ import init, { needsPassphrase } from '../wasm/zeroshare_wasm';
 import wasmUrl from '../wasm/zeroshare_wasm_bg.wasm?url';
 import { startI18n } from '../i18n';
 import type { Command, Report, Request } from './messages';
+import * as abuse from './abuse';
 import * as dropbox from './dropbox';
 import { OpenShare } from './receive';
 import { send } from './send';
@@ -56,6 +57,8 @@ async function run(command: Exclude<Command, { type: 'cancel' | 'locale' }>, sig
             return dropbox.open(command.id, command.fragment, command.passphrase, report, signal);
         case 'find-dropbox':
             return dropbox.find(command.id, command.fragment, report, signal);
+        case 'send-abuse-report':
+            return abuse.send(command.draft, report, signal);
     }
 }
 

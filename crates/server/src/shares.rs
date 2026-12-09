@@ -1,5 +1,6 @@
 //! What happens to shares outside of a single request.
 
+use laravel::model::update;
 use laravel::prelude::*;
 
 use crate::models::{Share, ShareStatus};
@@ -15,7 +16,23 @@ const UPLOAD_HOURS: i64 = 24;
 const PRUNE_BATCH: u64 = 500;
 
 /// Deletes a share's content, then its record, so that a failure never orphans content.
-pub async fn remove(share: Share, store: &ObjectStore) -> laravel::Result<()> {
+///
+/// A share an admin held stays, as evidence: it's only detached from its account and dropbox,
+/// so that those can still be deleted.
+pub async fn remove(mut share: Share, store: &ObjectStore) -> laravel::Result<()> {
+    if share.held_at.is_some() {
+        update!(share {
+            user_id: None::<u64>,
+            dropbox_id: None::<u64>
+        })
+        .await?;
+        return Ok(());
+    }
+    purge(share, store).await
+}
+
+/// Deletes a share even if it's held, for an admin.
+pub async fn purge(share: Share, store: &ObjectStore) -> laravel::Result<()> {
     store.delete(&share.object_key, &share.upload_id).await?;
     share.delete().await?;
 
@@ -35,6 +52,7 @@ pub async fn prune() -> laravel::Result<()> {
 
     let shares = Share::query()
         .filter(expired | abandoned | exhausted)
+        .filter(Share::held_at.is_null())
         .order_by(Share::expires_at)
         .limit(PRUNE_BATCH)
         .get()

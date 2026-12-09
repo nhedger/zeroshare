@@ -31,15 +31,16 @@
         "yourAccount": "Ihr Konto",
         "account": "Konto",
         "poweredBy": "Bereitgestellt mit <brand>zeroshare</brand>",
-        "madeIn": "Hergestellt in der <flag>Schweiz</flag>",
         "language": "Sprache",
         "send": "Senden",
         "receive": "Empfangen",
         "menu": "Menü",
         "privacy": "Datenschutz",
         "terms": "Nutzungsbedingungen",
+        "source": "Quellcode",
         "legal": "Rechtliches",
-        "admin": "Verwaltung"
+        "admin": "Verwaltung",
+        "report": "Missbrauch"
     },
     "copy": {
         "copied": "Kopiert",
@@ -177,7 +178,8 @@
             "intro": "Der geteilte Link funktioniert dann nicht mehr. Dies kann nicht rückgängig gemacht werden und betrifft keine Kopien, die bereits heruntergeladen wurden.",
             "headTitle": "Dateien löschen",
             "button": "Dateien löschen"
-        }
+        },
+        "report": "Diese Freigabe melden"
     },
     "dropbox": {
         "title": "Dateien empfangen",
@@ -446,7 +448,107 @@
             "lastUsed": "Zuletzt verwendet",
             "never": "Nie",
             "toDropbox": "An eine Dropbox",
-            "notifies": "Benachrichtigt den Besitzer"
+            "notifies": "Benachrichtigt den Besitzer",
+            "suspendQuietly": "Ohne E-Mail sperren",
+            "confirmSuspendQuietly": "{{email}} sperren, ohne es mitzuteilen? Tu das, wenn eine E-Mail jemanden warnen könnte, bevor die Polizei handelt."
+        },
+        "reports": {
+            "title": "Meldungen",
+            "openTitle": "Offen",
+            "resolvedTitle": "Erledigt",
+            "noneOpen": "Keine offenen Meldungen.",
+            "reportedOn": "Gemeldet am {{date}}",
+            "resolvedOn": "Erledigt am {{date}}",
+            "passphrase": "Passphrase: {{passphrase}}",
+            "reporter": "Gemeldet von {{email}}",
+            "anonymous": "Anonym gemeldet",
+            "held": "Zurückgehalten",
+            "unavailable": "Nicht herunterladbar",
+            "shareDetails": "{{size}}, {{downloads}} Downloads, gesendet am {{created}}, läuft ab am {{expires}}",
+            "shareGone": "Die Freigabe wurde gelöscht.",
+            "sentBy": "Gesendet von",
+            "sentByDeleted": "Gesendet von {{email}}, dessen Konto gelöscht wurde",
+            "sentByGuest": "Von einem Gast gesendet",
+            "hold": "Zurückhalten",
+            "release": "Freigeben",
+            "confirmRelease": "Diese Freigabe wieder freigeben? Sie kann wieder heruntergeladen werden und wird gelöscht, sobald sie abläuft.",
+            "deleteShare": "Freigabe löschen",
+            "confirmDelete": "Diese Freigabe endgültig löschen? Ihre Dateien lassen sich nicht wiederherstellen, auch nicht für die Polizei.",
+            "resolve": "Erledigt",
+            "reopen": "Wieder öffnen",
+            "childAbuse": {
+                "title": "Als sexueller Missbrauch von Kindern gemeldet: Öffne den Link nicht",
+                "check": "Öffne den Link nicht, auch nicht zur Prüfung: Dieses Material anzusehen kann selbst strafbar sein. Die Prüfung ist Aufgabe von fedpol.",
+                "hold": "Halte die Freigabe zurück: Niemand kann sie mehr herunterladen, und sie bleibt als Beweis erhalten.",
+                "quiet": "Hat ein Konto sie gesendet, sperre es ohne E-Mail, damit der Absender nicht gewarnt wird.",
+                "report": "Leite die Meldung mit den Details unten an fedpol weiter:",
+                "fedpol": "Formular von fedpol",
+                "delete": "Bestätigt fedpol, lösche die Freigabe, sobald sie nicht mehr gebraucht wird. Findet fedpol nichts Illegales, gib sie frei und hebe die Sperre auf.",
+                "copyLink": "Link kopieren",
+                "copyForFedpol": "Details für fedpol kopieren",
+                "intro": "Meldung einer Drittperson über das Missbrauchsformular von {{site}}. Wir haben den Inhalt nicht angesehen. Die Freigabe ist zurückgehalten: Niemand kann sie herunterladen, und sie bleibt als Beweis erhalten.",
+                "link": "Link",
+                "passphrase": "Passphrase",
+                "reported": "Gemeldet am",
+                "description": "Beschreibung der meldenden Person",
+                "share": "Freigabe",
+                "sender": "Gesendet von",
+                "guest": "einem Gast ohne Konto"
+            },
+            "cleared": "Der Link und was die meldende Person geschrieben hat, wurden beim Erledigen der Meldung gelöscht.",
+            "copyright": {
+                "byHolder": "Gemeldet vom Rechteinhaber, {{holder}}",
+                "byRepresentative": "Gemeldet im Auftrag des Rechteinhabers, {{holder}}",
+                "work": "Geschütztes Werk: {{work}}",
+                "proof": "Handle erst, wenn die meldende Person gezeigt hat, dass sie die Rechte hält oder ihren Inhaber vertritt. Ist das nicht klar, verlange per E-Mail einen Nachweis."
+            }
+        }
+    },
+    "report": {
+        "title": "Missbrauchsformular",
+        "intro": "Melde uns eine Freigabe, die gegen das Gesetz oder unsere Bedingungen verstösst. Wir sehen uns an, was gemeldet wurde, bevor wir handeln.",
+        "sections": {
+            "share": "Was du meldest",
+            "contact": "Deine Kontaktdaten"
+        },
+        "link": "Link",
+        "linkDescription": "Der vollständige Link der Freigabe, einschliesslich allem nach #. Ohne ihn kann niemand den Inhalt sehen, und wir können nichts unternehmen.",
+        "passphrase": "Passphrase",
+        "passphraseDescription": "Falls die Freigabe eine braucht, damit wir sie öffnen können.",
+        "category": "Was daran falsch ist",
+        "chooseCategory": "Auswählen…",
+        "categories": {
+            "child_sexual_abuse": "Sexueller Missbrauch von Kindern",
+            "malware": "Schadsoftware",
+            "phishing": "Phishing oder Betrug",
+            "copyright": "Urheberrechtsverletzung",
+            "harassment": "Belästigung oder Drohungen",
+            "other": "Anderer illegaler Inhalt"
+        },
+        "childAbuseNote": "Wir melden Darstellungen sexuellen Missbrauchs von Kindern systematisch den Behörden. Lade sie nicht herunter und behalte keine Kopien, auch nicht als Beweis: Das ist selbst strafbar. In der Schweiz kannst du sie auch direkt fedpol melden.",
+        "description": "Details",
+        "emailDescription": "Falls du eine Antwort möchtest. Nur Administratoren sehen sie.",
+        "privacy": "Nur die Administratoren dieses Servers lesen Meldungen. Den Link und was du geschrieben hast, löschen wir, sobald die Meldung erledigt ist.",
+        "send": "Meldung senden",
+        "badLink": "Füge den vollständigen Link der Freigabe von dieser Website ein, einschliesslich allem nach #.",
+        "noCategory": "Wähle, was an der Freigabe falsch ist.",
+        "doesntOpen": "Dieser Link öffnet keine Freigabe: Er ist vielleicht unvollständig, abgelaufen oder schon entfernt, oder die Passphrase ist falsch.",
+        "sentTitle": "Danke für deine Meldung",
+        "sentIntro": "Ein Administrator sieht sich die Freigabe an und handelt, wenn sie gegen das Gesetz oder unsere Bedingungen verstösst.",
+        "missingKey": "Diesem Link fehlt der Schlüssel, der Teil nach #. Ohne ihn kann niemand den Inhalt der Freigabe sehen, und wir können nichts unternehmen. Kopiere den vollständigen Link von dort, wo du ihn erhalten hast.",
+        "copyright": {
+            "title": "Urheberrecht",
+            "note": "Urheberrechtsmeldungen bearbeiten wir nur vom Rechteinhaber oder von jemandem, der für ihn handelt. Bevor wir etwas entfernen, können wir einen Nachweis verlangen, etwa eine Registrierung, einen Vertrag oder eine Vollmacht.",
+            "role": "Du bist",
+            "holder": "Der Rechteinhaber",
+            "representative": "Im Auftrag des Rechteinhabers, etwa als Anwalt oder Vertreter",
+            "rightsHolder": "Rechteinhaber",
+            "rightsHolderDescription": "Die Person oder das Unternehmen, das die Rechte hält.",
+            "work": "Das geschützte Werk",
+            "workDescription": "Was die Freigabe verletzt, und wo das Werk rechtmässig veröffentlicht ist, falls es das ist.",
+            "emailDescription": "Damit wir antworten und bei Bedarf einen Nachweis verlangen können.",
+            "declaration": "Ich erkläre nach bestem Wissen, dass diese Angaben stimmen, dass ich diese Rechte halte oder für ihren Inhaber handeln darf und dass die Freigabe sie verletzt.",
+            "incomplete": "Gib für eine Urheberrechtsmeldung an, wer du bist, und bestätige die Erklärung."
         }
     }
 }

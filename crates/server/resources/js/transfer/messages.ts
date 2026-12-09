@@ -37,6 +37,23 @@ export interface DropboxUpload {
     manifest: Manifest;
 }
 
+export type AbuseCategory = 'child_sexual_abuse' | 'malware' | 'phishing' | 'copyright' | 'harassment' | 'other';
+
+export type ClaimantRole = 'rights_holder' | 'representative';
+
+/** A report of a share, with its full link so that admins can see what's reported. */
+export interface AbuseReportDraft {
+    shareId: string;
+    link: string;
+    fragment: string;
+    passphrase: string | null;
+    category: AbuseCategory;
+    description: string;
+    email: string | null;
+    /** Required for copyright reports. */
+    claim: { role: ClaimantRole; rightsHolder: string; work: string } | null;
+}
+
 /** What the page asks the worker to do. */
 export type Command =
     | { type: 'send'; options: SendOptions }
@@ -46,6 +63,7 @@ export type Command =
     | { type: 'open-dropbox'; id: string; fragment: string; passphrase: string | null }
     /** Checks a dropbox's upload link before sending, and reports its title. */
     | { type: 'find-dropbox'; id: string; fragment: string }
+    | { type: 'send-abuse-report'; draft: AbuseReportDraft }
     | { type: 'cancel' }
     /** The page's language, for the worker's messages. Sent before anything else. */
     | { type: 'locale'; code: string };
@@ -73,5 +91,6 @@ export type Report =
     | { type: 'download-started' }
     /** Without a file, the browser has saved it already. */
     | { type: 'downloaded'; name: string; file: Blob | null }
+    | { type: 'abuse-report-sent' }
     | { type: 'cancelled' }
     | { type: 'failed'; message: string };

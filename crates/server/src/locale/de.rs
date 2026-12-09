@@ -44,6 +44,14 @@ pub const TEXT: Text = Text {
     deleted_intro: "Ein Administrator von {site} hat Ihr Konto {email} gelöscht, mit allem, was es gesendet hat, seinen Dropboxen samt Inhalt und seinen Tokens für die Befehlszeile.",
     deleted_kept: "Dateien, die bereits heruntergeladen wurden, sind nicht betroffen. Wenn Sie sich mit dieser Adresse wieder anmelden, beginnen Sie mit einem neuen, leeren Konto.",
     contact: "Wenn Sie das für einen Fehler halten, schreiben Sie an {email}.",
+    report_subject: "{site}: Eine Freigabe wurde gemeldet",
+    report_intro: "Jemand hat eine Freigabe auf {site} gemeldet. Lies die Meldung und bearbeite sie in der Verwaltung.",
+    report_button: "Meldung lesen",
+    report_resolved: "Meldung erledigt.",
+    report_reopened: "Meldung wieder geöffnet.",
+    share_held: "Freigabe zurückgehalten: Niemand kann sie herunterladen, und sie wird nicht gelöscht.",
+    share_released: "Freigabe wieder freigegeben.",
+    admin_share_deleted: "Freigabe gelöscht.",
 
     months: [
         "Januar",

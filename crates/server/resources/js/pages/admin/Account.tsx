@@ -103,6 +103,18 @@ export default function Account({ account, shares, dropboxes, tokens }: Props) {
                                 {t('admin.account.suspend')}
                             </Button>
                         )}
+                        {!account.suspendedAt && (
+                            <Button
+                                icon={NoSymbolIcon}
+                                onClick={() => {
+                                    if (confirm(t('admin.account.confirmSuspendQuietly', { email: account.email }))) {
+                                        router.post(`${url}/suspension`, { notify: false }, { preserveScroll: true });
+                                    }
+                                }}
+                            >
+                                {t('admin.account.suspendQuietly')}
+                            </Button>
+                        )}
                         <Button
                             variant="danger"
                             icon={TrashIcon}

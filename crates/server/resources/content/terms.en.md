@@ -37,9 +37,9 @@ Don't use zeroshare to:
 
 ## Reports and removal
 
-Because we can't see what's in a share, we rely on reports. If a link breaks these terms or the law, write to [nicolas@hedger.ch](mailto:nicolas@hedger.ch) with the link and what's wrong.
+Because we can't see what's in a share, we rely on reports. If a link breaks these terms or the law, report it with the [abuse form](/abuse). Give the full link, including everything after `#`: without it we can't see the share, and we don't act on someone's word alone. A copyright report must come from the rights holder or their representative, who declares it in good faith and gives us an email address: we may ask them for proof before acting. For anything else, write to [nicolas@hedger.ch](mailto:nicolas@hedger.ch).
 
-We may delete a share or dropbox, suspend or delete an account, or block access, without notice, when we believe these terms or the law are being broken, or when the law requires us to. Where the law requires it, we may pass on what we hold, as described in the privacy policy. We never have the keys to your files.
+We may delete a share or dropbox, suspend or delete an account, or block access, without notice, when we believe these terms or the law are being broken, or when the law requires us to. Where the law requires it, we may pass on what we hold, as described in the privacy policy. We may also hold a reported share as evidence: it can no longer be downloaded, and isn't deleted when it expires. We systematically forward every report of child sexual abuse material to the authorities without opening the share, which we hold, and suspend the account that sent it until they answer. We never have the keys to your files, except those a report gives us.
 
 ## Accounts
 

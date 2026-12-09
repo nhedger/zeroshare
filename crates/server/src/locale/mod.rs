@@ -167,6 +167,14 @@ pub struct Text {
     pub deleted_kept: &'static str,
     /// `{email}`, the operator's
     pub contact: &'static str,
+    pub report_subject: &'static str,
+    pub report_intro: &'static str,
+    pub report_button: &'static str,
+    pub report_resolved: &'static str,
+    pub report_reopened: &'static str,
+    pub share_held: &'static str,
+    pub share_released: &'static str,
+    pub admin_share_deleted: &'static str,
 
     pub months: [&'static str; 12],
     /// `{day}`, `{month}`, `{year}` and `{time}`, in UTC.

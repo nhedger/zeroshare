@@ -51,6 +51,8 @@ ZEROSHARE_ALLOWED_EMAILS="example.com, *.example.com, someone@example.org"
 
 Admins get an **Admin** item in their account menu, which opens `/admin`: how many accounts there are, what's stored now, and what was sent in the last week, then every account with what it has now, its shares, dropboxes and tokens. Admins can suspend an account, which signs it out and stops it signing in or sending until they lift the suspension, or delete it with everything it sent. Either way, its owner gets an email in the language they last signed in with, which gives `ZEROSHARE_CONTACT_EMAIL` if you set it. Like everyone else, they can't open any files.
 
+Admins also handle abuse reports. Anyone can report a share with the abuse form at `/abuse`, linked from every share and the footer, giving its full link, key included, so that admins can see what's reported. Copyright reports must come from the rights holder or their representative. Admins read reports under **Reports**, and each one emails `ZEROSHARE_CONTACT_EMAIL`, without the link. From a report, admins can hold the share as evidence, which stops downloads and keeps it past its expiry, delete it, or suspend the sender, with or without an email. Resolving a report deletes its link and what the reporter wrote.
+
 Nothing in the web pages makes someone an admin. Run this on the server, with the person's address:
 
 ```bash

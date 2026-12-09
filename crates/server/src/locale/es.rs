@@ -44,6 +44,14 @@ pub const TEXT: Text = Text {
     deleted_intro: "Un administrador de {site} ha eliminado tu cuenta {email}, con todo lo que envió, sus buzones y su contenido, y sus tokens para la línea de comandos.",
     deleted_kept: "Los archivos que ya se descargaron no se ven afectados. Si vuelves a iniciar sesión con esta dirección, empiezas una cuenta nueva y vacía.",
     contact: "Si crees que es un error, escribe a {email}.",
+    report_subject: "{site}: se ha denunciado un envío",
+    report_intro: "Alguien ha denunciado un envío en {site}. Lee la denuncia y gestiónala en la administración.",
+    report_button: "Leer la denuncia",
+    report_resolved: "Denuncia resuelta.",
+    report_reopened: "Denuncia reabierta.",
+    share_held: "Envío retenido: nadie puede descargarlo y no se eliminará.",
+    share_released: "Envío liberado.",
+    admin_share_deleted: "Envío eliminado.",
 
     months: [
         "enero",

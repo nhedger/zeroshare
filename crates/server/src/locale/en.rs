@@ -44,6 +44,14 @@ pub const TEXT: Text = Text {
     deleted_intro: "An administrator of {site} deleted your account {email}, with everything it sent, its dropboxes and what was in them, and its command-line tokens.",
     deleted_kept: "Files that people already downloaded aren’t affected. If you sign in again with this address, you start a new, empty account.",
     contact: "If you think this is a mistake, write to {email}.",
+    report_subject: "{site}: a share was reported",
+    report_intro: "Someone reported a share on {site}. Read the report and act on it in the admin panel.",
+    report_button: "Read the report",
+    report_resolved: "Report resolved.",
+    report_reopened: "Report reopened.",
+    share_held: "Share held: nobody can download it, and it won’t be deleted.",
+    share_released: "Share released.",
+    admin_share_deleted: "Share deleted.",
 
     months: [
         "January",

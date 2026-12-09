@@ -17,6 +17,7 @@ zeroshare.app ("zeroshare", "we") lets you send files with a link, and receive f
 - Your files and their names are encrypted on your device before they're uploaded. The key is in the part of the link after `#`, which your browser never sends to us. We can't open your files.
 - We see what we need to run the service: how big a share is, when it expires, how often it's downloaded, and the IP addresses that connect to us.
 - Shares and dropboxes are deleted automatically, a few hours after they expire.
+- If someone reports a share, they give us its full link, key included. Our administrators can then see that share.
 - You don't need an account to send files. If you create one, we keep your email address and sign-in details until you delete it.
 - No ads, no analytics, no tracking across sites, and we don't sell data.
 
@@ -24,7 +25,7 @@ zeroshare.app ("zeroshare", "we") lets you send files with a link, and receive f
 
 - The contents of your files.
 - File and folder names, and the size of each file.
-- The link's key, or the passphrase if you set one.
+- The link's key, or the passphrase if you set one, unless someone who has them reports the share to us (see below).
 
 Encryption and decryption happen in your browser or in the `zs` command-line client. The web pages are code that our server sends you, so you're trusting us to send honest code. The command-line client doesn't have that weakness.
 
@@ -47,6 +48,18 @@ We use this to deliver, limit and delete shares.
 We store its public key, fingerprints of its upload and owner tokens, its expiry, its title if you give one (not encrypted, shown to people who send to it), and which account created it, if any.
 
 If you give an email address, we use it only to tell you when files arrive, at most once an hour, in the language you created the dropbox in. We don't check that the address is yours.
+
+### When you report a share
+
+The abuse form asks for the share's full link, key included, and its passphrase if it has one: without them, nobody can see what's reported, and we don't act on someone's word alone. We store the link, the passphrase, your description and your email address if you give one; only our administrators can see them. For a copyright report, we also store who holds the rights, whether you're that holder or act for them, and which work is concerned, and your email address is required.
+
+We also keep which share was reported, the category you chose, the date, and the email address of the account that sent the share, if any, so that we can act even if the account is deleted in the meantime.
+
+Once the report is dealt with, we delete the link, the passphrase, your description, your email address and the copyright details. We keep only the category, the dates, and what we knew about the share.
+
+Our administrators open the reported share to check what's in it. If it breaks the law, we may hold it as evidence, which stops all downloads and its automatic deletion, and report it to the authorities with its link and what we know about it.
+
+A share reported as child sexual abuse material, we don't open: we hold it, suspend the account that sent it without notice, if any, and systematically forward the report to the Swiss Federal Office of Police (fedpol), which checks the content. We give them the link, the passphrase, the report's date and description, what we know about the share, and the email address of the account that sent it. If fedpol finds nothing illegal, we release the share and lift the suspension. We get an email for each report, without its content.
 
 ### When you have an account
 
@@ -81,6 +94,9 @@ Like any website, our hosting receives your IP address, your browser's user agen
 | Email sign-in links and codes | About 15 minutes, deleted within the following hour |
 | Command-line sign-in requests | About 10 minutes, deleted within the following hour |
 | Your account, its tokens and history | Until you delete your account |
+| A report's link, passphrase and what the reporter wrote | Until the report is dealt with |
+| The rest of a report: category, dates, the share and account concerned | As long as it's needed to deal with the reported abuse, or any proceedings that follow |
+| Shares held after a report | Until the authorities no longer need them, then deleted |
 | Database backups | Overwritten daily: deleted data may remain in a backup for up to about a day |
 
 Clearing your history on your account page hides it from the list, but the shares stay until they expire. To remove them sooner, delete them, or delete your account.
@@ -102,7 +118,7 @@ We share data only with the providers below, and only what they need to do their
 | Gravatar (Automattic Inc.) | Your profile picture if your provider didn't give us one: your browser asks Gravatar for the picture by a fingerprint (hash) of your email address | United States |
 | GitHub, Inc. | Downloading the `zs` command-line client from GitHub Releases | United States |
 
-We'll disclose data if the law requires us to. Because files are encrypted with keys we don't have, we can't hand over their contents.
+We'll disclose data if the law requires us to. Because files are encrypted with keys we don't have, we can't hand over their contents. The one exception is a share reported to us with its full link, whose link we can pass on to the authorities, and always do when it is reported as child sexual abuse material.
 
 ## Your rights
 
@@ -115,6 +131,7 @@ You can also complain to your data protection authority: in Switzerland, the Fed
 - **Running the service you asked for** (sending, receiving, your account): performance of a contract.
 - **Security and abuse prevention**, logs and bot protection: our legitimate interest in keeping the service safe.
 - **Dropbox notification emails**: your request, when you give an address.
+- **Reports**, and what we pass on to the authorities: our legitimate interest in fighting abuse, and our legal obligations.
 
 ## Children
 

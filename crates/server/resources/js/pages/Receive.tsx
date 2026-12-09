@@ -1,4 +1,4 @@
-import { Button, Input, Text } from '@fluxui-dev/react';
+import { Button, Input, Link, Text } from '@fluxui-dev/react';
 import { ArrowDownTrayIcon, TrashIcon } from '@fluxui-dev/react/icons';
 import { Head } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
@@ -174,6 +174,11 @@ function ReceiveShare({ id, fragment }: { id: string; fragment: string }) {
                     </Button>
                 </>
             )}
+            <Text size="sm">
+                <Link href={`/abuse#${encodeURIComponent(location.href)}`} variant="subtle">
+                    {t('receive.report')}
+                </Link>
+            </Text>
             {state.step === 'downloaded' && (
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <Text role="status" variant="strong" className="wrap-anywhere">

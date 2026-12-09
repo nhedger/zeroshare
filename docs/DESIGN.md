@@ -110,11 +110,19 @@ The API stays stateless. Senders show who they are with a bearer token:
 
 An account that's no longer allowed can't send. Uploads to a dropbox belong to nobody, because senders to a dropbox don't need an account. Deleting an account deletes everything it sent, and its dropboxes with what's in them.
 
+## Abuse reports
+
+The server can't see what's in a share, so a report must carry the share's full link, which the abuse form at `/abuse` asks for. The reporter's browser first checks that the link, and the passphrase if there is one, open the share (`GET /api/shares/{id}` with its access token), then sends the report (`POST /api/reports`). The server checks that the link is the reported share's and has a key, stores it with the category, the reporter's description and address, and the email address of the account that sent the share, and emails `ZEROSHARE_CONTACT_EMAIL` without the link. Copyright reports also need the claimant's role, rights holder and work, an address, and a declaration.
+
+Reports aren't encrypted: they exist so that admins can see what was reported. To keep keys out of the database as briefly as possible, resolving a report, or deleting its share, clears the link, passphrase and what the reporter wrote.
+
+Admins can hold a share: it can't be downloaded, and isn't deleted when it expires or when its account or dropbox is deleted, until an admin releases or deletes it. This keeps evidence for the police. They can also suspend an account without emailing its owner.
+
 ## What the server can learn
 
 The server and bucket see each share's total size, which account sent it if there was one, its timing and limits, how often it's downloaded, the size of its manifest, and clients' IP addresses. For a dropbox, they also see which uploads it received, and its owner's email address if they gave one. Senders may give a share, and owners a dropbox, a title. It isn't encrypted: the server stores it, and shows it to anyone with the link, and to the account that made it. The clients say so where the title is entered.
 
-They can't see file contents, names, or individual sizes, or the link's secret or passphrase. Someone who takes over the server or bucket can delete or withhold shares, but can't alter one without the client noticing. This assumes a client that they don't control; see the limits below for the web client.
+They can't see file contents, names, or individual sizes, or the link's secret or passphrase, unless someone reports the share with its full link, which the server keeps until the report is resolved. Someone who takes over the server or bucket can delete or withhold shares, but can't alter one without the client noticing. This assumes a client that they don't control; see the limits below for the web client.
 
 ## Limits of the design
 

@@ -2,7 +2,8 @@ use laravel::http::middleware::Throttle;
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    cli_logins, current_api_token, dropbox_uploads, dropboxes, share_completions, share_downloads, share_parts, shares,
+    cli_logins, current_api_token, dropbox_uploads, dropboxes, reports, share_completions, share_downloads,
+    share_parts, shares,
 };
 use crate::http::middleware::accounts_enabled;
 
@@ -13,6 +14,10 @@ pub fn routes(route: &mut Router) {
     route
         .post("/dropboxes", dropboxes::store)
         .middleware(Throttle::per_minute(20).bucket("create"));
+
+    route
+        .post("/reports", reports::store)
+        .middleware(Throttle::per_minute(5).bucket("reports"));
 
     // Clients ask for each 8 MiB part as they reach it, so a low limit would slow large uploads down...
     route

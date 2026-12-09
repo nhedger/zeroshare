@@ -3,8 +3,9 @@ use laravel::http::middleware::Throttle;
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    account, account_dropboxes, account_history, account_shares, admin_accounts, admin_overview, admin_suspensions,
-    api_tokens, cli_approvals, dropbox_pages, history, install_script, locale, privacy, sessions, share_pages,
+    account, account_dropboxes, account_history, account_shares, admin_accounts, admin_overview,
+    admin_report_resolutions, admin_reports, admin_share_holds, admin_shares, admin_suspensions, api_tokens,
+    cli_approvals, dropbox_pages, history, install_script, locale, privacy, report_pages, sessions, share_pages,
     sign_in_codes, sign_in_links, social_logins, terms,
 };
 use crate::http::middleware::{
@@ -22,6 +23,7 @@ pub fn routes(route: &mut Router) {
     route.get("/install", install_script::show);
     route.get("/privacy", privacy::show);
     route.get("/terms", terms::show);
+    route.get("/abuse", report_pages::create);
 
     route.middleware(accounts_enabled).group(accounts);
 
@@ -75,6 +77,12 @@ fn accounts(route: &mut Router) {
             route.delete("/admin/accounts/{id}", admin_accounts::destroy);
             route.post("/admin/accounts/{id}/suspension", admin_suspensions::store);
             route.delete("/admin/accounts/{id}/suspension", admin_suspensions::destroy);
+            route.get("/admin/reports", admin_reports::index);
+            route.post("/admin/reports/{id}/resolution", admin_report_resolutions::store);
+            route.delete("/admin/reports/{id}/resolution", admin_report_resolutions::destroy);
+            route.post("/admin/shares/{id}/hold", admin_share_holds::store);
+            route.delete("/admin/shares/{id}/hold", admin_share_holds::destroy);
+            route.delete("/admin/shares/{id}", admin_shares::destroy);
         });
     });
 }

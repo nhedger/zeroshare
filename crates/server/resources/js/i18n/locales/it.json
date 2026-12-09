@@ -31,15 +31,16 @@
         "yourAccount": "Il tuo account",
         "account": "Account",
         "poweredBy": "Con tecnologia <brand>zeroshare</brand>",
-        "madeIn": "Prodotto in <flag>Svizzera</flag>",
         "language": "Lingua",
         "send": "Invia",
         "receive": "Ricevi",
         "menu": "Menu",
         "privacy": "Privacy",
         "terms": "Condizioni",
+        "source": "Codice sorgente",
         "legal": "Note legali",
-        "admin": "Amministrazione"
+        "admin": "Amministrazione",
+        "report": "Abuso"
     },
     "copy": {
         "copied": "Copiato",
@@ -177,7 +178,8 @@
             "intro": "Il link che hai condiviso smetterà di funzionare. L’operazione è irreversibile e non riguarda le copie già scaricate.",
             "headTitle": "Elimina file",
             "button": "Elimina file"
-        }
+        },
+        "report": "Segnala questa condivisione"
     },
     "dropbox": {
         "title": "Ricevi file",
@@ -449,7 +451,107 @@
             "lastUsed": "Ultimo utilizzo",
             "never": "Mai",
             "toDropbox": "A una dropbox",
-            "notifies": "Avvisa il proprietario"
+            "notifies": "Avvisa il proprietario",
+            "suspendQuietly": "Sospendi senza email",
+            "confirmSuspendQuietly": "Sospendere {{email}} senza avvisarlo? Fallo quando un’email potrebbe mettere in guardia qualcuno prima che intervenga la polizia."
+        },
+        "reports": {
+            "title": "Segnalazioni",
+            "openTitle": "Aperte",
+            "resolvedTitle": "Risolte",
+            "noneOpen": "Nessuna segnalazione aperta.",
+            "reportedOn": "Segnalata il {{date}}",
+            "resolvedOn": "Risolta il {{date}}",
+            "passphrase": "Passphrase: {{passphrase}}",
+            "reporter": "Segnalata da {{email}}",
+            "anonymous": "Segnalata in forma anonima",
+            "held": "Trattenuta",
+            "unavailable": "Non scaricabile",
+            "shareDetails": "{{size}}, {{downloads}} download, inviata il {{created}}, scade il {{expires}}",
+            "shareGone": "La condivisione è stata eliminata.",
+            "sentBy": "Inviata da",
+            "sentByDeleted": "Inviata da {{email}}, il cui account è stato eliminato",
+            "sentByGuest": "Inviata da un ospite",
+            "hold": "Trattieni",
+            "release": "Rilascia",
+            "confirmRelease": "Rilasciare questa condivisione? Potrà di nuovo essere scaricata e verrà eliminata alla scadenza.",
+            "deleteShare": "Elimina condivisione",
+            "confirmDelete": "Eliminare definitivamente questa condivisione? I suoi file non potranno essere recuperati, nemmeno per la polizia.",
+            "resolve": "Segna come risolta",
+            "reopen": "Riapri",
+            "childAbuse": {
+                "title": "Segnalata come abusi sessuali su minori: non aprire il link",
+                "check": "Non aprire il link, nemmeno per verificare: guardare questo materiale può essere di per sé un reato. Verificarlo è compito di fedpol.",
+                "hold": "Trattieni la condivisione: nessuno può più scaricarla, e viene conservata come prova.",
+                "quiet": "Se l’ha inviata un account, sospendilo senza email, così il mittente non viene avvisato.",
+                "report": "Inoltra la segnalazione a fedpol, con i dettagli qui sotto:",
+                "fedpol": "modulo di fedpol",
+                "delete": "Se fedpol conferma, elimina la condivisione quando non le serve più. Se non trova nulla di illegale, rilasciala e revoca la sospensione.",
+                "copyLink": "Copia link",
+                "copyForFedpol": "Copia i dettagli per fedpol",
+                "intro": "Segnalazione di terzi ricevuta tramite il modulo di abuso di {{site}}. Non abbiamo visualizzato il contenuto. La condivisione è trattenuta: nessuno può scaricarla, e viene conservata come prova.",
+                "link": "Link",
+                "passphrase": "Passphrase",
+                "reported": "Segnalata il",
+                "description": "Descrizione di chi segnala",
+                "share": "Condivisione",
+                "sender": "Inviata da",
+                "guest": "un ospite, senza account"
+            },
+            "cleared": "Il link e ciò che aveva scritto chi ha segnalato sono stati eliminati quando la segnalazione è stata risolta.",
+            "copyright": {
+                "byHolder": "Segnalata dal titolare dei diritti, {{holder}}",
+                "byRepresentative": "Segnalata per conto del titolare dei diritti, {{holder}}",
+                "work": "Opera protetta: {{work}}",
+                "proof": "Agisci solo quando chi segnala ha dimostrato di detenere i diritti o di rappresentarne il titolare. Se non è chiaro, chiedigli una prova via email."
+            }
+        }
+    },
+    "report": {
+        "title": "Modulo di abuso",
+        "intro": "Segnalaci una condivisione che viola la legge o le nostre condizioni. Esaminiamo ciò che è stato segnalato prima di agire.",
+        "sections": {
+            "share": "Cosa segnali",
+            "contact": "I tuoi recapiti"
+        },
+        "link": "Link",
+        "linkDescription": "Il link completo della condivisione, compreso tutto ciò che segue #. Senza di esso nessuno può vederne il contenuto, e non possiamo intervenire.",
+        "passphrase": "Passphrase",
+        "passphraseDescription": "Se la condivisione ne richiede una, così possiamo aprirla.",
+        "category": "Cosa c’è che non va",
+        "chooseCategory": "Scegli…",
+        "categories": {
+            "child_sexual_abuse": "Abusi sessuali su minori",
+            "malware": "Malware",
+            "phishing": "Phishing o frode",
+            "copyright": "Violazione del diritto d’autore",
+            "harassment": "Molestie o minacce",
+            "other": "Altro contenuto illegale"
+        },
+        "childAbuseNote": "Segnaliamo sistematicamente alle autorità il materiale di abusi sessuali su minori. Non scaricarlo né conservarne copie, nemmeno come prova: è già un reato. In Svizzera puoi anche segnalarlo direttamente a fedpol.",
+        "description": "Dettagli",
+        "emailDescription": "Se desideri una risposta. Solo gli amministratori la vedono.",
+        "privacy": "Solo gli amministratori di questo server leggono le segnalazioni. Eliminiamo il link e ciò che hai scritto una volta gestita la segnalazione.",
+        "send": "Invia segnalazione",
+        "badLink": "Incolla il link completo della condivisione di questo sito, compreso tutto ciò che segue #.",
+        "noCategory": "Scegli cosa c’è che non va nella condivisione.",
+        "doesntOpen": "Questo link non apre alcuna condivisione: forse è incompleto, scaduto o già rimosso, oppure la passphrase è sbagliata.",
+        "sentTitle": "Grazie per la segnalazione",
+        "sentIntro": "Un amministratore esaminerà la condivisione e interverrà se viola la legge o le nostre condizioni.",
+        "missingKey": "A questo link manca la chiave, la parte dopo #. Senza di essa nessuno può vedere il contenuto della condivisione, e non possiamo intervenire. Copia il link completo da dove l’hai ricevuto.",
+        "copyright": {
+            "title": "Diritto d’autore",
+            "note": "Diamo seguito alle segnalazioni sul diritto d’autore solo se provengono dal titolare dei diritti o da chi agisce per suo conto. Prima di rimuovere qualcosa possiamo chiederti una prova, come una registrazione, un contratto o una procura.",
+            "role": "Sei",
+            "holder": "Il titolare dei diritti",
+            "representative": "Incaricato dal titolare, ad esempio il suo avvocato o agente",
+            "rightsHolder": "Titolare dei diritti",
+            "rightsHolderDescription": "La persona o l’azienda che detiene i diritti.",
+            "work": "L’opera protetta",
+            "workDescription": "Ciò che la condivisione viola, e dove l’opera è pubblicata legittimamente, se lo è.",
+            "emailDescription": "Per poterti rispondere e chiederti una prova se necessario.",
+            "declaration": "Dichiaro in buona fede che queste informazioni sono esatte, che detengo questi diritti o posso agire per il loro titolare, e che la condivisione li viola.",
+            "incomplete": "Per una segnalazione sul diritto d’autore, indica chi sei e conferma la dichiarazione."
         }
     }
 }

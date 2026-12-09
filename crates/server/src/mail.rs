@@ -1,4 +1,5 @@
 use laravel::mail::Mailable;
+use laravel::prelude::*;
 
 use crate::config::{Accounts, Brand};
 use crate::locale::{Locale, Text};
@@ -117,6 +118,36 @@ impl AccountDeleted {
             kept: text.deleted_kept.to_owned(),
             contact: contact(text),
         }
+    }
+}
+
+/// Tells the operator that a share was reported, without the link: they read it in the admin panel.
+/// It's in the language the first admin last signed in with.
+#[derive(Mailable)]
+#[mail(subject = "{subject}")]
+pub struct ShareReported {
+    pub url: String,
+    pub subject: String,
+    pub intro: String,
+    pub button: String,
+}
+
+impl ShareReported {
+    pub async fn new() -> laravel::Result<Self> {
+        let admin = User::query()
+            .filter(User::is_admin.eq(true))
+            .order_by(User::id)
+            .first()
+            .await?;
+        let text = admin.as_ref().map(user_locale).unwrap_or_default().text();
+        let site = site_name();
+
+        Ok(Self {
+            url: route!(crate::http::handlers::admin_reports::index)?,
+            subject: text.report_subject.replace("{site}", &site),
+            intro: text.report_intro.replace("{site}", &site),
+            button: text.report_button.to_owned(),
+        })
     }
 }
 
