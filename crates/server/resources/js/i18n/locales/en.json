@@ -62,7 +62,25 @@
         "more_other": "and {{n}} more"
     },
     "progress": {
-        "amount": "{{done}} of {{total}}"
+        "amount": "{{done}} of {{total}}",
+        "timeLeft": "About {{time}} left",
+        "almostDone": "Almost done",
+        "nerd": {
+            "title": "Nerd stats",
+            "hide": "Press N to hide",
+            "speed": "Speed",
+            "speedValue": "{{now}}/s now · {{average}}/s on average",
+            "elapsed": "Elapsed",
+            "timeLeft": "Time left",
+            "connections": "Uploads in flight",
+            "connectionsValue": "{{active}} · limit {{limit}} of {{max}}",
+            "encryption": "Encrypting",
+            "encryptionHelpers": "{{parts}} in progress · workers {{helpers}}/{{max}}",
+            "encryptionHere": "{{parts}} in progress · in the transfer worker",
+            "parts": "Parts",
+            "partsValue": "{{done}} of {{total}} · {{size}} each",
+            "retries": "Retries"
+        }
     },
     "signInPrompt": {
         "send": {

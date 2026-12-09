@@ -2,6 +2,7 @@ import { currentLocale, i18next } from '../i18n';
 import type { Command, Report, Request } from './messages';
 import { keepStreamAlive, saveStream } from './save-stream';
 import { spawnWorker } from './spawn';
+import { setUploadStats } from './stats';
 import sealWorkerUrl from './seal-worker?worker&url';
 import workerUrl from './worker?worker&url';
 
@@ -47,6 +48,8 @@ export function startTransfer(onReport: (report: Report) => void): Transfer {
                 return void keepStreamAlive();
             case 'start-sealer':
                 return startSealer(data.id, data.port);
+            case 'upload-stats':
+                return setUploadStats(data.stats);
             default:
                 return onReport(data);
         }

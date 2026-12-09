@@ -77,9 +77,28 @@ export type Request =
     /** Starts a worker that seals parts, which talks to the transfer worker over `port`. */
     | { type: 'start-sealer'; id: number; port: MessagePort };
 
+/** How an upload is going inside, for nerd mode. */
+export interface UploadStats {
+    /** Parts on the wire, and how many the adaptive limit allows, up to `maxConnections`. */
+    uploading: number;
+    connections: number;
+    maxConnections: number;
+    /** Parts being encrypted, by how many helper workers, or in the transfer worker when none could start. */
+    sealing: number;
+    helpers: number;
+    maxHelpers: number;
+    sealingHere: boolean;
+    partsDone: number;
+    partsTotal: number;
+    partSize: number;
+    retries: number;
+}
+
 /** What the worker reports back. */
 export type Report =
     | { type: 'progress'; done: number; total: number }
+    /** Only for nerd mode: the page doesn't pass it on. */
+    | { type: 'upload-stats'; stats: UploadStats }
     /** `notifies` says a dropbox's owner gets an email that files arrived. */
     | { type: 'sent'; id: string; fragment: string; ownerToken: string; expiresAt: string; notifies: boolean }
     | { type: 'passphrase-needed' }

@@ -62,7 +62,25 @@
         "more_other": "und {{n}} weitere"
     },
     "progress": {
-        "amount": "{{done}} von {{total}}"
+        "amount": "{{done}} von {{total}}",
+        "timeLeft": "Noch etwa {{time}}",
+        "almostDone": "Fast fertig",
+        "nerd": {
+            "title": "Nerd-Modus",
+            "hide": "N zum Ausblenden",
+            "speed": "Geschwindigkeit",
+            "speedValue": "{{now}}/s aktuell · {{average}}/s im Schnitt",
+            "elapsed": "Vergangen",
+            "timeLeft": "Verbleibend",
+            "connections": "Laufende Uploads",
+            "connectionsValue": "{{active}} · Limit {{limit}} von {{max}}",
+            "encryption": "Verschlüsselung",
+            "encryptionHelpers": "{{parts}} laufend · Worker {{helpers}}/{{max}}",
+            "encryptionHere": "{{parts}} laufend · im Transfer-Worker",
+            "parts": "Teile",
+            "partsValue": "{{done}} von {{total}} · je {{size}}",
+            "retries": "Wiederholungen"
+        }
     },
     "signInPrompt": {
         "send": {

@@ -16,7 +16,7 @@ const HOLD_WINDOWS = 10;
  */
 export class Concurrency {
     limit: number;
-    private readonly max: number;
+    readonly max: number;
     private last: { limit: number; rate: number } | null = null;
     private windows = 0;
     private holdUntil = 0;

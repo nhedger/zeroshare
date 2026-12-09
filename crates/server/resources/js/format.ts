@@ -38,3 +38,32 @@ export function formatDuration(seconds: number): string {
         Math.floor(seconds / length),
     );
 }
+
+/** Rounds down to a whole percent, so that 100% means done. */
+export function formatPercent(done: number, total: number): string {
+    const percent = total === 0 ? 0 : Math.floor((done / total) * 100);
+
+    return new Intl.NumberFormat(currentLocale(), { style: 'percent' }).format(percent / 100);
+}
+
+/** Rounds up how long a transfer has left, coarser the longer it is. */
+export function formatTimeLeft(seconds: number): string {
+    const [unit, amount]: ['second' | 'minute' | 'hour', number] =
+        seconds < 60
+            ? ['second', Math.max(5, Math.ceil(seconds / 5) * 5)]
+            : seconds < 90 * 60
+              ? ['minute', Math.ceil(seconds / 60)]
+              : ['hour', Math.round(seconds / 3600)];
+
+    return new Intl.NumberFormat(currentLocale(), { style: 'unit', unit, unitDisplay: 'long' }).format(amount);
+}
+
+/** Minutes and seconds, or hours too, as on a clock. */
+export function formatClock(seconds: number): string {
+    const whole = Math.max(0, Math.round(seconds));
+    const pad = (value: number) => String(value).padStart(2, '0');
+    const hours = Math.floor(whole / 3600);
+    const minutes = Math.floor((whole % 3600) / 60);
+
+    return hours > 0 ? `${hours}:${pad(minutes)}:${pad(whole % 60)}` : `${minutes}:${pad(whole % 60)}`;
+}

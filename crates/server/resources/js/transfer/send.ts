@@ -14,6 +14,9 @@ import type { Report, SendOptions } from './messages';
 import { isTransient, retryAfter, retrying, TransientError } from './retry';
 import { Source } from './source';
 
+/** How often an upload reports its stats, for nerd mode. */
+const STATS_INTERVAL = 500;
+
 /** The server's limit, from crates/protocol. */
 const MAX_MANIFEST_LENGTH = 1024 * 1024;
 
@@ -108,9 +111,24 @@ async function upload(
     const concurrency = new Concurrency(partSize);
     const sealers = new Sealers(sealer.contentKey(), sealer.chunkCount());
     const chunksPerPart = partSize / encryptedChunkSize();
+    const counts = { uploading: 0, sealing: 0, partsDone: 0, retries: 0 };
+    const reportStats = () =>
+        report({
+            type: 'upload-stats',
+            stats: {
+                ...counts,
+                ...sealers.stats(),
+                connections: concurrency.limit,
+                maxConnections: concurrency.max,
+                partsTotal: Math.ceil(size / partSize),
+                partSize,
+            },
+        });
+    const statsTimer = setInterval(reportStats, STATS_INTERVAL);
 
     const uploadPart = async (number: number, body: Uint8Array<ArrayBuffer>) => {
         // Retries send the same ciphertext. Encrypting again could reuse a nonce for different data.
+        counts.uploading += 1;
         const etag = await retrying(signal, async () => {
             try {
                 return await put(await signPart(id, owner, number, signal), body, signal, (bytes) => {
@@ -120,10 +138,12 @@ async function upload(
             } catch (error) {
                 if (error instanceof TransientError) {
                     concurrency.struggled();
+                    counts.retries += 1;
                 }
                 throw error;
             }
-        });
+        }).finally(() => (counts.uploading -= 1));
+        counts.partsDone += 1;
         concurrency.uploaded(body.length);
         uploaded.push({ number, etag });
     };
@@ -136,8 +156,10 @@ async function upload(
             plan.free();
             signal.throwIfAborted();
             // Nothing may be waiting for this part when it fails, so the signal carries the error.
+            counts.sealing += 1;
             const task = sealers
                 .seal(firstChunk, plaintext)
+                .finally(() => (counts.sealing -= 1))
                 .then((body) => uploadPart(number, body))
                 .catch((error: unknown) => failed.abort(error))
                 .finally(() => active.delete(task));
@@ -157,6 +179,8 @@ async function upload(
         await Promise.all(active);
         throw error;
     } finally {
+        clearInterval(statsTimer);
+        reportStats();
         sealers.close();
     }
 

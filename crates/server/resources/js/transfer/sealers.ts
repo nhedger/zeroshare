@@ -77,6 +77,13 @@ export class Sealers {
         });
     }
 
+    /** Helpers ready to seal, the most there may be, and whether parts are sealed here instead. */
+    stats(): { helpers: number; maxHelpers: number; sealingHere: boolean } {
+        const ready = [...this.helpers.values()].filter((helper) => helper.ready).length;
+
+        return { helpers: ready, maxHelpers: this.max, sealingHere: this.broken && this.helpers.size === 0 };
+    }
+
     close(): void {
         pools.delete(this);
         for (const helper of this.helpers.values()) {

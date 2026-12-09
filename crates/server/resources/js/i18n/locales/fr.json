@@ -64,7 +64,25 @@
         "more_other": "et {{n}} autres"
     },
     "progress": {
-        "amount": "{{done}} sur {{total}}"
+        "amount": "{{done}} sur {{total}}",
+        "timeLeft": "Encore environ {{time}}",
+        "almostDone": "Presque terminé",
+        "nerd": {
+            "title": "Mode geek",
+            "hide": "Appuyez sur N pour masquer",
+            "speed": "Débit",
+            "speedValue": "{{now}}/s actuellement · {{average}}/s en moyenne",
+            "elapsed": "Écoulé",
+            "timeLeft": "Restant",
+            "connections": "Envois en cours",
+            "connectionsValue": "{{active}} · limite {{limit}} sur {{max}}",
+            "encryption": "Chiffrement",
+            "encryptionHelpers": "{{parts}} en cours · workers {{helpers}}/{{max}}",
+            "encryptionHere": "{{parts}} en cours · dans le worker de transfert",
+            "parts": "Parties",
+            "partsValue": "{{done}} sur {{total}} · {{size}} chacune",
+            "retries": "Nouvelles tentatives"
+        }
     },
     "signInPrompt": {
         "send": {

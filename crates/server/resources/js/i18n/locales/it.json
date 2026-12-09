@@ -62,7 +62,25 @@
         "more_other": "e altri {{n}}"
     },
     "progress": {
-        "amount": "{{done}} di {{total}}"
+        "amount": "{{done}} di {{total}}",
+        "timeLeft": "Ancora circa {{time}}",
+        "almostDone": "Quasi finito",
+        "nerd": {
+            "title": "Modalità nerd",
+            "hide": "Premi N per nascondere",
+            "speed": "Velocità",
+            "speedValue": "{{now}}/s ora · {{average}}/s in media",
+            "elapsed": "Trascorso",
+            "timeLeft": "Rimanente",
+            "connections": "Caricamenti in corso",
+            "connectionsValue": "{{active}} · limite {{limit}} su {{max}}",
+            "encryption": "Cifratura",
+            "encryptionHelpers": "{{parts}} in corso · worker {{helpers}}/{{max}}",
+            "encryptionHere": "{{parts}} in corso · nel worker di trasferimento",
+            "parts": "Parti",
+            "partsValue": "{{done}} di {{total}} · {{size}} ciascuna",
+            "retries": "Tentativi ripetuti"
+        }
     },
     "signInPrompt": {
         "send": {
