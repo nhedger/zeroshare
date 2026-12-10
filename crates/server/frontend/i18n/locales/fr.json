@@ -121,7 +121,7 @@
         },
         "open": {
             "title": "Open source",
-            "text": "Tout le monde peut lire le code et vérifier comment vos fichiers sont protégés. <repo>Voir le code source</repo>"
+            "text": "Inutile de nous croire sur parole : le code qui protège vos fichiers est public. <repo>Le lire sur GitHub</repo>"
         },
         "notify": {
             "title": "Sachez quand ils sont téléchargés",
