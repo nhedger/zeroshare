@@ -5670,7 +5670,7 @@ checksum = "66fee0b777b0f5ac1c69bb06d361268faafa61cd4682ae064a171c16c433e9e4"
 
 [[package]]
 name = "xtask"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "wasm-bindgen-cli-support",
@@ -5762,7 +5762,7 @@ dependencies = [
 
 [[package]]
 name = "zeroshare"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -5783,7 +5783,7 @@ dependencies = [
 
 [[package]]
 name = "zeroshare-crypto"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "argon2",
  "base64 0.22.1",
@@ -5798,7 +5798,7 @@ dependencies = [
 
 [[package]]
 name = "zeroshare-protocol"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64 0.22.1",
  "getrandom 0.3.4",
@@ -5810,7 +5810,7 @@ dependencies = [
 
 [[package]]
 name = "zeroshare-server"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "aws-config",
  "aws-sdk-s3",
@@ -5833,7 +5833,7 @@ dependencies = [
 
 [[package]]
 name = "zeroshare-wasm"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64 0.22.1",
  "getrandom 0.3.4",
