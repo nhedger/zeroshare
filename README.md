@@ -1,7 +1,9 @@
-<h3><picture><source media="(prefers-color-scheme: dark)" srcset="website/public/logo-dark.svg"><img src="website/public/logo.svg" alt="" height="28"></picture> zeroshare</h3>
+<h3 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="website/public/logo-dark.svg"><img src="website/public/logo.svg" alt="" height="28"></picture> zeroshare</h3>
 
-**Share files privately. Host it yourself.**\
-End-to-end encrypted file sharing on top of any S3-compatible bucket.
+<p align="center">
+  <strong>Share files privately. Host it yourself.</strong><br>
+  End-to-end encrypted file sharing on top of any S3-compatible bucket.
+</p>
 
 ---
 
