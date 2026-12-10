@@ -3,7 +3,7 @@ use laravel::prelude::*;
 
 use crate::http::handlers::api::{
     cli_logins, current_api_token, dropbox_uploads, dropboxes, reports, share_completions, share_downloads,
-    share_parts, shares,
+    share_parts, shares, unsubscriptions,
 };
 use crate::http::middleware::accounts_enabled;
 
@@ -14,6 +14,11 @@ pub fn routes(route: &mut Router) {
     route
         .post("/dropboxes", dropboxes::store)
         .middleware(Throttle::per_minute(20).bucket("create"));
+
+    // Mail clients' one-click unsubscribe, from the header of emails about downloads and arrivals.
+    route
+        .post("/notifications/{kind}/{id}/unsubscribe", unsubscriptions::store)
+        .middleware(Throttle::per_minute(10).bucket("email-unsubscription"));
 
     route
         .post("/reports", reports::store)

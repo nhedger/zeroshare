@@ -46,6 +46,8 @@ A sender can give an email address with a share (`email` in `POST /api/shares`),
 
 Nothing goes to an address until it's confirmed. A signed-in sender's own address already is, because signing in proved it. Any other address gets an email whose link names the share or dropbox, is signed with the app key, and lapses when it expires. The link opens a page with a button, because mail scanners open links. Each address gets at most five confirmation emails an hour, whoever asks, and the response to the request that sent one says so (`email_pending`). Uploads to a dropbox can't ask for emails: what arrives is the owner's.
 
+Every email about a download or an arrival ends with a link that stops them, signed for the share or dropbox and valid until it expires. Opening it shows a page that asks first, since mail scanners open links on their own; stopping forgets the address. The same link's API twin goes in the `List-Unsubscribe` and `List-Unsubscribe-Post` headers, so that mail clients can offer one-click unsubscribe (RFC 8058) without a page.
+
 With `ZEROSHARE_NOTIFICATIONS_REQUIRE_ACCOUNT`, only accounts and the upload token may ask for emails, for shares and dropboxes alike.
 
 ## IDs

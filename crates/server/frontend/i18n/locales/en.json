@@ -263,8 +263,9 @@
         "title": "Your account",
         "dropboxes": {
             "title": "Your dropboxes",
-            "description": "Open them with the private links you saved when you created them.",
+            "description": "Open them from here in the browser you created or opened them in, or with the private links you saved.",
             "empty": "None yet.",
+            "notSaved": "This browser doesn’t have its private link.",
             "uploads_one": "{{count}} upload",
             "uploads_other": "{{count}} uploads",
             "details": "Created {{created}}, expires {{expires}}.",
@@ -660,5 +661,11 @@
         "introShares": "{{email}} will get an email when the files are downloaded, at most once an hour.",
         "introDropboxes": "{{email}} will get an email when files arrive in the dropbox, at most once an hour.",
         "submit": "Confirm"
+    },
+    "stopEmails": {
+        "title": "Stop these emails",
+        "introShares": "{{email}} gets an email when the files are downloaded. Stop sending them?",
+        "introDropboxes": "{{email}} gets an email when files arrive in the dropbox. Stop sending them?",
+        "submit": "Stop emails"
     }
 }

@@ -187,6 +187,8 @@ pub struct Text {
 
     /// `{site}`
     pub files_subject: &'static str,
+    /// `{title}` and `{site}`
+    pub files_subject_titled: &'static str,
     pub files_heading: &'static str,
     /// `{site}`
     pub files_intro: &'static str,
@@ -206,6 +208,8 @@ pub struct Text {
     pub confirm_ignore: &'static str,
     /// `{site}`
     pub downloaded_subject: &'static str,
+    /// `{title}` and `{site}`
+    pub downloaded_subject_titled: &'static str,
     /// `{site}` and `{date}`
     pub downloaded_intro: &'static str,
     /// `{title}`, `{site}` and `{date}`
@@ -219,6 +223,11 @@ pub struct Text {
     pub email_confirmed_share: &'static str,
     pub email_confirmed_dropbox: &'static str,
     pub confirmation_expired: &'static str,
+    /// The link at the foot of emails about downloads and arrivals.
+    pub unsubscribe: &'static str,
+    pub emails_stopped_share: &'static str,
+    pub emails_stopped_dropbox: &'static str,
+    pub stop_expired: &'static str,
 
     /// `{site}`
     pub suspended_subject: &'static str,

@@ -7,6 +7,7 @@ pub mod share_completions;
 pub mod share_downloads;
 pub mod share_parts;
 pub mod shares;
+pub mod unsubscriptions;
 
 use laravel::prelude::*;
 use zeroshare_protocol::{Token, TokenHash};

@@ -11,3 +11,4 @@ pub mod privacy;
 pub mod report_pages;
 pub mod share_pages;
 pub mod terms;
+pub mod unsubscriptions;

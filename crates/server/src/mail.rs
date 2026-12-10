@@ -1,22 +1,27 @@
-use laravel::mail::Mailable;
+use laravel::mail::{Mailable, Message};
 use laravel::prelude::*;
+use laravel::view::view;
+use serde::Serialize;
 
 use crate::config::{Accounts, Brand};
 use crate::locale::{Locale, Text};
 use crate::models::{Dropbox, Share, User};
-use crate::notifications::Target;
+use crate::notifications::{self, Target};
 
 /// Tells a dropbox's owner that something arrived in it, named by its title if it has one, without
 /// saying what or linking to it: only the owner's own link can open the dropbox. It's in the language the owner used to create
 /// the dropbox.
-#[derive(Mailable)]
-#[mail(subject = "{subject}")]
+#[derive(Serialize)]
 pub struct FilesArrived {
     pub subject: String,
     pub heading: String,
     pub intro: String,
     pub expiry: String,
     pub frequency: String,
+    pub unsubscribe: String,
+    pub unsubscribe_url: String,
+    #[serde(skip)]
+    pub one_click_url: String,
 }
 
 impl FilesArrived {
@@ -24,23 +29,42 @@ impl FilesArrived {
         let locale = Locale::from_code(&dropbox.locale).unwrap_or_default();
         let text = locale.text();
         let site = site_name();
+        let (unsubscribe_url, one_click_url) =
+            notifications::unsubscribe_urls(Target::Dropbox(dropbox.id), dropbox.expires_at)?;
 
         Ok(Self {
-            subject: text.files_subject.replace("{site}", &site),
+            subject: titled(
+                text.files_subject,
+                text.files_subject_titled,
+                dropbox.title.as_deref(),
+                &site,
+            ),
             heading: text.files_heading.to_owned(),
-            // The title last, since it's the owner's own text.
-            intro: match &dropbox.title {
-                Some(title) => text
-                    .files_intro_titled
-                    .replace("{site}", &site)
-                    .replace("{title}", title),
-                None => text.files_intro.replace("{site}", &site),
-            },
+            intro: titled(
+                text.files_intro,
+                text.files_intro_titled,
+                dropbox.title.as_deref(),
+                &site,
+            ),
             expiry: text
                 .files_expiry
                 .replace("{date}", &locale.date_time(dropbox.expires_at)),
             frequency: text.files_frequency.to_owned(),
+            unsubscribe: text.unsubscribe.to_owned(),
+            unsubscribe_url,
+            one_click_url,
         })
+    }
+}
+
+impl Mailable for FilesArrived {
+    fn build(&self) -> laravel::Result<Message> {
+        Ok(unsubscribable(
+            Message::new()
+                .subject(&self.subject)
+                .view(view("mail.files-arrived", self)),
+            &self.one_click_url,
+        ))
     }
 }
 
@@ -77,20 +101,25 @@ impl ConfirmEmail {
 
 /// Tells a sender that their share was downloaded, without saying by whom or linking to it. It's
 /// in the language they sent it in.
-#[derive(Mailable)]
-#[mail(subject = "{subject}")]
+#[derive(Serialize)]
 pub struct FilesDownloaded {
     pub subject: String,
     pub intro: String,
     pub remaining: String,
     pub frequency: String,
+    pub unsubscribe: String,
+    pub unsubscribe_url: String,
+    #[serde(skip)]
+    pub one_click_url: String,
 }
 
 impl FilesDownloaded {
-    pub fn new(share: &Share) -> Self {
+    pub fn new(share: &Share) -> laravel::Result<Self> {
         let locale = Locale::from_code(&share.locale).unwrap_or_default();
         let text = locale.text();
         let site = site_name();
+        let (unsubscribe_url, one_click_url) =
+            notifications::unsubscribe_urls(Target::Share(share.id), share.expires_at)?;
         let intro = match &share.title {
             Some(title) => text.downloaded_intro_titled.replace("{title}", title),
             None => text.downloaded_intro.to_owned(),
@@ -105,15 +134,41 @@ impl FilesDownloaded {
             None => text.downloaded_until.replace("{date}", &expiry),
         };
 
-        Self {
-            subject: text.downloaded_subject.replace("{site}", &site),
+        Ok(Self {
+            subject: titled(
+                text.downloaded_subject,
+                text.downloaded_subject_titled,
+                share.title.as_deref(),
+                &site,
+            ),
             intro: intro
                 .replace("{site}", &site)
                 .replace("{date}", &locale.date_time(laravel::now().timestamp())),
             remaining,
             frequency: text.downloaded_frequency.to_owned(),
-        }
+            unsubscribe: text.unsubscribe.to_owned(),
+            unsubscribe_url,
+            one_click_url,
+        })
     }
+}
+
+impl Mailable for FilesDownloaded {
+    fn build(&self) -> laravel::Result<Message> {
+        Ok(unsubscribable(
+            Message::new()
+                .subject(&self.subject)
+                .view(view("mail.files-downloaded", self)),
+            &self.one_click_url,
+        ))
+    }
+}
+
+/// Lets mail clients offer their own unsubscribe button, which posts to the link at once (RFC 8058).
+fn unsubscribable(message: Message, one_click_url: &str) -> Message {
+    message
+        .header("List-Unsubscribe", format!("<{one_click_url}>"))
+        .header("List-Unsubscribe-Post", "List-Unsubscribe=One-Click")
 }
 
 /// The link and code that sign someone in, and create their account the first time, in the
@@ -241,6 +296,15 @@ fn contact(text: &Text) -> Option<String> {
     let email = config.section::<Accounts>().contact_email.clone()?;
 
     Some(text.contact.replace("{email}", &email))
+}
+
+/// A text with the site's name, in its titled form when there's a title. The title goes in last,
+/// since it's the sender's own text.
+fn titled(untitled: &str, with_title: &str, title: Option<&str>, site: &str) -> String {
+    match title {
+        Some(title) => with_title.replace("{site}", site).replace("{title}", title),
+        None => untitled.replace("{site}", site),
+    }
 }
 
 /// The operator's brand name, or zeroshare.

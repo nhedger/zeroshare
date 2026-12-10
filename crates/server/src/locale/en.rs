@@ -32,6 +32,7 @@ pub const TEXT: Text = Text {
     sign_in_ignore: "If you didn't ask to sign in, you can ignore this email. Nobody can sign in without it.",
 
     files_subject: "New files in your {site} dropbox",
+    files_subject_titled: "New files in your {site} dropbox “{title}”",
     files_heading: "Someone sent you files",
     files_intro: "New files arrived in one of your {site} dropboxes. They're encrypted, so open them with the dropbox link you kept when you created it.",
     files_intro_titled: "New files arrived in your {site} dropbox “{title}”. They're encrypted, so open them with the dropbox link you kept when you created it.",
@@ -44,6 +45,7 @@ pub const TEXT: Text = Text {
     confirm_button: "Confirm my address",
     confirm_ignore: "If you didn't ask for this, ignore this email: you won't hear about it again.",
     downloaded_subject: "Your files on {site} were downloaded",
+    downloaded_subject_titled: "“{title}” was downloaded from {site}",
     downloaded_intro: "Someone downloaded the files you shared on {site}, on {date}.",
     downloaded_intro_titled: "Someone downloaded “{title}”, which you shared on {site}, on {date}.",
     downloaded_last: "That was the last download it allowed, so nobody else can download it.",
@@ -53,6 +55,10 @@ pub const TEXT: Text = Text {
     email_confirmed_share: "Your address is confirmed. We'll email you when your files are downloaded.",
     email_confirmed_dropbox: "Your address is confirmed. We'll email you when files arrive in your dropbox.",
     confirmation_expired: "That confirmation link has expired, or what it was for is gone.",
+    unsubscribe: "Stop these emails",
+    emails_stopped_share: "You won't get more emails about this share.",
+    emails_stopped_dropbox: "You won't get more emails about this dropbox.",
+    stop_expired: "That link has expired, or these emails were already stopped.",
 
     suspended_subject: "Your {site} account is suspended",
     suspended_intro: "An administrator of {site} suspended your account {email}. You can no longer sign in, send files or create dropboxes with it, and its command-line tokens stop working.",

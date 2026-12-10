@@ -7,7 +7,7 @@ use crate::http::handlers::auth::cli_approvals::{self, Waiting};
 use crate::http::handlers::auth::{sessions, sign_in_codes, sign_in_links, social_logins};
 use crate::http::handlers::{
     account, admin, dropbox_pages, email_confirmations, history, install_script, locale, privacy, report_pages,
-    share_pages, terms,
+    share_pages, terms, unsubscriptions,
 };
 use crate::http::middleware::{accounts_enabled, admins_only, email_links_enabled, localized, not_suspended};
 use crate::locale::Locale;
@@ -25,11 +25,15 @@ pub fn routes(route: &mut Router) {
     route.get("/d/{id}", dropbox_pages::show);
     route.get("/d/{id}/files", dropbox_pages::files);
 
-    // Links in emails, which sign the share or dropbox they confirm an address for.
+    // Links in emails, which sign the share or dropbox they confirm or stop emails for.
     route.get("/notifications/{kind}/{id}", email_confirmations::show);
     route
         .post("/notifications/{kind}/{id}", email_confirmations::store)
         .middleware(Throttle::per_minute(10).bucket("email-confirmation"));
+    route.get("/notifications/{kind}/{id}/unsubscribe", unsubscriptions::show);
+    route
+        .post("/notifications/{kind}/{id}/unsubscribe", unsubscriptions::store)
+        .middleware(Throttle::per_minute(10).bucket("email-unsubscription"));
 
     route.put("/locale", locale::update);
     route.get("/install", install_script::show);

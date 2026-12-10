@@ -135,7 +135,7 @@ async fn a_guest_hears_of_downloads_only_once_they_confirm(app: Application) {
     mail.assert_sent_times::<FilesDownloaded>(1);
     mail.assert_sent_where::<FilesDownloaded>(|email| {
         email.has_to("sender@example.com")
-            && email.subject() == "Vos fichiers sur zeroshare ont été téléchargés"
+            && email.subject() == "« Holiday photos » a été téléchargé sur zeroshare"
             && email
                 .html()
                 .is_some_and(|html| html.contains("Holiday photos") && html.contains("Téléchargements restants : 3."))
@@ -310,4 +310,77 @@ async fn uploads_to_a_dropbox_cant_ask_for_emails(app: Application) {
         }))
         .await
         .assert_unprocessable();
+}
+
+/// The path and query of a link in an email, to request it from the test app.
+fn path_of(url: &str) -> String {
+    let after_scheme = &url[url.find("://").expect("an absolute link") + 3..];
+
+    after_scheme[after_scheme.find('/').unwrap_or(after_scheme.len())..].to_owned()
+}
+
+/// The last download email's links: the page that stops emails, and its `List-Unsubscribe` headers.
+fn unsubscribe_links(mail: &MailFake) -> (String, Vec<(String, String)>) {
+    let found = RefCell::new((String::new(), Vec::new()));
+    mail.assert_sent_where::<FilesDownloaded>(|email| {
+        *found.borrow_mut() = (email.mailable().unsubscribe_url.clone(), email.headers().to_vec());
+        email
+            .html()
+            .is_some_and(|html| html.contains("Ne plus recevoir ces e-mails"))
+    });
+
+    found.into_inner()
+}
+
+#[laravel::test]
+async fn the_link_in_the_email_stops_further_emails(app: Application) {
+    let mail = mail::fake();
+    let token = account_token("sender@example.com").await;
+    let sent = send(&app, "sender@example.com", Some(&token)).await;
+    download(&app, &sent).await;
+    let (url, _) = unsubscribe_links(&mail);
+    let path = path_of(&url);
+
+    app.get(&path)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("StopEmails")
+        .equals("email", "sender@example.com")
+        .equals("kind", "shares");
+    app.post(&path).await.assert_redirect_to("/");
+
+    app.travel(61.minutes());
+    download(&app, &sent).await;
+    mail.assert_sent_times::<FilesDownloaded>(1);
+    // Once stopped, the link says so instead of asking again.
+    app.get(&path).await.assert_redirect_to("/");
+}
+
+#[laravel::test]
+async fn mail_clients_stop_emails_in_one_click(app: Application) {
+    let mail = mail::fake();
+    let token = account_token("sender@example.com").await;
+    let sent = send(&app, "sender@example.com", Some(&token)).await;
+    download(&app, &sent).await;
+    let (_, headers) = unsubscribe_links(&mail);
+    let header = |name: &str| {
+        headers
+            .iter()
+            .find(|(key, _)| key == name)
+            .map(|(_, value)| value.clone())
+            .unwrap_or_else(|| panic!("a {name} header"))
+    };
+    assert_eq!(header("List-Unsubscribe-Post"), "List-Unsubscribe=One-Click");
+    let one_click = header("List-Unsubscribe");
+    let path = path_of(one_click.trim_start_matches('<').trim_end_matches('>'));
+    assert!(path.starts_with("/api/notifications/shares/"));
+
+    let unsigned = path.split('?').next().unwrap();
+    app.post(unsigned).await.assert_forbidden();
+    app.post(&path).await.assert_no_content();
+
+    app.travel(61.minutes());
+    download(&app, &sent).await;
+    mail.assert_sent_times::<FilesDownloaded>(1);
 }

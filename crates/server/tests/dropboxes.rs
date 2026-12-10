@@ -234,9 +234,12 @@ async fn the_owner_hears_in_the_language_they_created_the_dropbox_in(app: Applic
     .send(&app)
     .await;
     mail.assert_sent_where::<app::mail::FilesArrived>(|sent| {
-        sent.subject() == "Nouveaux fichiers dans votre boîte de dépôt zeroshare"
+        sent.subject() == "Nouveaux fichiers dans votre boîte de dépôt zeroshare « Impôts 2026 »"
+            && sent.headers().iter().any(|(name, _)| name == "List-Unsubscribe")
             && sent.html().is_some_and(|html| {
-                html.contains("seront supprimés le ") && html.contains("votre boîte de dépôt zeroshare « Impôts 2026 »")
+                html.contains("seront supprimés le ")
+                    && html.contains("votre boîte de dépôt zeroshare « Impôts 2026 »")
+                    && html.contains("Ne plus recevoir ces e-mails")
             })
     });
 }

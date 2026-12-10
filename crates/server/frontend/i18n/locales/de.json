@@ -263,8 +263,9 @@
         "title": "Ihr Konto",
         "dropboxes": {
             "title": "Ihre Dropboxen",
-            "description": "Öffnen Sie sie mit den privaten Links, die Sie beim Erstellen gespeichert haben.",
+            "description": "Öffnen Sie sie hier im Browser, in dem Sie sie erstellt oder geöffnet haben, oder mit den privaten Links, die Sie gespeichert haben.",
             "empty": "Noch keine.",
+            "notSaved": "Dieser Browser hat ihren privaten Link nicht.",
             "uploads_one": "{{count}} Upload",
             "uploads_other": "{{count}} Uploads",
             "details": "Erstellt am {{created}}, läuft am {{expires}} ab.",
@@ -660,5 +661,11 @@
         "introShares": "{{email}} erhält eine E-Mail, wenn die Dateien heruntergeladen werden, höchstens einmal pro Stunde.",
         "introDropboxes": "{{email}} erhält eine E-Mail, wenn Dateien in der Dropbox eingehen, höchstens einmal pro Stunde.",
         "submit": "Bestätigen"
+    },
+    "stopEmails": {
+        "title": "Diese E-Mails abbestellen",
+        "introShares": "{{email}} erhält eine E-Mail, wenn die Dateien heruntergeladen werden. Diese E-Mails abbestellen?",
+        "introDropboxes": "{{email}} erhält eine E-Mail, wenn Dateien in der Dropbox eingehen. Diese E-Mails abbestellen?",
+        "submit": "Abbestellen"
     }
 }

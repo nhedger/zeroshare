@@ -32,6 +32,7 @@ pub const TEXT: Text = Text {
     sign_in_ignore: "Si vous n’avez pas demandé à vous connecter, ignorez cet e-mail. Personne ne peut se connecter sans lui.",
 
     files_subject: "Nouveaux fichiers dans votre boîte de dépôt {site}",
+    files_subject_titled: "Nouveaux fichiers dans votre boîte de dépôt {site} « {title} »",
     files_heading: "Quelqu’un vous a envoyé des fichiers",
     files_intro: "De nouveaux fichiers sont arrivés dans l’une de vos boîtes de dépôt {site}. Ils sont chiffrés : ouvrez-les avec le lien de la boîte de dépôt que vous avez conservé en la créant.",
     files_intro_titled: "De nouveaux fichiers sont arrivés dans votre boîte de dépôt {site} « {title} ». Ils sont chiffrés : ouvrez-les avec le lien de la boîte de dépôt que vous avez conservé en la créant.",
@@ -44,6 +45,7 @@ pub const TEXT: Text = Text {
     confirm_button: "Confirmer mon adresse",
     confirm_ignore: "Si vous n’avez rien demandé, ignorez cet e-mail : vous n’en entendrez plus parler.",
     downloaded_subject: "Vos fichiers sur {site} ont été téléchargés",
+    downloaded_subject_titled: "« {title} » a été téléchargé sur {site}",
     downloaded_intro: "Quelqu’un a téléchargé les fichiers que vous avez partagés sur {site}, le {date}.",
     downloaded_intro_titled: "Quelqu’un a téléchargé « {title} », que vous avez partagé sur {site}, le {date}.",
     downloaded_last: "C’était le dernier téléchargement permis : personne d’autre ne peut le télécharger.",
@@ -53,6 +55,10 @@ pub const TEXT: Text = Text {
     email_confirmed_share: "Votre adresse est confirmée. Nous vous écrirons quand vos fichiers seront téléchargés.",
     email_confirmed_dropbox: "Votre adresse est confirmée. Nous vous écrirons quand des fichiers arriveront dans votre boîte de dépôt.",
     confirmation_expired: "Ce lien de confirmation a expiré, ou ce qu’il concernait n’existe plus.",
+    unsubscribe: "Ne plus recevoir ces e-mails",
+    emails_stopped_share: "Vous ne recevrez plus d’e-mails sur ce partage.",
+    emails_stopped_dropbox: "Vous ne recevrez plus d’e-mails sur cette boîte de dépôt.",
+    stop_expired: "Ce lien a expiré, ou ces e-mails sont déjà arrêtés.",
 
     suspended_subject: "Votre compte {site} est suspendu",
     suspended_intro: "Un administrateur de {site} a suspendu votre compte {email}. Vous ne pouvez plus vous y connecter, envoyer de fichiers ni créer de boîtes de dépôt, et ses jetons pour la ligne de commande cessent de fonctionner.",

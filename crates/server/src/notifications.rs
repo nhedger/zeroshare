@@ -9,7 +9,7 @@ use laravel::url;
 
 use crate::accounts::Sender;
 use crate::config::Accounts;
-use crate::http::handlers::email_confirmations;
+use crate::http::handlers::{api, email_confirmations, unsubscriptions};
 use crate::locale::Locale;
 use crate::mail::{ConfirmEmail, FilesDownloaded};
 use crate::models::{Dropbox, Share, User, share_id};
@@ -106,6 +106,60 @@ pub fn ask(target: Target, email: &str, expires_at: Timestamp, locale: Locale) -
     Ok(())
 }
 
+/// The links in each email that stop them: one to a page that asks first, and one that mail
+/// clients post to at once. They work until the target expires.
+pub fn unsubscribe_urls(target: Target, expires_at: Timestamp) -> laravel::Result<(String, String)> {
+    Ok((
+        url::temporary_signed_route(unsubscriptions::show, expires_at, target.path()?)?,
+        url::temporary_signed_route(api::unsubscriptions::store, expires_at, target.path()?)?,
+    ))
+}
+
+/// The address that gets emails about the target, while it does.
+pub async fn notified(target: Target) -> laravel::Result<Option<String>> {
+    let email = match target {
+        Target::Share(id) => Share::find(id)
+            .await?
+            .filter(|share| !share.is_expired())
+            .and_then(|share| share.notification_email().map(str::to_owned)),
+        Target::Dropbox(id) => Dropbox::find(id)
+            .await?
+            .filter(|dropbox| !dropbox.is_expired())
+            .and_then(|dropbox| dropbox.notification_email().map(str::to_owned)),
+    };
+
+    Ok(email)
+}
+
+/// Forgets the target's address, so that no more emails go to it, and says whether there was one.
+pub async fn stop(target: Target) -> laravel::Result<bool> {
+    let now = laravel::now().timestamp();
+    let stopped = match target {
+        Target::Share(id) => {
+            update!(Share::query()
+                .filter(Share::id.eq(id))
+                .filter(Share::email.is_not_null())
+                .filter(Share::expires_at.gt(now)) {
+                email: None,
+                email_confirmed_at: None,
+            })
+            .await?
+        }
+        Target::Dropbox(id) => {
+            update!(Dropbox::query()
+                .filter(Dropbox::id.eq(id))
+                .filter(Dropbox::email.is_not_null())
+                .filter(Dropbox::expires_at.gt(now)) {
+                email: None,
+                email_confirmed_at: None,
+            })
+            .await?
+        }
+    };
+
+    Ok(stopped == 1)
+}
+
 /// What the confirmation page says it's for, while the target can still be confirmed.
 pub async fn pending(target: Target) -> laravel::Result<Option<String>> {
     let email = match target {
@@ -168,7 +222,7 @@ pub async fn share_downloaded(share_id: u64) -> laravel::Result<()> {
     })
     .await?;
     if claimed == 1 {
-        laravel::mail::to(email.as_str()).send_background(FilesDownloaded::new(&share))?;
+        laravel::mail::to(email.as_str()).send_background(FilesDownloaded::new(&share)?)?;
     }
 
     Ok(())

@@ -32,6 +32,7 @@ pub const TEXT: Text = Text {
     sign_in_ignore: "Se non hai chiesto di accedere, puoi ignorare questa email. Nessuno può accedere senza di essa.",
 
     files_subject: "Nuovi file nella tua casella di raccolta {site}",
+    files_subject_titled: "Nuovi file nella tua casella di raccolta {site} «{title}»",
     files_heading: "Qualcuno ti ha inviato dei file",
     files_intro: "Sono arrivati nuovi file in una delle tue caselle di raccolta {site}. Sono cifrati, quindi aprili con il link della casella che hai conservato quando l’hai creata.",
     files_intro_titled: "Sono arrivati nuovi file nella tua casella di raccolta {site} «{title}». Sono cifrati, quindi aprili con il link della casella che hai conservato quando l’hai creata.",
@@ -44,6 +45,7 @@ pub const TEXT: Text = Text {
     confirm_button: "Conferma il mio indirizzo",
     confirm_ignore: "Se non l’hai chiesto tu, ignora questa email: non ne sentirai più parlare.",
     downloaded_subject: "I tuoi file su {site} sono stati scaricati",
+    downloaded_subject_titled: "«{title}» è stato scaricato su {site}",
     downloaded_intro: "Qualcuno ha scaricato i file che hai condiviso su {site}, il {date}.",
     downloaded_intro_titled: "Qualcuno ha scaricato «{title}», che hai condiviso su {site}, il {date}.",
     downloaded_last: "Era l’ultimo download consentito: nessun altro può scaricarlo.",
@@ -53,6 +55,10 @@ pub const TEXT: Text = Text {
     email_confirmed_share: "Il tuo indirizzo è confermato. Ti scriveremo quando i tuoi file verranno scaricati.",
     email_confirmed_dropbox: "Il tuo indirizzo è confermato. Ti scriveremo quando arriveranno file nella tua casella di raccolta.",
     confirmation_expired: "Questo link di conferma è scaduto, oppure ciò a cui si riferiva non esiste più.",
+    unsubscribe: "Non ricevere più queste email",
+    emails_stopped_share: "Non riceverai più email su questa condivisione.",
+    emails_stopped_dropbox: "Non riceverai più email su questa casella di raccolta.",
+    stop_expired: "Questo link è scaduto, oppure hai già smesso di ricevere queste email.",
 
     suspended_subject: "Il tuo account {site} è sospeso",
     suspended_intro: "Un amministratore di {site} ha sospeso il tuo account {email}. Non puoi più accedere, inviare file né creare dropbox, e i suoi token per la riga di comando smettono di funzionare.",

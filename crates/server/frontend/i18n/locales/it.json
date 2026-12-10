@@ -263,8 +263,9 @@
         "title": "Il tuo account",
         "dropboxes": {
             "title": "Le tue caselle di raccolta",
-            "description": "Aprile con i link privati che hai salvato quando le hai create.",
+            "description": "Aprile da qui nel browser in cui le hai create o aperte, oppure con i link privati che hai salvato.",
             "empty": "Ancora nessuna.",
+            "notSaved": "Questo browser non ha il suo link privato.",
             "uploads_one": "{{count}} caricamento",
             "uploads_other": "{{count}} caricamenti",
             "details": "Creata {{created}}, scade {{expires}}.",
@@ -663,5 +664,11 @@
         "introShares": "{{email}} riceverà un’email quando i file verranno scaricati, al massimo una volta all’ora.",
         "introDropboxes": "{{email}} riceverà un’email quando arriveranno file nella casella di raccolta, al massimo una volta all’ora.",
         "submit": "Conferma"
+    },
+    "stopEmails": {
+        "title": "Non ricevere più queste email",
+        "introShares": "{{email}} riceve un’email quando i file vengono scaricati. Smettere di inviarle?",
+        "introDropboxes": "{{email}} riceve un’email quando arrivano file nella casella di raccolta. Smettere di inviarle?",
+        "submit": "Smetti di riceverle"
     }
 }

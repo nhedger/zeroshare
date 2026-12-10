@@ -271,8 +271,9 @@
         "title": "Tu cuenta",
         "dropboxes": {
             "title": "Tus buzones",
-            "description": "Ábrelos con los enlaces privados que guardaste al crearlos.",
+            "description": "Ábrelos desde aquí en el navegador donde los creaste o abriste, o con los enlaces privados que guardaste.",
             "empty": "Ninguno todavía.",
+            "notSaved": "Este navegador no tiene su enlace privado.",
             "uploads_one": "{{count}} subida",
             "uploads_many": "{{count}} subidas",
             "uploads_other": "{{count}} subidas",
@@ -673,5 +674,11 @@
         "introShares": "{{email}} recibirá un correo cuando se descarguen los archivos, como máximo una vez por hora.",
         "introDropboxes": "{{email}} recibirá un correo cuando lleguen archivos al buzón, como máximo una vez por hora.",
         "submit": "Confirmar"
+    },
+    "stopEmails": {
+        "title": "Dejar de recibir estos correos",
+        "introShares": "{{email}} recibe un correo cuando se descargan los archivos. ¿Dejar de enviarlos?",
+        "introDropboxes": "{{email}} recibe un correo cuando llegan archivos al buzón. ¿Dejar de enviarlos?",
+        "submit": "Dejar de recibirlos"
     }
 }

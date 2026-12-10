@@ -271,8 +271,9 @@
         "title": "Votre compte",
         "dropboxes": {
             "title": "Vos boîtes de dépôt",
-            "description": "Ouvrez-les avec les liens privés que vous avez enregistrés lors de leur création.",
+            "description": "Ouvrez-les d’ici dans le navigateur où vous les avez créées ou ouvertes, ou avec les liens privés que vous avez enregistrés.",
             "empty": "Aucune pour l’instant.",
+            "notSaved": "Ce navigateur n’a pas son lien privé.",
             "uploads_one": "{{count}} envoi",
             "uploads_many": "{{count}} envois",
             "uploads_other": "{{count}} envois",
@@ -673,5 +674,11 @@
         "introShares": "{{email}} recevra un e-mail quand les fichiers seront téléchargés, au plus une fois par heure.",
         "introDropboxes": "{{email}} recevra un e-mail quand des fichiers arriveront dans la boîte de dépôt, au plus une fois par heure.",
         "submit": "Confirmer"
+    },
+    "stopEmails": {
+        "title": "Ne plus recevoir ces e-mails",
+        "introShares": "{{email}} reçoit un e-mail quand les fichiers sont téléchargés. Arrêter ces e-mails ?",
+        "introDropboxes": "{{email}} reçoit un e-mail quand des fichiers arrivent dans la boîte de dépôt. Arrêter ces e-mails ?",
+        "submit": "Arrêter les e-mails"
     }
 }

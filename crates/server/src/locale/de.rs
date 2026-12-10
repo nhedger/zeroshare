@@ -32,6 +32,7 @@ pub const TEXT: Text = Text {
     sign_in_ignore: "Wenn Sie keine Anmeldung angefordert haben, können Sie diese E-Mail ignorieren. Ohne sie kann sich niemand anmelden.",
 
     files_subject: "Neue Dateien in Ihrer {site}-Dropbox",
+    files_subject_titled: "Neue Dateien in Ihrer {site}-Dropbox „{title}“",
     files_heading: "Jemand hat Ihnen Dateien gesendet",
     files_intro: "In einer Ihrer {site}-Dropboxen sind neue Dateien eingegangen. Sie sind verschlüsselt, öffnen Sie sie also mit dem Dropbox-Link, den Sie beim Erstellen aufbewahrt haben.",
     files_intro_titled: "In Ihrer {site}-Dropbox „{title}“ sind neue Dateien eingegangen. Sie sind verschlüsselt, öffnen Sie sie also mit dem Dropbox-Link, den Sie beim Erstellen aufbewahrt haben.",
@@ -44,6 +45,7 @@ pub const TEXT: Text = Text {
     confirm_button: "Meine Adresse bestätigen",
     confirm_ignore: "Wenn Sie nichts angefordert haben, ignorieren Sie diese E-Mail: Sie hören dann nichts mehr davon.",
     downloaded_subject: "Ihre Dateien auf {site} wurden heruntergeladen",
+    downloaded_subject_titled: "„{title}“ wurde auf {site} heruntergeladen",
     downloaded_intro: "Jemand hat die Dateien, die Sie auf {site} geteilt haben, am {date} heruntergeladen.",
     downloaded_intro_titled: "Jemand hat „{title}“, das Sie auf {site} geteilt haben, am {date} heruntergeladen.",
     downloaded_last: "Das war der letzte erlaubte Download: Niemand sonst kann es herunterladen.",
@@ -53,6 +55,10 @@ pub const TEXT: Text = Text {
     email_confirmed_share: "Ihre Adresse ist bestätigt. Wir schreiben Ihnen, wenn Ihre Dateien heruntergeladen werden.",
     email_confirmed_dropbox: "Ihre Adresse ist bestätigt. Wir schreiben Ihnen, wenn Dateien in Ihrer Dropbox eingehen.",
     confirmation_expired: "Dieser Bestätigungslink ist abgelaufen, oder das, wofür er galt, gibt es nicht mehr.",
+    unsubscribe: "Diese E-Mails abbestellen",
+    emails_stopped_share: "Sie erhalten keine E-Mails mehr zu dieser Freigabe.",
+    emails_stopped_dropbox: "Sie erhalten keine E-Mails mehr zu dieser Dropbox.",
+    stop_expired: "Dieser Link ist abgelaufen, oder diese E-Mails sind bereits abbestellt.",
 
     suspended_subject: "Ihr {site}-Konto ist gesperrt",
     suspended_intro: "Ein Administrator von {site} hat Ihr Konto {email} gesperrt. Sie können sich damit nicht mehr anmelden, keine Dateien senden und keine Dropboxen erstellen, und seine Tokens für die Befehlszeile funktionieren nicht mehr.",

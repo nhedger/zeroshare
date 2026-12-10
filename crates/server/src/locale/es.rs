@@ -32,6 +32,7 @@ pub const TEXT: Text = Text {
     sign_in_ignore: "Si no has pedido iniciar sesión, puedes ignorar este correo. Nadie puede iniciar sesión sin él.",
 
     files_subject: "Archivos nuevos en tu buzón de {site}",
+    files_subject_titled: "Archivos nuevos en tu buzón de {site} «{title}»",
     files_heading: "Alguien te ha enviado archivos",
     files_intro: "Han llegado archivos nuevos a uno de tus buzones de {site}. Están cifrados, así que ábrelos con el enlace del buzón que guardaste al crearlo.",
     files_intro_titled: "Han llegado archivos nuevos a tu buzón de {site} «{title}». Están cifrados, así que ábrelos con el enlace del buzón que guardaste al crearlo.",
@@ -44,6 +45,7 @@ pub const TEXT: Text = Text {
     confirm_button: "Confirmar mi dirección",
     confirm_ignore: "Si no lo has pedido, ignora este correo: no volverás a saber de esto.",
     downloaded_subject: "Se han descargado tus archivos en {site}",
+    downloaded_subject_titled: "Se ha descargado «{title}» en {site}",
     downloaded_intro: "Alguien ha descargado los archivos que compartiste en {site}, el {date}.",
     downloaded_intro_titled: "Alguien ha descargado «{title}», que compartiste en {site}, el {date}.",
     downloaded_last: "Era la última descarga permitida, así que nadie más puede descargarlo.",
@@ -53,6 +55,10 @@ pub const TEXT: Text = Text {
     email_confirmed_share: "Tu dirección está confirmada. Te escribiremos cuando se descarguen tus archivos.",
     email_confirmed_dropbox: "Tu dirección está confirmada. Te escribiremos cuando lleguen archivos a tu buzón.",
     confirmation_expired: "Ese enlace de confirmación ha caducado, o aquello para lo que servía ya no existe.",
+    unsubscribe: "Dejar de recibir estos correos",
+    emails_stopped_share: "Ya no recibirás más correos sobre este envío.",
+    emails_stopped_dropbox: "Ya no recibirás más correos sobre este buzón.",
+    stop_expired: "Ese enlace ha caducado, o ya dejaste de recibir estos correos.",
 
     suspended_subject: "Tu cuenta de {site} está suspendida",
     suspended_intro: "Un administrador de {site} ha suspendido tu cuenta {email}. Ya no puedes iniciar sesión con ella, enviar archivos ni crear buzones, y sus tokens para la línea de comandos dejan de funcionar.",
