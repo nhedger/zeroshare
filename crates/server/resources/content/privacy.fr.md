@@ -5,7 +5,7 @@ zeroshare.app runs: when its hosting, mail or sign-in providers, or what it stor
 every language and the date.
 -->
 
-_Dernière mise à jour : 9 décembre 2026_
+_Dernière mise à jour : 10 décembre 2026_
 
 zeroshare.app (« zeroshare », « nous ») vous permet d’envoyer des fichiers avec un lien, et d’en recevoir grâce à une boîte de dépôt. Le service est conçu pour que nous ne puissions pas lire ce que vous envoyez. Cette politique explique ce que nous pouvons voir, ce que nous conservons, pendant combien de temps, et qui nous aide à faire fonctionner le service.
 
@@ -14,7 +14,7 @@ zeroshare.app (« zeroshare », « nous ») vous permet d’envoyer des fichiers
 ## En bref
 
 - Vos fichiers et leurs noms sont chiffrés sur votre appareil avant d’être envoyés. La clé se trouve dans la partie du lien après le `#`, que votre navigateur ne nous transmet jamais. Nous ne pouvons pas ouvrir vos fichiers.
-- Nous voyons ce dont nous avons besoin pour faire fonctionner le service : la taille d’un partage, sa date d’expiration, le nombre de téléchargements, et les adresses IP qui se connectent à nous.
+- Nous voyons ce dont nous avons besoin pour faire fonctionner le service : la taille d’un partage, sa date d’expiration, le nombre de téléchargements, les adresses IP qui se connectent à nous, et celle depuis laquelle chaque partage a été envoyé.
 - Les partages et les boîtes de dépôt sont supprimés automatiquement, quelques heures après leur expiration.
 - Si quelqu’un nous signale un partage, il nous transmet son lien complet, clé comprise. Nos administrateurs peuvent alors voir ce partage.
 - Vous n’avez pas besoin de compte pour envoyer des fichiers. Si vous en créez un, nous conservons votre adresse e-mail et vos informations de connexion jusqu’à ce que vous le supprimiez.
@@ -38,9 +38,10 @@ Pour chaque partage, nous conservons :
 - la liste chiffrée des fichiers (nous en voyons la longueur, pas le contenu) ;
 - les empreintes (hachages) des jetons qui permettent de le télécharger ou de le supprimer, jamais les jetons eux-mêmes ;
 - **son titre, si vous en donnez un. Les titres ne sont pas chiffrés** : nous les conservons et les montrons à toute personne qui a le lien. La page vous en avertit là où vous le saisissez ;
-- le compte qui l’a envoyé, si vous étiez connecté.
+- le compte qui l’a envoyé, si vous étiez connecté ;
+- l’adresse IP depuis laquelle il a été envoyé, que seuls nos administrateurs voient.
 
-Nous utilisons ces informations pour livrer, limiter et supprimer les partages.
+Nous utilisons ces informations pour livrer, limiter et supprimer les partages, et l’adresse IP pour traiter les abus et les signalements à leur sujet.
 
 ### Quand vous créez une boîte de dépôt
 
@@ -87,7 +88,7 @@ Comme tout site web, notre hébergement reçoit votre adresse IP, l’identifica
 
 | Quoi | Combien de temps |
 | --- | --- |
-| Les partages, leurs fichiers et leurs titres | Jusqu’à leur expiration, l’épuisement de leurs téléchargements ou leur suppression par vous, puis environ 7 heures au plus, jusqu’au nettoyage horaire qui les efface |
+| Les partages, leurs fichiers, leurs titres et l’adresse IP depuis laquelle ils ont été envoyés | Jusqu’à leur expiration, l’épuisement de leurs téléchargements ou leur suppression par vous, puis environ 7 heures au plus, jusqu’au nettoyage horaire qui les efface |
 | Les envois jamais terminés | Environ 24 heures |
 | Les boîtes de dépôt, avec tout ce qui y a été envoyé | Jusqu’à leur expiration ou leur suppression par vous, puis environ 7 heures au plus |
 | Les liens et codes de connexion par e-mail | Environ 15 minutes, supprimés dans l’heure qui suit |
@@ -128,7 +129,7 @@ Vous pouvez aussi vous adresser à votre autorité de protection des données : 
 ## Bases légales (utilisateurs dans l’UE)
 
 - **Fournir le service que vous avez demandé** (envoyer, recevoir, votre compte) : l’exécution d’un contrat.
-- **La sécurité et la prévention des abus**, les journaux et la protection contre les robots : notre intérêt légitime à garder le service sûr.
+- **La sécurité et la prévention des abus**, les journaux, l’adresse IP depuis laquelle chaque partage a été envoyé et la protection contre les robots : notre intérêt légitime à garder le service sûr.
 - **Les e-mails de notification des boîtes de dépôt** : votre demande, lorsque vous indiquez une adresse.
 - **Les signalements**, et ce que nous transmettons aux autorités : notre intérêt légitime à lutter contre les abus, et nos obligations légales.
 

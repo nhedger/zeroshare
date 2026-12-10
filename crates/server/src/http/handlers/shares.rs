@@ -69,6 +69,7 @@ pub async fn store(
         sealed_secret: destination.sealed_secret,
         max_downloads: destination.max_downloads,
         title: titles::clean(input.title),
+        sender_ip: Some(request.ip().to_string()),
         expires_at: destination.expires_at,
     })
     .await;

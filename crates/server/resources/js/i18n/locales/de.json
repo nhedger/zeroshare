@@ -463,6 +463,26 @@
             "suspendQuietly": "Ohne E-Mail sperren",
             "confirmSuspendQuietly": "{{email}} sperren, ohne es mitzuteilen? Tu das, wenn eine E-Mail jemanden warnen könnte, bevor die Polizei handelt."
         },
+        "shares": {
+            "title": "Freigaben",
+            "intro_one": "{{n}} Freigabe",
+            "intro_other": "{{n}} Freigaben",
+            "private": "Alle Freigaben auf dem Server, die neuesten zuerst, mit der IP-Adresse, von der sie hochgeladen wurden. Dateien, ihre Namen und ob eine Freigabe eine Passphrase hat, stehen nur im Link und werden daher nicht angezeigt.",
+            "empty": "Noch keine Freigaben.",
+            "search": "Nach Titel, Absender, IP-Adresse oder ID suchen",
+            "noMatch": "Keine Freigaben gefunden.",
+            "guest": "Ein Gast",
+            "sentOn": "Gesendet am {{date}}",
+            "fromIp": "Von {{ip}}",
+            "actions": "Aktionen",
+            "status": {
+                "uploading": "Wird hochgeladen",
+                "available": "Verfügbar",
+                "held": "Zurückgehalten",
+                "expired": "Abgelaufen",
+                "usedUp": "Downloads aufgebraucht"
+            }
+        },
         "reports": {
             "title": "Meldungen",
             "openTitle": "Offen",

@@ -1,5 +1,5 @@
 import { Navbar } from '@fluxui-dev/react';
-import { ChartBarIcon, FlagIcon, UsersIcon } from '@fluxui-dev/react/icons';
+import { ChartBarIcon, FlagIcon, FolderIcon, UsersIcon } from '@fluxui-dev/react/icons';
 import { useTranslation } from 'react-i18next';
 import { localize } from '../i18n';
 import { useShared } from '../shared';
@@ -10,7 +10,10 @@ export function AdminNav() {
     const path = useShared().localizedPath ?? '';
 
     return (
-        <Navbar aria-label={t('admin.sections')} className="-ml-3">
+        <Navbar
+            aria-label={t('admin.sections')}
+            className="-ml-3 max-w-[calc(100%+0.75rem)] overflow-x-auto [scrollbar-width:none]"
+        >
             <Navbar.Item
                 href={localize('/admin')}
                 icon={ChartBarIcon}
@@ -26,6 +29,14 @@ export function AdminNav() {
                 className="after:hidden"
             >
                 {t('admin.accounts')}
+            </Navbar.Item>
+            <Navbar.Item
+                href={localize('/admin/shares')}
+                icon={FolderIcon}
+                current={path.startsWith('/admin/shares')}
+                className="after:hidden"
+            >
+                {t('admin.shares.title')}
             </Navbar.Item>
             <Navbar.Item
                 href={localize('/admin/reports')}

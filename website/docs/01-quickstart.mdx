@@ -72,6 +72,7 @@ cargo run -p zeroshare -- send README.md
 Set the server's [configuration](/configuration) through its environment, then:
 
 - **Serve it over HTTPS.** Browsers don't allow the web client's service worker, storage and clipboard without it.
+- **Behind a reverse proxy, set `ZEROSHARE_TRUSTED_PROXIES`** to its address, so that the server sees clients' IP addresses and HTTPS. Laravel Cloud needs nothing.
 - **Build the web client** with `npm ci` and `npm run build` in `crates/server` before deploying, and deploy `public/build` with the server.
 - **Run `bucket:cors` once**, and again whenever `APP_URL` changes. It replaces the bucket's CORS rules with one that lets the web client use it.
 - **Keep the bucket private.** Clients must still be able to reach its endpoint, because they transfer directly to and from it.

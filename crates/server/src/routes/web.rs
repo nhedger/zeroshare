@@ -3,6 +3,7 @@ use laravel::http::middleware::Throttle;
 use laravel::prelude::*;
 
 use crate::http::handlers::admin_accounts::Search;
+use crate::http::handlers::admin_shares::Search as ShareSearch;
 use crate::http::handlers::cli_approvals::Waiting;
 use crate::http::handlers::{
     account, account_dropboxes, account_history, account_shares, admin_accounts, admin_overview,
@@ -76,6 +77,7 @@ fn pages<const ADDRESS: u8>(route: &mut Router) {
                 page!(route, "/admin", admin_overview::show, | |);
                 page!(route, "/admin/accounts", admin_accounts::index, |search: Query<Search>|);
                 page!(route, "/admin/accounts/{id}", admin_accounts::show, |id: Params<u64>|);
+                page!(route, "/admin/shares", admin_shares::index, |search: Query<ShareSearch>|);
                 page!(route, "/admin/reports", admin_reports::index, | |);
             });
         });

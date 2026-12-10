@@ -12,6 +12,7 @@ By default, anyone who can reach the server can send files and create dropboxes.
 | `ZEROSHARE_EMAIL_LINKS` | `false` | Whether people may sign in with a link or code sent to their email address. The first sign-in creates the account. Needs [mail](/configuration/storage-and-limits#mail). |
 | `ZEROSHARE_ALLOWED_EMAILS` | anyone | The addresses and domains that may have an account, separated by commas. |
 | `ZEROSHARE_CONTACT_EMAIL` | none | Where people can write to you. The emails sent when an admin suspends or deletes an account give it. |
+| `ZEROSHARE_TRUSTED_PROXIES` | Laravel Cloud's | The reverse proxies in front of the server, separated by commas, such as `10.0.0.0/8, 192.168.1.10`, or `*` for whichever one calls it. Their `X-Forwarded-For` gives the sender's IP address that each share keeps. |
 
 :::warning
 Without `ZEROSHARE_UPLOAD_TOKEN`, and without `ZEROSHARE_REQUIRE_ACCOUNT`, anyone who can reach the server can upload.
@@ -50,6 +51,8 @@ ZEROSHARE_ALLOWED_EMAILS="example.com, *.example.com, someone@example.org"
 ### Admins
 
 Admins get an **Admin** item in their account menu, which opens `/admin`: how many accounts there are, what's stored now, and what was sent in the last week, then every account with what it has now, its shares, dropboxes and tokens. Admins can suspend an account, which signs it out and stops it signing in or sending until they lift the suspension, or delete it with everything it sent. Either way, its owner gets an email in the language they last signed in with, which gives `ZEROSHARE_CONTACT_EMAIL` if you set it. Like everyone else, they can't open any files.
+
+**Shares** lists every share on the server, newest first, 25 to a page: its title if it has one, who sent it and from which IP address, its size, downloads and expiry, and whether it's held or still uploading. From there, admins can hold or delete a share. The server keeps a share's IP address until the share is deleted. Behind a reverse proxy of your own, list it in `ZEROSHARE_TRUSTED_PROXIES`, or every share keeps the proxy's address. On Laravel Cloud, there's nothing to set. The server won't start if the list holds something that isn't an IP address or network.
 
 Admins also handle abuse reports. Anyone can report a share with the abuse form at `/abuse`, linked from every share and the footer, giving its full link, key included, so that admins can see what's reported. Copyright reports must come from the rights holder or their representative. Admins read reports under **Reports**, and each one emails `ZEROSHARE_CONTACT_EMAIL`, without the link. From a report, admins can hold the share as evidence, which stops downloads and keeps it past its expiry, delete it, or suspend the sender, with or without an email. Resolving a report deletes its link and what the reporter wrote.
 

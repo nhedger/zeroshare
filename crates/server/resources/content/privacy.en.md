@@ -4,7 +4,7 @@ out. It translates the French version, which is authoritative: change that first
 page has its own title.
 -->
 
-_Last updated: December 9, 2026_
+_Last updated: December 10, 2026_
 
 _This is a translation. The French version is authoritative: where they differ, it applies. To read it, choose Français at the bottom of the page._
 
@@ -15,7 +15,7 @@ zeroshare.app ("zeroshare", "we") lets you send files with a link, and receive f
 ## The short version
 
 - Your files and their names are encrypted on your device before they're uploaded. The key is in the part of the link after `#`, which your browser never sends to us. We can't open your files.
-- We see what we need to run the service: how big a share is, when it expires, how often it's downloaded, and the IP addresses that connect to us.
+- We see what we need to run the service: how big a share is, when it expires, how often it's downloaded, the IP addresses that connect to us, and the one each share was uploaded from.
 - Shares and dropboxes are deleted automatically, a few hours after they expire.
 - If someone reports a share, they give us its full link, key included. Our administrators can then see that share.
 - You don't need an account to send files. If you create one, we keep your email address and sign-in details until you delete it.
@@ -39,9 +39,10 @@ For each share we store:
 - the encrypted list of files (we can see its length, not its contents);
 - fingerprints (hashes) of the tokens that let someone download or delete it, never the tokens themselves;
 - **its title, if you give one. Titles aren't encrypted**: we store them and show them to anyone with the link. The page warns you where you type one;
-- which account sent it, if you were signed in.
+- which account sent it, if you were signed in;
+- the IP address it was uploaded from, which only our administrators see.
 
-We use this to deliver, limit and delete shares.
+We use this to deliver, limit and delete shares, and the IP address to deal with abuse and reports about it.
 
 ### When you create a dropbox
 
@@ -88,7 +89,7 @@ Like any website, our hosting receives your IP address, your browser's user agen
 
 | What | How long |
 | --- | --- |
-| Shares, their files and titles | Until they expire, run out of downloads, or you delete them, then up to about 7 hours more until the hourly clean-up removes them |
+| Shares, their files, titles and the IP address they were uploaded from | Until they expire, run out of downloads, or you delete them, then up to about 7 hours more until the hourly clean-up removes them |
 | Uploads that were never finished | About 24 hours |
 | Dropboxes, with everything sent to them | Until they expire or you delete them, then up to about 7 hours more |
 | Email sign-in links and codes | About 15 minutes, deleted within the following hour |
@@ -129,7 +130,7 @@ You can also complain to your data protection authority: in Switzerland, the Fed
 ## Legal bases (EU users)
 
 - **Running the service you asked for** (sending, receiving, your account): performance of a contract.
-- **Security and abuse prevention**, logs and bot protection: our legitimate interest in keeping the service safe.
+- **Security and abuse prevention**, logs, the IP address each share was uploaded from, and bot protection: our legitimate interest in keeping the service safe.
 - **Dropbox notification emails**: your request, when you give an address.
 - **Reports**, and what we pass on to the authorities: our legitimate interest in fighting abuse, and our legal obligations.
 

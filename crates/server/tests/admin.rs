@@ -1,5 +1,5 @@
 use app::mail::{AccountDeleted, AccountSuspended};
-use app::models::{ApiToken, Share, ShareStatus, User};
+use app::models::{ApiToken, Share, ShareStatus, User, share_id};
 
 use laravel::mail;
 use laravel::model::{create, update};
@@ -54,7 +54,14 @@ async fn only_admins_find_the_admin_pages(app: Application) {
     let someone = account("someone@example.com", false).await;
 
     app.get("/admin").await.assert_redirect_to("/login");
-    for path in ["/admin", "/admin/accounts", &format!("/admin/accounts/{}", someone.id)] {
+    app.get("/admin/shares").await.assert_redirect_to("/login");
+    for path in [
+        "/admin",
+        "/admin/accounts",
+        &format!("/admin/accounts/{}", someone.id),
+        "/admin/shares",
+        "/fr/admin/shares",
+    ] {
         app.get(path).acting_as(&someone).await.assert_not_found();
     }
     app.delete(format!("/admin/accounts/{}", someone.id))
@@ -131,6 +138,181 @@ async fn admins_find_accounts_by_address_or_name(app: Application) {
         .await
         .assert_inertia()
         .equals("accounts.total", 1);
+}
+
+async fn ready_share(sender: Option<&User>, sent_minutes_ago: i64) -> Share {
+    create!(Share {
+        status: ShareStatus::Ready,
+        manifest: "c2VhbGVk",
+        size: 1_000,
+        object_key: format!("shares/{sent_minutes_ago}"),
+        upload_id: "finished",
+        access_hash: Token::generate().unwrap().hash().to_string(),
+        owner_hash: Token::generate().unwrap().hash().to_string(),
+        user_id: sender.map(|user| user.id),
+        expires_at: laravel::now().plus(1.hours()),
+        created_at: laravel::now().minus(sent_minutes_ago.minutes()),
+    })
+    .await
+    .unwrap()
+}
+
+#[laravel::test(app = admin_app)]
+async fn admins_page_through_every_share_newest_first(app: Application) {
+    let admin = account("admin@example.com", true).await;
+    let someone = account("someone@example.com", false).await;
+    for minutes_ago in 3..30 {
+        ready_share(None, minutes_ago).await;
+    }
+    let mut newest = ready_share(Some(&someone), 1).await;
+    update!(newest {
+        title: Some("Holiday photos".to_owned()),
+        max_downloads: Some(1_i64),
+        downloads: 1_i64,
+    })
+    .await
+    .unwrap();
+    let mut held = ready_share(Some(&someone), 2).await;
+    update!(held {
+        held_at: Some(laravel::now().timestamp())
+    })
+    .await
+    .unwrap();
+
+    app.get("/admin/shares")
+        .acting_as(&admin)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("admin/Shares")
+        .equals("shares.total", 29)
+        .equals("shares.last_page", 2)
+        .has_count("shares.data", 25)
+        .equals("shares.data.0.title", "Holiday photos")
+        .equals("shares.data.0.status", "usedUp")
+        .equals("shares.data.0.downloads", 1)
+        .equals("shares.data.0.maxDownloads", 1)
+        .equals("shares.data.0.sender.email", "someone@example.com")
+        .equals("shares.data.1.status", "held")
+        .equals("shares.data.2.status", "available")
+        .equals("shares.data.2.sender", serde_json::Value::Null)
+        .missing("shares.data.0.manifest")
+        .missing("shares.data.0.accessHash")
+        .missing("shares.data.0.access_hash");
+
+    app.get("/admin/shares?page=2")
+        .acting_as(&admin)
+        .await
+        .assert_inertia()
+        .equals("shares.current_page", 2)
+        .has_count("shares.data", 4);
+}
+
+#[laravel::test(app = admin_app)]
+async fn admins_see_the_address_a_share_was_uploaded_from(app: Application) {
+    let admin = account("admin@example.com", true).await;
+    let someone = account("someone@example.com", false).await;
+    let token = api_token(&someone).await;
+    app.post("/api/shares")
+        .token(token.expose())
+        .with_ip([203, 0, 113, 7])
+        .json(new_share())
+        .await
+        .assert_created();
+
+    app.get("/admin/shares")
+        .acting_as(&admin)
+        .await
+        .assert_inertia()
+        .equals("shares.data.0.senderIp", "203.0.113.7")
+        .equals("shares.data.0.status", "uploading");
+}
+
+fn behind_a_proxy() -> Application {
+    app::testing::configure()
+        .with_envs([("ZEROSHARE_TRUSTED_PROXIES", "10.0.0.0/8, 192.168.1.10")])
+        .create()
+}
+
+async fn upload_through_a_proxy(app: &Application, proxy: [u8; 4]) -> String {
+    let someone = account("someone@example.com", false).await;
+    let token = api_token(&someone).await;
+    app.post("/api/shares")
+        .token(token.expose())
+        .with_ip(proxy)
+        .header("x-forwarded-for", "203.0.113.9")
+        .json(new_share())
+        .await
+        .assert_created();
+
+    Share::query().first().await.unwrap().unwrap().sender_ip.unwrap()
+}
+
+#[laravel::test(app = behind_a_proxy)]
+async fn shares_keep_the_sender_address_that_a_trusted_proxy_forwards(app: Application) {
+    assert_eq!(upload_through_a_proxy(&app, [10, 1, 2, 3]).await, "203.0.113.9");
+}
+
+#[laravel::test(app = behind_a_proxy)]
+async fn other_proxies_cannot_choose_the_address_a_share_keeps(app: Application) {
+    assert_eq!(upload_through_a_proxy(&app, [198, 51, 100, 4]).await, "198.51.100.4");
+}
+
+#[laravel::test(app = admin_app)]
+async fn admins_find_shares_by_title_sender_address_or_id(app: Application) {
+    let admin = account("admin@example.com", true).await;
+    let someone = account("someone@example.com", false).await;
+    let mut titled = ready_share(None, 1).await;
+    update!(titled {
+        title: Some("Quarterly report".to_owned())
+    })
+    .await
+    .unwrap();
+    ready_share(Some(&someone), 2).await;
+    let mut uploaded = ready_share(None, 3).await;
+    update!(uploaded {
+        sender_ip: Some("198.51.100.23".to_owned())
+    })
+    .await
+    .unwrap();
+    let other = ready_share(None, 4).await;
+    for minutes_ago in 5..35 {
+        let mut share = ready_share(None, minutes_ago).await;
+        update!(share {
+            title: Some(format!("Batch {minutes_ago}"))
+        })
+        .await
+        .unwrap();
+    }
+
+    for (search, total) in [
+        ("quarterly", 1),
+        ("SOMEONE@example", 1),
+        ("198.51.100", 1),
+        (share_id::encode(other.id).unwrap().as_str(), 1),
+        ("nothing like it", 0),
+        ("  ", 34),
+    ] {
+        app.get(format!("/admin/shares?search={}", urlencoding(search)))
+            .acting_as(&admin)
+            .await
+            .assert_inertia()
+            .equals("shares.total", total);
+    }
+
+    app.get("/admin/shares?search=batch")
+        .acting_as(&admin)
+        .await
+        .assert_inertia()
+        .equals("shares.total", 30)
+        .equals("search", "batch")
+        .satisfies("shares.next_page_url", |url: String| {
+            url.ends_with("/admin/shares?search=batch&page=2")
+        });
+}
+
+fn urlencoding(text: &str) -> String {
+    text.replace(' ', "+").replace('@', "%40")
 }
 
 #[laravel::test(app = admin_app)]

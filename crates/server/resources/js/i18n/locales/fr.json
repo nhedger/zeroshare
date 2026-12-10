@@ -476,6 +476,26 @@
             "suspendQuietly": "Suspendre sans e-mail",
             "confirmSuspendQuietly": "Suspendre {{email}} sans le prévenir ? À faire quand un e-mail pourrait alerter quelqu’un avant que la police n’intervienne."
         },
+        "shares": {
+            "title": "Partages",
+            "intro_one": "{{n}} partage",
+            "intro_other": "{{n}} partages",
+            "private": "Tous les partages du serveur, du plus récent au plus ancien, avec l’adresse IP depuis laquelle ils ont été envoyés. Les fichiers, leurs noms et la présence d’une phrase secrète ne figurent que dans le lien, ils ne sont donc pas affichés.",
+            "empty": "Aucun partage pour l’instant.",
+            "search": "Rechercher par titre, expéditeur, adresse IP ou identifiant",
+            "noMatch": "Aucun partage ne correspond.",
+            "guest": "Un invité",
+            "sentOn": "Envoyé le {{date}}",
+            "fromIp": "Depuis {{ip}}",
+            "actions": "Actions",
+            "status": {
+                "uploading": "En cours d’envoi",
+                "available": "Disponible",
+                "held": "Retenu",
+                "expired": "Expiré",
+                "usedUp": "Téléchargements épuisés"
+            }
+        },
         "reports": {
             "title": "Signalements",
             "openTitle": "Ouverts",

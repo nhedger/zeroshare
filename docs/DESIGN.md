@@ -120,7 +120,7 @@ Admins can hold a share: it can't be downloaded, and isn't deleted when it expir
 
 ## What the server can learn
 
-The server and bucket see each share's total size, which account sent it if there was one, its timing and limits, how often it's downloaded, the size of its manifest, and clients' IP addresses. For a dropbox, they also see which uploads it received, and its owner's email address if they gave one. Senders may give a share, and owners a dropbox, a title. It isn't encrypted: the server stores it, and shows it to anyone with the link, and to the account that made it. The clients say so where the title is entered.
+The server and bucket see each share's total size, which account sent it if there was one, its timing and limits, how often it's downloaded, the size of its manifest, and clients' IP addresses. The server keeps the address each share was uploaded from, which admins see, until the share is deleted. For a dropbox, they also see which uploads it received, and its owner's email address if they gave one. Senders may give a share, and owners a dropbox, a title. It isn't encrypted: the server stores it, and shows it to anyone with the link, and to the account that made it. The clients say so where the title is entered.
 
 They can't see file contents, names, or individual sizes, or the link's secret or passphrase, unless someone reports the share with its full link, which the server keeps until the report is resolved. Someone who takes over the server or bucket can delete or withhold shares, but can't alter one without the client noticing. This assumes a client that they don't control; see the limits below for the web client.
 

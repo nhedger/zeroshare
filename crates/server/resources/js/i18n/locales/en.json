@@ -463,6 +463,26 @@
             "suspendQuietly": "Suspend without email",
             "confirmSuspendQuietly": "Suspend {{email}} without telling them? Do this when an email could warn someone before the police act."
         },
+        "shares": {
+            "title": "Shares",
+            "intro_one": "{{n}} share",
+            "intro_other": "{{n}} shares",
+            "private": "Every share on the server, newest first, with the address it was uploaded from. Files, their names and whether a share has a passphrase are only in its link, so they aren’t shown.",
+            "empty": "No shares yet.",
+            "search": "Search by title, sender, IP address or ID",
+            "noMatch": "No shares match.",
+            "guest": "A guest",
+            "sentOn": "Sent on {{date}}",
+            "fromIp": "From {{ip}}",
+            "actions": "Actions",
+            "status": {
+                "uploading": "Uploading",
+                "available": "Available",
+                "held": "Held",
+                "expired": "Expired",
+                "usedUp": "Downloads used up"
+            }
+        },
         "reports": {
             "title": "Reports",
             "openTitle": "Open",

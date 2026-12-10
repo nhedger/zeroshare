@@ -466,6 +466,26 @@
             "suspendQuietly": "Sospendi senza email",
             "confirmSuspendQuietly": "Sospendere {{email}} senza avvisarlo? Fallo quando un’email potrebbe mettere in guardia qualcuno prima che intervenga la polizia."
         },
+        "shares": {
+            "title": "Condivisioni",
+            "intro_one": "{{n}} condivisione",
+            "intro_other": "{{n}} condivisioni",
+            "private": "Tutte le condivisioni del server, dalla più recente, con l’indirizzo IP da cui sono state caricate. I file, i loro nomi e la presenza di una passphrase sono solo nel link, quindi non vengono mostrati.",
+            "empty": "Ancora nessuna condivisione.",
+            "search": "Cerca per titolo, mittente, indirizzo IP o ID",
+            "noMatch": "Nessuna condivisione corrisponde.",
+            "guest": "Un ospite",
+            "sentOn": "Inviata il {{date}}",
+            "fromIp": "Da {{ip}}",
+            "actions": "Azioni",
+            "status": {
+                "uploading": "In caricamento",
+                "available": "Disponibile",
+                "held": "Trattenuta",
+                "expired": "Scaduta",
+                "usedUp": "Download esauriti"
+            }
+        },
         "reports": {
             "title": "Segnalazioni",
             "openTitle": "Aperte",

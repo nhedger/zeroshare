@@ -3,7 +3,7 @@ use laravel::http::middleware::TokenMismatch;
 use laravel::prelude::*;
 use laravel::{Application, inertia, model};
 
-use crate::config::{Accounts, Brand, GITLAB, INFOMANIAK, OIDC_IDS, oidc_providers};
+use crate::config::{Accounts, Brand, GITLAB, INFOMANIAK, OIDC_IDS, Proxies, oidc_providers};
 use crate::http::middleware::{HandleInertiaRequests, content_security_policy, set_locale};
 use crate::http::toast;
 use crate::locale;
@@ -42,7 +42,14 @@ pub fn configure() -> ApplicationBuilder {
             let accent = config.section::<Brand>().accent.map(|accent| accent.css());
             views.share("accent_css", accent);
         })
-        .with_middleware(|middleware, _| {
+        .with_middleware(|middleware, config| {
+            let proxies = config.section::<Proxies>().list();
+            if !proxies.is_empty() {
+                // Shares would keep the proxy's address instead of the sender's...
+                if let Err(error) = middleware.try_trust_proxies(proxies) {
+                    panic!("ZEROSHARE_TRUSTED_PROXIES is invalid: {error}");
+                }
+            }
             middleware.append(content_security_policy).web(|web| {
                 web.append(set_locale)
                     .append(inertia::middleware(HandleInertiaRequests));

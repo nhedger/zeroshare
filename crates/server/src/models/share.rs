@@ -30,6 +30,9 @@ pub struct Share {
     pub max_downloads: Option<i64>,
     /// Given by a signed-in sender to find the share in their history. Not encrypted.
     pub title: Option<String>,
+    /// The address it was uploaded from, which admins see. Shares from before it was kept have none.
+    #[serde(skip)]
+    pub sender_ip: Option<String>,
     /// When the sender cleared it from their history.
     pub cleared_at: Option<Timestamp>,
     /// When an admin held it after a report: it can't be downloaded, and isn't deleted.

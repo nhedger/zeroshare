@@ -39,7 +39,7 @@ Each upload is an ordinary share, whose secret is sealed to the dropbox's public
 
 ## What the server can learn
 
-The server and the bucket see each share's total size, which account sent it if there was one, its timing and limits, how often it's downloaded, the size of its manifest, and clients' IP addresses. For a dropbox, they also see which uploads it received, and its owner's email address if they gave one.
+The server and the bucket see each share's total size, which account sent it if there was one, its timing and limits, how often it's downloaded, the size of its manifest, and clients' IP addresses. The server keeps the address each share was uploaded from, which admins see, until the share is deleted. For a dropbox, they also see which uploads it received, and its owner's email address if they gave one.
 
 They can't see file contents, names or individual sizes, or the link's secret or passphrase. Someone who takes over the server or bucket can delete or withhold shares, but can't alter one without the client noticing.
 

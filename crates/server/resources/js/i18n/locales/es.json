@@ -476,6 +476,26 @@
             "suspendQuietly": "Suspender sin correo",
             "confirmSuspendQuietly": "¿Suspender {{email}} sin avisarle? Hazlo cuando un correo podría alertar a alguien antes de que actúe la policía."
         },
+        "shares": {
+            "title": "Envíos",
+            "intro_one": "{{n}} envío",
+            "intro_other": "{{n}} envíos",
+            "private": "Todos los envíos del servidor, del más reciente al más antiguo, con la dirección IP desde la que se subieron. Los archivos, sus nombres y si un envío tiene frase de contraseña solo están en su enlace, así que no se muestran.",
+            "empty": "Aún no hay envíos.",
+            "search": "Buscar por título, remitente, dirección IP o ID",
+            "noMatch": "Ningún envío coincide.",
+            "guest": "Un invitado",
+            "sentOn": "Enviado el {{date}}",
+            "fromIp": "Desde {{ip}}",
+            "actions": "Acciones",
+            "status": {
+                "uploading": "Subiendo",
+                "available": "Disponible",
+                "held": "Retenido",
+                "expired": "Caducado",
+                "usedUp": "Descargas agotadas"
+            }
+        },
         "reports": {
             "title": "Denuncias",
             "openTitle": "Abiertas",
