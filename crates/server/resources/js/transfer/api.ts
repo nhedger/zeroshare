@@ -59,6 +59,7 @@ export interface ShareDetails {
     size: number;
     expires_at: string;
     downloads_left: number | null;
+    bytes_left: number | null;
     /** The sender's title, which isn't encrypted. */
     title?: string;
 }
@@ -117,11 +118,26 @@ export async function showShare(id: string, access: string, signal: AbortSignal)
     return (await response.json()) as ShareDetails;
 }
 
-/** Uses up one of the share's downloads. This isn't retried, so that it uses up only one. */
-export async function startDownload(id: string, access: string, signal: AbortSignal): Promise<string> {
-    const response = await call('POST', `shares/${id}/downloads`, access, signal);
+export interface Download {
+    url: string;
+    bytes_left: number | null;
+}
 
-    return ((await response.json()) as { url: string }).url;
+/**
+ * Counts the encrypted bytes `range` covers, or all of them, against the share's downloads, except
+ * those that this visit already received. So it may be retried, and resumes for free.
+ */
+export async function startDownload(
+    id: string,
+    access: string,
+    visit: string,
+    range: { start: number; end: number } | null,
+    signal: AbortSignal,
+): Promise<Download> {
+    const body = range ? { visit, range } : { visit };
+    const response = await retrying(signal, () => call('POST', `shares/${id}/downloads`, access, signal, body));
+
+    return (await response.json()) as Download;
 }
 
 /** Files a report. This isn't retried, because a lost response would file it twice. */

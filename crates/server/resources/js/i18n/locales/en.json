@@ -11,7 +11,6 @@
         "downloadAsZip": "Download as ZIP",
         "preparing": "Preparing",
         "downloadingAndDecrypting": "Downloading and decrypting",
-        "savedAs": "Decrypted and saved as {{name}}.",
         "signIn": "Sign in",
         "signOut": "Sign out",
         "sendMoreFiles": "Send more files",
@@ -57,6 +56,9 @@
     "fileList": {
         "label": "Files",
         "remove": "Remove {{path}}",
+        "download": "Download {{path}}",
+        "folder_one": "{{n}} file, {{size}}",
+        "folder_other": "{{n}} files, {{size}}",
         "more_one": "and {{n}} more",
         "more_other": "and {{n}} more"
     },
@@ -142,6 +144,7 @@
         "wantFiles": "Need someone to send you files? <to>Create a dropbox</to>: you get a link to give them, and only you can open what they upload with it.",
         "titleBadge": "Optional · not encrypted",
         "titleDescription": "Anyone with the link sees it, and so does this server: it isn’t encrypted, so leave out anything private.",
+        "titlePlaceholder": "e.g. Holiday photos",
         "titleField": "Title",
         "generatePassphrase": "Generate a passphrase"
     },
@@ -173,10 +176,10 @@
         "title_other": "{{n}} files shared with you",
         "downloadOne": "Download ({{size}})",
         "downloadZip": "Download as ZIP ({{size}})",
-        "saveAgain": "Save again",
         "limits": {
             "until": "Available until {{date}}.",
             "lastDownload": "This was the last download that the sender allowed.",
+            "part": "Available until {{date}}, for some of the files.",
             "more_one": "Available until {{date}}, for one more download.",
             "more_other": "Available until {{date}}, for {{count}} more downloads."
         },

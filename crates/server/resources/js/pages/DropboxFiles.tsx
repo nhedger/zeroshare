@@ -4,7 +4,7 @@ import { Head } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ErrorMessage } from '../components/ErrorMessage';
-import { FileList } from '../components/FileList';
+import { FileTree } from '../components/FileTree';
 import { Layout } from '../components/Layout';
 import { Progress } from '../components/Progress';
 import { countFiles, formatDate, formatSize } from '../format';
@@ -44,8 +44,8 @@ type State =
     | { step: 'deleted' };
 
 type Download =
-    | { upload: string; step: 'downloading'; done: number; total: number }
-    | { upload: string; step: 'downloaded'; name: string }
+    /** Downloads one file when there's a path, or else everything. */
+    | { upload: string; path?: string; step: 'downloading'; done: number; total: number }
     | { upload: string; step: 'failed'; error: string };
 
 function OpenDropbox({ id, fragment }: { id: string; fragment: string }) {
@@ -68,7 +68,7 @@ function OpenDropbox({ id, fragment }: { id: string; fragment: string }) {
                 return setState({ step: 'open' });
             case 'opened':
                 // An upload's share is open, so its download can start.
-                return run({ type: 'download' });
+                return run({ type: 'download', path: download?.step === 'downloading' ? download.path : undefined });
             case 'progress':
                 return setDownload(
                     (current) => current && { ...current, step: 'downloading', done: report.done, total: report.total },
@@ -77,9 +77,7 @@ function OpenDropbox({ id, fragment }: { id: string; fragment: string }) {
                 if (report.file) {
                     save(URL.createObjectURL(report.file), report.name);
                 }
-                return setDownload(
-                    (current) => current && { upload: current.upload, step: 'downloaded', name: report.name },
-                );
+                return setDownload(null);
             case 'cancelled':
                 return setDownload(null);
             case 'failed':
@@ -186,8 +184,8 @@ function OpenDropbox({ id, fragment }: { id: string; fragment: string }) {
                     upload={upload}
                     download={download?.upload === upload.id ? download : null}
                     busy={downloading}
-                    onDownload={() => {
-                        setDownload({ upload: upload.id, step: 'downloading', done: 0, total: 0 });
+                    onDownload={(path) => {
+                        setDownload({ upload: upload.id, path, step: 'downloading', done: 0, total: 0 });
                         run({ type: 'open', id: upload.id, fragment: upload.fragment, passphrase: null });
                     }}
                     onCancel={() => run({ type: 'cancel' })}
@@ -215,7 +213,7 @@ function UploadCard({
     upload: DropboxUpload;
     download: Download | null;
     busy: boolean;
-    onDownload: () => void;
+    onDownload: (path?: string) => void;
     onCancel: () => void;
     onDelete: () => Promise<void>;
 }) {
@@ -232,7 +230,11 @@ function UploadCard({
                 </Heading>
                 <Text>{t('dropboxFiles.sentAt', { date: formatDate(upload.createdAt) })}</Text>
             </div>
-            <FileList files={files} />
+            <FileTree
+                files={files}
+                busy={busy}
+                onDownload={files.length > 1 ? (path) => onDownload(path) : undefined}
+            />
             {download?.step === 'downloading' && (
                 <Progress
                     label={download.total === 0 ? t('common.preparing') : t('common.downloadingAndDecrypting')}
@@ -240,18 +242,13 @@ function UploadCard({
                     total={download.total}
                 />
             )}
-            {download?.step === 'downloaded' && (
-                <Text role="status" variant="strong" className="wrap-anywhere">
-                    {t('common.savedAs', { name: download.name })}
-                </Text>
-            )}
             {download?.step === 'failed' && <ErrorMessage>{download.error}</ErrorMessage>}
             {typeof deleting === 'object' && <ErrorMessage>{deleting.error}</ErrorMessage>}
             <div className="flex flex-wrap gap-3">
                 {download?.step === 'downloading' ? (
                     <Button onClick={onCancel}>{t('common.cancel')}</Button>
                 ) : (
-                    <Button variant="primary" icon={ArrowDownTrayIcon} disabled={busy} onClick={onDownload}>
+                    <Button variant="primary" icon={ArrowDownTrayIcon} disabled={busy} onClick={() => onDownload()}>
                         {files.length > 1 ? t('common.downloadAsZip') : t('common.download')}
                     </Button>
                 )}

@@ -11,7 +11,6 @@
         "downloadAsZip": "Als ZIP herunterladen",
         "preparing": "Wird vorbereitet",
         "downloadingAndDecrypting": "Wird heruntergeladen und entschlüsselt",
-        "savedAs": "Entschlüsselt und als {{name}} gespeichert.",
         "signIn": "Anmelden",
         "signOut": "Abmelden",
         "sendMoreFiles": "Weitere Dateien senden",
@@ -57,6 +56,9 @@
     "fileList": {
         "label": "Dateien",
         "remove": "{{path}} entfernen",
+        "download": "{{path}} herunterladen",
+        "folder_one": "{{n}} Datei, {{size}}",
+        "folder_other": "{{n}} Dateien, {{size}}",
         "more_one": "und {{n}} weitere",
         "more_other": "und {{n}} weitere"
     },
@@ -142,6 +144,7 @@
         "wantFiles": "Soll Ihnen jemand Dateien senden? <to>Erstellen Sie eine Dropbox</to>: Sie erhalten einen Link für diese Person, und nur Sie können öffnen, was darüber hochgeladen wird.",
         "titleBadge": "Optional · nicht verschlüsselt",
         "titleDescription": "Alle mit dem Link sehen ihn, dieser Server auch: Er ist nicht verschlüsselt, schreiben Sie also nichts Privates hinein.",
+        "titlePlaceholder": "z. B. Urlaubsfotos",
         "titleField": "Titel",
         "generatePassphrase": "Passphrase erzeugen"
     },
@@ -173,10 +176,10 @@
         "title_other": "{{n}} Dateien wurden mit Ihnen geteilt",
         "downloadOne": "Herunterladen ({{size}})",
         "downloadZip": "Als ZIP herunterladen ({{size}})",
-        "saveAgain": "Erneut speichern",
         "limits": {
             "until": "Verfügbar bis {{date}}.",
             "lastDownload": "Dies war der letzte Download, den der Absender erlaubt hat.",
+            "part": "Verfügbar bis {{date}}, für einen Teil der Dateien.",
             "more_one": "Verfügbar bis {{date}}, für einen weiteren Download.",
             "more_other": "Verfügbar bis {{date}}, für {{count}} weitere Downloads."
         },

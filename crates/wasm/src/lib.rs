@@ -225,6 +225,17 @@ impl Opener {
         Ok(chunk)
     }
 
+    /// Makes `chunk` the next one to decrypt, to read part of the content. Each chunk's index
+    /// is part of its nonce, so a chunk only decrypts at its own place.
+    pub fn seek(&mut self, chunk: u64) -> Result<(), JsError> {
+        if chunk >= self.chunks.count {
+            return Err(JsError::new("there's no such chunk"));
+        }
+        self.chunks.next = chunk;
+
+        Ok(())
+    }
+
     /// Returns whether every chunk was decrypted. Content isn't complete until this is true.
     #[wasm_bindgen(js_name = isFinished)]
     pub fn is_finished(&self) -> bool {

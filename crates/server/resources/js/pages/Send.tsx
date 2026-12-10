@@ -7,7 +7,7 @@ import { CopyButton } from '../components/CopyButton';
 import { DropZone } from '../components/DropZone';
 import { ErrorMessage } from '../components/ErrorMessage';
 import { Features } from '../components/Features';
-import { FileList } from '../components/FileList';
+import { FileTree } from '../components/FileTree';
 import { Layout } from '../components/Layout';
 import { generatePassphrase } from '../passphrase';
 import { Progress } from '../components/Progress';
@@ -185,9 +185,12 @@ function SendFiles({ maxSize, maxExpiry, accountLimits, sending, dropbox, fragme
                     }}
                 >
                     {files.length > 0 && (
-                        <FileList
+                        <FileTree
                             files={files.map(({ path, file }) => ({ path, size: file.size }))}
-                            onRemove={(path) => setFiles(files.filter((source) => source.path !== path))}
+                            onRemove={(paths) => {
+                                const removed = new Set(paths);
+                                setFiles(files.filter((source) => !removed.has(source.path)));
+                            }}
                         />
                     )}
                     <DropZone
@@ -255,6 +258,7 @@ function SendFiles({ maxSize, maxExpiry, accountLimits, sending, dropbox, fragme
                                     label={t('send.titleField')}
                                     badge={t('send.titleBadge')}
                                     descriptionTrailing={t('send.titleDescription')}
+                                    placeholder={t('send.titlePlaceholder')}
                                     value={title}
                                     maxLength={100}
                                     autoComplete="off"

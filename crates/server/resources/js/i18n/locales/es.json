@@ -11,7 +11,6 @@
         "downloadAsZip": "Descargar como ZIP",
         "preparing": "Preparando",
         "downloadingAndDecrypting": "Descargando y descifrando",
-        "savedAs": "Descifrado y guardado como {{name}}.",
         "signIn": "Iniciar sesión",
         "signOut": "Cerrar sesión",
         "sendMoreFiles": "Enviar más archivos",
@@ -58,6 +57,9 @@
     "fileList": {
         "label": "Archivos",
         "remove": "Quitar {{path}}",
+        "download": "Descargar {{path}}",
+        "folder_one": "{{n}} archivo, {{size}}",
+        "folder_other": "{{n}} archivos, {{size}}",
         "more_one": "y {{n}} más",
         "more_many": "y {{n}} más",
         "more_other": "y {{n}} más"
@@ -147,6 +149,7 @@
         "wantFiles": "¿Necesitas que alguien te envíe archivos? <to>Crea un buzón</to>: obtienes un enlace para dárselo, y solo tú puedes abrir lo que suban con él.",
         "titleBadge": "Opcional · sin cifrar",
         "titleDescription": "Cualquiera con el enlace lo ve, y también este servidor: no está cifrado, así que no pongas nada privado.",
+        "titlePlaceholder": "p. ej., Fotos de las vacaciones",
         "titleField": "Título",
         "generatePassphrase": "Generar una frase de contraseña"
     },
@@ -179,10 +182,10 @@
         "title_other": "{{n}} archivos compartidos contigo",
         "downloadOne": "Descargar ({{size}})",
         "downloadZip": "Descargar como ZIP ({{size}})",
-        "saveAgain": "Guardar de nuevo",
         "limits": {
             "until": "Disponible hasta el {{date}}.",
             "lastDownload": "Esta era la última descarga que permitía el remitente.",
+            "part": "Disponible hasta el {{date}}, para algunos de los archivos.",
             "more_one": "Disponible hasta el {{date}}, para una descarga más.",
             "more_many": "Disponible hasta el {{date}}, para {{count}} descargas más.",
             "more_other": "Disponible hasta el {{date}}, para {{count}} descargas más."

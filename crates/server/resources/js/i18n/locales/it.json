@@ -11,7 +11,6 @@
         "downloadAsZip": "Scarica come ZIP",
         "preparing": "Preparazione",
         "downloadingAndDecrypting": "Download e decifratura in corso",
-        "savedAs": "Decifrato e salvato come {{name}}.",
         "signIn": "Accedi",
         "signOut": "Esci",
         "sendMoreFiles": "Invia altri file",
@@ -57,6 +56,9 @@
     "fileList": {
         "label": "File",
         "remove": "Rimuovi {{path}}",
+        "download": "Scarica {{path}}",
+        "folder_one": "{{n}} file, {{size}}",
+        "folder_other": "{{n}} file, {{size}}",
         "more_one": "e {{n}} altro",
         "more_other": "e altri {{n}}"
     },
@@ -142,6 +144,7 @@
         "wantFiles": "Ti serve che qualcuno ti invii dei file? <to>Crea una casella di raccolta</to>: ottieni un link da dargli, e solo tu puoi aprire ciò che caricano con esso.",
         "titleBadge": "Facoltativo · non cifrato",
         "titleDescription": "Chiunque abbia il link lo vede, e anche questo server: non è cifrato, quindi non scrivere nulla di privato.",
+        "titlePlaceholder": "es. Foto delle vacanze",
         "titleField": "Titolo",
         "generatePassphrase": "Genera una passphrase"
     },
@@ -173,10 +176,10 @@
         "title_other": "{{n}} file condivisi con te",
         "downloadOne": "Scarica ({{size}})",
         "downloadZip": "Scarica come ZIP ({{size}})",
-        "saveAgain": "Salva di nuovo",
         "limits": {
             "until": "Disponibile fino al {{date}}.",
             "lastDownload": "Questo era l’ultimo download consentito dal mittente.",
+            "part": "Disponibile fino al {{date}}, per una parte dei file.",
             "more_one": "Disponibile fino al {{date}}, per un altro download.",
             "more_other": "Disponibile fino al {{date}}, per altri {{count}} download."
         },

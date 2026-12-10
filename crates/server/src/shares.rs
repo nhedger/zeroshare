@@ -3,7 +3,7 @@
 use laravel::model::update;
 use laravel::prelude::*;
 
-use crate::models::{Share, ShareStatus};
+use crate::models::{Share, ShareGrant, ShareStatus};
 use crate::services::ObjectStore;
 
 /// How long a download URL works. Shares that expired or ran out of downloads keep their files
@@ -48,7 +48,7 @@ pub async fn prune() -> laravel::Result<()> {
 
     let expired = Share::expires_at.le(download_deadline);
     let abandoned = Share::status.eq(ShareStatus::Uploading) & Share::created_at.le(upload_deadline);
-    let exhausted = Share::downloads.ge(Share::max_downloads) & Share::updated_at.le(download_deadline);
+    let exhausted = Share::bytes_left.eq(0) & Share::updated_at.le(download_deadline);
 
     let shares = Share::query()
         .filter(expired | abandoned | exhausted)
@@ -64,6 +64,11 @@ pub async fn prune() -> laravel::Result<()> {
             tracing::error!(id, %error, "could not prune share");
         }
     }
+    // Their URLs have stopped working, so a visit would pay for those bytes again anyway.
+    ShareGrant::query()
+        .filter(ShareGrant::created_at.le(download_deadline))
+        .delete()
+        .await?;
 
     Ok(())
 }

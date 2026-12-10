@@ -4,7 +4,7 @@ import { Head } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ErrorMessage } from '../components/ErrorMessage';
-import { FileList } from '../components/FileList';
+import { FileTree } from '../components/FileTree';
 import { Layout } from '../components/Layout';
 import { Progress } from '../components/Progress';
 import { formatDate, formatNumber, formatSize } from '../format';
@@ -39,7 +39,14 @@ interface Details {
     /** The sender's title, which isn't encrypted. */
     title: string | null;
     expiresAt: string;
-    downloadsLeft: number | null;
+    /** The encrypted content's size, and what may still be downloaded of it, or `null` for no limit. */
+    size: number;
+    bytesLeft: number | null;
+}
+
+/** Whole downloads left, or `null` for no limit. */
+function downloadsLeft({ size, bytesLeft }: Details): number | null {
+    return bytesLeft === null ? null : Math.floor(bytesLeft / size);
 }
 
 type State =
@@ -47,8 +54,7 @@ type State =
     | { step: 'locked'; error?: string }
     | { step: 'unavailable'; error: string }
     | { step: 'open'; error?: string }
-    | { step: 'downloading'; done: number; total: number }
-    | { step: 'downloaded'; url: string | null; name: string };
+    | { step: 'downloading'; done: number; total: number };
 
 function ReceiveShare({ id, fragment }: { id: string; fragment: string }) {
     const { t } = useTranslation();
@@ -68,19 +74,14 @@ function ReceiveShare({ id, fragment }: { id: string; fragment: string }) {
                 return setState({ step: 'open' });
             case 'download-started':
                 // The server counts a download when it starts, even if it's cancelled later.
-                return setDetails(
-                    (current) =>
-                        current && { ...current, downloadsLeft: current.downloadsLeft && current.downloadsLeft - 1 },
-                );
+                return setDetails((current) => current && { ...current, bytesLeft: report.bytesLeft });
             case 'progress':
                 return setState({ step: 'downloading', done: report.done, total: report.total });
-            case 'downloaded': {
-                const url = report.file && URL.createObjectURL(report.file);
-                if (url) {
-                    save(url, report.name);
+            case 'downloaded':
+                if (report.file) {
+                    save(URL.createObjectURL(report.file), report.name);
                 }
-                return setState({ step: 'downloaded', url, name: report.name });
-            }
+                return setState({ step: 'open' });
             case 'cancelled':
                 return setState({ step: 'open' });
             case 'failed':
@@ -145,7 +146,18 @@ function ReceiveShare({ id, fragment }: { id: string; fragment: string }) {
             intro={describeLimits(details)}
         >
             <Head title={t('receive.headTitle')} />
-            <FileList files={files} />
+            <FileTree
+                files={files}
+                busy={state.step !== 'open'}
+                onDownload={
+                    files.length > 1 && details.bytesLeft !== 0
+                        ? (path) => {
+                              setState({ step: 'downloading', done: 0, total: 0 });
+                              run({ type: 'download', path });
+                          }
+                        : undefined
+                }
+            />
             {state.step === 'downloading' && (
                 <>
                     <Progress
@@ -156,9 +168,9 @@ function ReceiveShare({ id, fragment }: { id: string; fragment: string }) {
                     <Button onClick={() => run({ type: 'cancel' })}>{t('common.cancel')}</Button>
                 </>
             )}
-            {state.step === 'open' && (
+            {state.step === 'open' && state.error && <ErrorMessage>{state.error}</ErrorMessage>}
+            {state.step === 'open' && downloadsLeft(details) !== 0 && (
                 <>
-                    {state.error && <ErrorMessage>{state.error}</ErrorMessage>}
                     <Button
                         variant="primary"
                         icon={ArrowDownTrayIcon}
@@ -179,35 +191,26 @@ function ReceiveShare({ id, fragment }: { id: string; fragment: string }) {
                     {t('receive.report')}
                 </Link>
             </Text>
-            {state.step === 'downloaded' && (
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <Text role="status" variant="strong" className="wrap-anywhere">
-                        {t('common.savedAs', { name: state.name })}
-                    </Text>
-                    {state.url && <SaveAgain url={state.url} name={state.name} />}
-                </div>
-            )}
         </Layout>
     );
 }
 
-function describeLimits({ expiresAt, downloadsLeft }: Details): string {
-    const date = formatDate(expiresAt);
-    if (downloadsLeft === null) {
+function describeLimits(details: Details): string {
+    const date = formatDate(details.expiresAt);
+    const count = downloadsLeft(details);
+    if (count === null) {
         return i18next.t('receive.limits.until', { date });
     }
 
-    if (downloadsLeft === 0) {
+    if (details.bytesLeft === 0) {
         return i18next.t('receive.limits.lastDownload');
     }
 
-    return i18next.t('receive.limits.more', { date, count: downloadsLeft });
-}
+    if (count === 0) {
+        return i18next.t('receive.limits.part', { date });
+    }
 
-function SaveAgain({ url, name }: { url: string; name: string }) {
-    const { t } = useTranslation();
-
-    return <Button onClick={() => save(url, name)}>{t('receive.saveAgain')}</Button>;
+    return i18next.t('receive.limits.more', { date, count });
 }
 
 function save(url: string, name: string): void {

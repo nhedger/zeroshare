@@ -187,6 +187,20 @@ impl ObjectStore {
         Ok(request.uri().to_owned())
     }
 
+    /// Signs the `Range` header into the URL, so it only fetches bytes `start..end`.
+    pub async fn range_url(&self, key: &str, start: u64, end: u64, lifetime: Duration) -> laravel::Result<String> {
+        let request = self
+            .client
+            .get_object()
+            .bucket(&self.bucket)
+            .key(key)
+            .range(format!("bytes={start}-{}", end - 1))
+            .presigned(PresigningConfig::expires_in(lifetime)?)
+            .await?;
+
+        Ok(request.uri().to_owned())
+    }
+
     /// Removes the object and any unfinished upload. Succeeds when they're already gone.
     pub async fn delete(&self, key: &str, upload_id: &str) -> laravel::Result<()> {
         self.abort_upload(key, upload_id).await?;

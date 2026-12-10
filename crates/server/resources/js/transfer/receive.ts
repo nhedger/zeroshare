@@ -1,9 +1,10 @@
 import { i18next } from '../i18n';
 import { makeZip, predictLength } from 'client-zip';
-import { encryptedChunkSize, Opener } from '../wasm/zeroshare_wasm';
+import { chunkSize, encryptedChunkSize, Opener } from '../wasm/zeroshare_wasm';
 import { showShare, startDownload } from './api';
 import { ByteReader } from './byte-reader';
 import type { Manifest, Report, Request } from './messages';
+import { fileRange } from './ranges';
 import { isTransient, Retries, retryAfter, TransientError } from './retry';
 import { openSink, type Sink } from './sink';
 import { openStreamSink } from './stream-sink';
@@ -12,6 +13,9 @@ type Reporter = (report: Report) => void;
 
 /** A share whose manifest has been decrypted. */
 export class OpenShare {
+    /** What this visit has received isn't counted against the share's downloads again. */
+    private readonly visit = crypto.randomUUID();
+
     private constructor(
         private readonly id: string,
         private readonly fragment: string,
@@ -37,14 +41,23 @@ export class OpenShare {
             manifest,
             title: details.title ?? null,
             expiresAt: details.expires_at,
-            downloadsLeft: details.downloads_left,
+            size: details.size,
+            bytesLeft: details.bytes_left,
         });
 
         return new OpenShare(id, fragment, passphrase, opener, details.manifest, details.size, manifest);
     }
 
-    /** Downloads and decrypts everything: a single file as it is, or several as a ZIP. */
-    async download(report: Reporter, ask: (request: Request) => void, signal: AbortSignal): Promise<void> {
+    /** Downloads and decrypts one file, or everything: a single file as it is, or several as a ZIP. */
+    async download(
+        path: string | null,
+        report: Reporter,
+        ask: (request: Request) => void,
+        signal: AbortSignal,
+    ): Promise<void> {
+        if (path !== null) {
+            return this.downloadFile(path, report, ask, signal);
+        }
         const [first, ...rest] = this.manifest.files;
         if (!first) {
             throw new Error(i18next.t('errors.noFiles'));
@@ -60,9 +73,9 @@ export class OpenShare {
         const sink = (await streamToBrowser(name, outputSize, ask, signal)) ?? (await openSink(outputSize));
         try {
             const opener = this.takeOpener();
-            const url = await startDownload(this.id, opener.accessToken(), signal);
-            report({ type: 'download-started' });
-            const content = new ByteReader(decrypt(url, opener, this.size, report, signal));
+            const download = await startDownload(this.id, opener.accessToken(), this.visit, null, signal);
+            report({ type: 'download-started', bytesLeft: download.bytes_left });
+            const content = new ByteReader(decrypt(resumable(download.url, signal), opener, this.size, report, signal));
 
             if (single) {
                 for await (const bytes of content.take(first.size)) {
@@ -77,6 +90,53 @@ export class OpenShare {
             await content.expectEnd();
             if (!opener.isFinished()) {
                 throw new Error(i18next.t('errors.downloadEndedEarly'));
+            }
+            report({ type: 'downloaded', name, file: await sink.finish() });
+        } catch (error) {
+            await sink.discard().catch(() => undefined);
+            throw error;
+        }
+    }
+
+    /** Downloads the chunks that hold one file, and decrypts the file from them. */
+    private async downloadFile(
+        path: string,
+        report: Reporter,
+        ask: (request: Request) => void,
+        signal: AbortSignal,
+    ): Promise<void> {
+        const index = this.manifest.files.findIndex((file) => file.path === path);
+        const file = this.manifest.files[index];
+        if (!file) {
+            throw new Error(i18next.t('errors.noFiles'));
+        }
+        const name = baseName(path);
+        const range = fileRange(this.manifest.files, index, this.size, chunkSize(), encryptedChunkSize());
+        const sink = (await streamToBrowser(name, file.size, ask, signal)) ?? (await openSink(file.size));
+        try {
+            if (range) {
+                const opener = this.takeOpener();
+                opener.seek(BigInt(range.firstChunk));
+                const access = opener.accessToken();
+                const download = await startDownload(this.id, access, this.visit, range, signal);
+                report({ type: 'download-started', bytesLeft: download.bytes_left });
+                // A dropped connection resumes with a URL for the rest, which this visit already has.
+                const { id, visit } = this;
+                const { end } = range;
+                const first = range.start;
+                async function* source(received: number) {
+                    const start = first + received;
+                    const rest = { start, end };
+                    const { url } = received === 0 ? download : await startDownload(id, access, visit, rest, signal);
+                    yield* fetchFrom(url, `bytes=${start}-${end - 1}`, signal);
+                }
+                const content = new ByteReader(decrypt(source, opener, range.end - range.start, report, signal));
+                for await (const bytes of content.take(range.skip)) {
+                    void bytes;
+                }
+                for await (const bytes of content.take(file.size)) {
+                    await sink.write(bytes);
+                }
             }
             report({ type: 'downloaded', name, file: await sink.finish() });
         } catch (error) {
@@ -127,9 +187,17 @@ async function streamToBrowser(
     return openStreamSink(port1, { signal, keepAlive: () => ask({ type: 'keep-alive' }), timeout: STREAM_TIMEOUT });
 }
 
-/** Downloads and decrypts the content, resuming where it stopped when the connection drops. */
+/** Fetches encrypted bytes from `received` on, so a download can resume where it stopped. */
+type Source = (received: number) => AsyncGenerator<Uint8Array>;
+
+/** Fetches everything from one URL, resuming with a range of its own. */
+function resumable(url: string, signal: AbortSignal): Source {
+    return (received) => fetchFrom(url, received > 0 ? `bytes=${received}-` : null, signal);
+}
+
+/** Downloads and decrypts `size` encrypted bytes, resuming where it stopped when the connection drops. */
 async function* decrypt(
-    url: string,
+    source: Source,
     opener: Opener,
     size: number,
     report: Reporter,
@@ -142,7 +210,7 @@ async function* decrypt(
 
     while (received < size) {
         try {
-            for await (const bytes of fetchFrom(url, received, signal)) {
+            for await (const bytes of source(received)) {
                 retries.reset();
                 received += bytes.length;
                 if (received > size) {
@@ -172,7 +240,7 @@ async function* decrypt(
     }
 }
 
-async function* fetchFrom(url: string, offset: number, signal: AbortSignal): AsyncGenerator<Uint8Array> {
+async function* fetchFrom(url: string, range: string | null, signal: AbortSignal): AsyncGenerator<Uint8Array> {
     const interrupted = () => {
         signal.throwIfAborted();
         return new TransientError(i18next.t('errors.downloadInterrupted'));
@@ -182,7 +250,7 @@ async function* fetchFrom(url: string, offset: number, signal: AbortSignal): Asy
         signal,
         credentials: 'omit',
         cache: 'no-store',
-        headers: offset > 0 ? { range: `bytes=${offset}-` } : {},
+        headers: range ? { range } : {},
     }).catch(() => {
         throw interrupted();
     });
@@ -190,7 +258,7 @@ async function* fetchFrom(url: string, offset: number, signal: AbortSignal): Asy
         const wait = retryAfter(response.headers.get('retry-after'));
         throw new TransientError(i18next.t('errors.storageBusy'), wait);
     }
-    if (!response.ok || !response.body || (offset > 0 && response.status !== 206)) {
+    if (!response.ok || !response.body || (range && response.status !== 206)) {
         throw new Error(i18next.t('errors.storageRefusedDownload', { status: response.status }));
     }
 

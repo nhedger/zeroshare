@@ -11,7 +11,6 @@
         "downloadAsZip": "Télécharger en ZIP",
         "preparing": "Préparation",
         "downloadingAndDecrypting": "Téléchargement et déchiffrement",
-        "savedAs": "Déchiffré et enregistré sous {{name}}.",
         "signIn": "Se connecter",
         "signOut": "Se déconnecter",
         "sendMoreFiles": "Envoyer d’autres fichiers",
@@ -58,6 +57,9 @@
     "fileList": {
         "label": "Fichiers",
         "remove": "Retirer {{path}}",
+        "download": "Télécharger {{path}}",
+        "folder_one": "{{n}} fichier, {{size}}",
+        "folder_other": "{{n}} fichiers, {{size}}",
         "more_one": "et {{n}} autre",
         "more_many": "et {{n}} autres",
         "more_other": "et {{n}} autres"
@@ -147,6 +149,7 @@
         "wantFiles": "Besoin qu’on vous envoie des fichiers ? <to>Créez une boîte de dépôt</to> : vous obtenez un lien à leur donner, et vous seul pouvez ouvrir ce qu’ils y déposent.",
         "titleBadge": "Facultatif · non chiffré",
         "titleDescription": "Toute personne ayant le lien le voit, ce serveur aussi : il n’est pas chiffré, n’y mettez rien de privé.",
+        "titlePlaceholder": "p. ex. Photos de vacances",
         "titleField": "Titre",
         "generatePassphrase": "Générer une phrase secrète"
     },
@@ -179,10 +182,10 @@
         "title_other": "{{n}} fichiers partagés avec vous",
         "downloadOne": "Télécharger ({{size}})",
         "downloadZip": "Télécharger en ZIP ({{size}})",
-        "saveAgain": "Enregistrer à nouveau",
         "limits": {
             "until": "Disponible jusqu’au {{date}}.",
             "lastDownload": "C’était le dernier téléchargement autorisé par l’expéditeur.",
+            "part": "Disponible jusqu’au {{date}}, pour une partie des fichiers.",
             "more_one": "Disponible jusqu’au {{date}}, pour encore un téléchargement.",
             "more_many": "Disponible jusqu’au {{date}}, pour encore {{count}} téléchargements.",
             "more_other": "Disponible jusqu’au {{date}}, pour encore {{count}} téléchargements."
