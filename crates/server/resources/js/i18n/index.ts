@@ -35,6 +35,15 @@ export async function startI18n(code: unknown, plugins: Parameters<typeof i18nex
     });
 }
 
+/** A page's address in a language: English pages have no prefix, and others start with the language's code. */
+export function localize(page: string, locale: Locale = currentLocale()): string {
+    if (locale === 'en') {
+        return page;
+    }
+
+    return page === '/' ? `/${locale}` : `/${locale}${page}`;
+}
+
 /** The current language, which also formats numbers and dates. */
 export function currentLocale(): Locale {
     const language = i18next.resolvedLanguage;

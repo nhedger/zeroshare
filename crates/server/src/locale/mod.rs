@@ -1,9 +1,11 @@
 //! The languages pages and emails come in, and the server's own text in each.
 //!
-//! A request's language is the one the visitor picked with the language selector, kept in a
-//! cookie, or else the best match for their browser's `Accept-Language`, or else English. Pages
-//! translate their own text in the browser; the server translates only what it sends: flash
-//! messages, validation errors, and emails.
+//! Most pages have an address in each language: English ones have no prefix, and the others start
+//! with the language's code, as in `/fr/terms`. Elsewhere, such as on pages people share, a
+//! request's language is the one the visitor last picked or visited, kept in a cookie, or else the
+//! best match for their browser's `Accept-Language`, or else English. Pages translate their own
+//! text in the browser; the server translates only what it sends: flash messages, validation
+//! errors, and emails.
 
 mod de;
 mod en;
@@ -11,6 +13,7 @@ mod es;
 mod fr;
 mod it;
 
+use laravel::cookie::Cookie;
 use laravel::time::{Dates, Timestamp};
 
 /// The cookie that keeps the language the visitor picked.
@@ -44,6 +47,42 @@ impl Locale {
     pub fn from_code(code: &str) -> Option<Self> {
         let language = code.trim().split(['-', '_']).next()?.to_ascii_lowercase();
         Self::ALL.into_iter().find(|locale| locale.code() == language)
+    }
+
+    /// What the language's pages start with: nothing for English, and `/fr` for French.
+    pub fn prefix(self) -> Option<&'static str> {
+        match self {
+            Locale::En => None,
+            Locale::Fr => Some("/fr"),
+            Locale::De => Some("/de"),
+            Locale::Es => Some("/es"),
+            Locale::It => Some("/it"),
+        }
+    }
+
+    /// The language a path starts with, and the page it names: `/fr/terms` is the French `/terms`.
+    pub fn from_path(path: &str) -> Option<(Self, &str)> {
+        Self::ALL
+            .into_iter()
+            .find_map(|locale| match path.strip_prefix(locale.prefix()?)? {
+                "" => Some((locale, "/")),
+                page if page.starts_with('/') => Some((locale, page)),
+                _ => None,
+            })
+    }
+
+    /// A page's address in this language, such as `/fr/terms` for `/terms`.
+    pub fn localize(self, page: &str) -> String {
+        match self.prefix() {
+            None => page.to_owned(),
+            Some(prefix) if page == "/" => prefix.to_owned(),
+            Some(prefix) => format!("{prefix}{page}"),
+        }
+    }
+
+    /// The cookie that keeps this as the visitor's language.
+    pub fn cookie(self) -> Cookie {
+        Cookie::new(COOKIE, self.code()).forever()
     }
 
     /// The best of the languages a browser asks for, in an `Accept-Language` header such as
@@ -191,6 +230,18 @@ mod tests {
         assert_eq!(Locale::from_code("de-CH"), Some(Locale::De));
         assert_eq!(Locale::from_code("ES_mx"), Some(Locale::Es));
         assert_eq!(Locale::from_code("pt-BR"), None);
+    }
+
+    #[test]
+    fn pages_other_than_english_start_with_their_language() {
+        assert_eq!(Locale::from_path("/fr/terms"), Some((Locale::Fr, "/terms")));
+        assert_eq!(Locale::from_path("/de"), Some((Locale::De, "/")));
+        assert_eq!(Locale::from_path("/terms"), None);
+        assert_eq!(Locale::from_path("/french"), None);
+        assert_eq!(Locale::from_path("/en/terms"), None);
+        assert_eq!(Locale::It.localize("/"), "/it");
+        assert_eq!(Locale::Es.localize("/admin/reports"), "/es/admin/reports");
+        assert_eq!(Locale::En.localize("/terms"), "/terms");
     }
 
     #[test]

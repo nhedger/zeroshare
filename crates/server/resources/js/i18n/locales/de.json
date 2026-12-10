@@ -30,14 +30,12 @@
     "layout": {
         "yourAccount": "Ihr Konto",
         "account": "Konto",
-        "poweredBy": "Bereitgestellt mit <brand>zeroshare</brand>",
         "language": "Sprache",
         "send": "Senden",
         "receive": "Empfangen",
         "menu": "Menü",
         "privacy": "Datenschutz",
         "terms": "Nutzungsbedingungen",
-        "source": "Quellcode",
         "legal": "Rechtliches",
         "admin": "Verwaltung",
         "report": "Missbrauch"
@@ -52,6 +50,7 @@
         "chooseFiles": "Dateien auswählen",
         "addFolder": "Ordner hinzufügen",
         "chooseFolder": "Ordner auswählen",
+        "maxSize": "Bis zu {{size}} auf einmal",
         "files": "Dateien",
         "folder": "Ordner"
     },
@@ -99,28 +98,20 @@
     "features": {
         "heading": "Was Sie bekommen",
         "encrypted": {
-            "title": "Ende-zu-Ende-verschlüsselt",
-            "text": "Dateinamen und Inhalte werden auf Ihrem Gerät verschlüsselt. Nur der Link kann sie entschlüsseln."
+            "title": "Niemand sonst sieht Ihre Dateien",
+            "text": "Ihre Dateien werden auf Ihrem Gerät verschlüsselt: Nur der Link öffnet sie. Nicht einmal wir sehen sie."
         },
         "folders": {
-            "title": "Ganze Ordner, große Dateien",
-            "text": "Senden Sie bis zu {{size}} auf einmal. Ordner behalten ihre Struktur."
+            "title": "Bis zu {{size}}, ganze Ordner",
+            "text": "Senden Sie so viel Sie brauchen, so schnell wie Ihre Verbindung. Ordner behalten ihre Struktur."
         },
         "expiry": {
-            "title": "Weg, wann Sie wollen",
-            "text": "Dateien laufen spätestens nach {{duration}} ab. Mit einem privaten Link können Sie sie auch früher löschen."
+            "title": "Ablauf und Limits",
+            "text": "Links laufen nach höchstens {{duration}} oder der gewählten Anzahl Downloads ab. Löschen Sie sie bei Bedarf früher."
         },
-        "downloadLimits": {
-            "title": "Download-Limits",
-            "text": "Der Link funktioniert dann nur für einen Download oder für so viele, wie Sie festlegen."
-        },
-        "passphrase": {
-            "title": "Optionale Passphrase",
-            "text": "Ein zweites Schloss: Ein weitergegebener Link allein reicht dann nicht, um Ihre Dateien zu öffnen."
-        },
-        "terminal": {
-            "title": "Funktioniert im Terminal",
-            "text": "Senden und empfangen Sie mit dem Befehl zeroshare. Seine Links öffnen sich hier, und umgekehrt."
+        "open": {
+            "title": "Open Source",
+            "text": "Jeder kann den Code lesen und selbst prüfen, wie Ihre Dateien geschützt sind. <repo>Zum Quellcode</repo>"
         }
     },
     "send": {
@@ -219,6 +210,7 @@
             "warning": "Jeder mit dem privaten Link kann Ihre Dateien öffnen. Geben Sie ihn nicht an Absender weiter."
         },
         "titleDescription": "Wer Ihnen Dateien sendet, sieht ihn, dieser Server auch: Er ist nicht verschlüsselt, schreiben Sie also nichts Privates hinein.",
+        "titlePlaceholder": "z. B. Fotos von der Hochzeit",
         "sections": {
             "details": "Details",
             "notifications": "Benachrichtigungen"
@@ -293,7 +285,6 @@
     "auth": {
         "login": {
             "title": "Anmelden",
-            "emailDescription": "Wir senden Ihnen per E-Mail einen Link und einen Code zur Anmeldung.",
             "submit": "Anmeldelink per E-Mail senden",
             "lastUsed": "Zuletzt"
         },

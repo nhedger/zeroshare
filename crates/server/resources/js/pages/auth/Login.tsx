@@ -28,7 +28,6 @@ export default function Login({ emailLinks, providers, lastUsed }: Props) {
                         name="email"
                         type="email"
                         autoComplete="email"
-                        descriptionTrailing={t('auth.login.emailDescription')}
                         required
                         autoFocus
                     />

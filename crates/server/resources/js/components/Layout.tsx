@@ -8,13 +8,12 @@ import {
     ShieldCheckIcon,
     UserCircleIcon,
 } from '@fluxui-dev/react/icons';
-import { router, usePage } from '@inertiajs/react';
-import type { MouseEvent, ReactNode } from 'react';
-import { Trans, useTranslation } from 'react-i18next';
-import { currentLocale, i18next, LOCALES } from '../i18n';
+import { router } from '@inertiajs/react';
+import { useEffect, type MouseEvent, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { currentLocale, i18next, isLocale, type Locale, LOCALES, localize } from '../i18n';
 import { useShared } from '../shared';
 import { InstallCli } from './InstallCli';
-import { providerIcon } from './ProviderIcon';
 
 export function Layout({
     title,
@@ -32,8 +31,8 @@ export function Layout({
     children?: ReactNode;
 }) {
     const { t } = useTranslation();
-    const { accounts, brand, history, user } = useShared();
-    const path = usePage().url.split(/[?#]/)[0];
+    const { accounts, brand, history, user, localizedPath } = useShared();
+    const path = localizedPath ?? '';
 
     return (
         <div className="mx-auto flex min-h-dvh max-w-2xl flex-col px-5 py-6 sm:py-10">
@@ -41,7 +40,7 @@ export function Layout({
                 className={`flex flex-wrap items-center gap-x-4 gap-y-1 ${bare ? 'justify-center' : 'justify-between'}`}
             >
                 <Link
-                    href="/"
+                    href={localize('/')}
                     variant="ghost"
                     className="flex items-center gap-1.5 text-base font-semibold tracking-tight text-zinc-900 dark:text-white"
                 >
@@ -67,27 +66,27 @@ export function Layout({
                     <>
                         <Navbar className="ml-auto max-sm:hidden">
                             <Navbar.Item
-                                href="/"
+                                href={localize('/')}
                                 current={path === '/'}
                                 className="after:hidden"
-                                {...visitOnPress('/')}
+                                {...visitOnPress(localize('/'))}
                             >
                                 {t('layout.send')}
                             </Navbar.Item>
                             <Navbar.Item
-                                href="/dropbox"
+                                href={localize('/dropbox')}
                                 current={path === '/dropbox'}
                                 className="after:hidden"
-                                {...visitOnPress('/dropbox')}
+                                {...visitOnPress(localize('/dropbox'))}
                             >
                                 {t('layout.receive')}
                             </Navbar.Item>
                             {history && (
                                 <Navbar.Item
-                                    href="/history"
+                                    href={localize('/history')}
                                     current={path === '/history'}
                                     className="after:hidden"
-                                    {...visitOnPress('/history')}
+                                    {...visitOnPress(localize('/history'))}
                                 >
                                     {t('history.title')}
                                 </Navbar.Item>
@@ -134,11 +133,11 @@ export function Layout({
                                                 </div>
                                             </div>
                                             <Dropdown.Separator />
-                                            <Dropdown.Item href="/account" icon={UserCircleIcon}>
+                                            <Dropdown.Item href={localize('/account')} icon={UserCircleIcon}>
                                                 {t('layout.account')}
                                             </Dropdown.Item>
                                             {user.isAdmin && (
-                                                <Dropdown.Item href="/admin" icon={ShieldCheckIcon}>
+                                                <Dropdown.Item href={localize('/admin')} icon={ShieldCheckIcon}>
                                                     {t('layout.admin')}
                                                 </Dropdown.Item>
                                             )}
@@ -152,7 +151,7 @@ export function Layout({
                                         </Dropdown.Menu>
                                     </Dropdown>
                                 ) : (
-                                    <Button href="/login" variant="ghost" size="sm">
+                                    <Button href={localize('/login')} variant="ghost" size="sm">
                                         {t('common.signIn')}
                                     </Button>
                                 ))}
@@ -167,9 +166,11 @@ export function Layout({
                                     />
                                 </Dropdown.Trigger>
                                 <Dropdown.Menu>
-                                    <Dropdown.Item href="/">{t('layout.send')}</Dropdown.Item>
-                                    <Dropdown.Item href="/dropbox">{t('layout.receive')}</Dropdown.Item>
-                                    {history && <Dropdown.Item href="/history">{t('history.title')}</Dropdown.Item>}
+                                    <Dropdown.Item href={localize('/')}>{t('layout.send')}</Dropdown.Item>
+                                    <Dropdown.Item href={localize('/dropbox')}>{t('layout.receive')}</Dropdown.Item>
+                                    {history && (
+                                        <Dropdown.Item href={localize('/history')}>{t('history.title')}</Dropdown.Item>
+                                    )}
                                 </Dropdown.Menu>
                             </Dropdown>
                         </div>
@@ -193,31 +194,23 @@ export function Layout({
                 )}
                 <div className="mt-8 space-y-6">{children}</div>
             </main>
-            <footer className="flex flex-col items-center gap-3 pt-6 text-xs text-zinc-500 sm:flex-row sm:justify-between dark:text-zinc-400">
-                <p className="inline-flex items-center gap-1">
-                    <Trans i18nKey="layout.poweredBy" components={{ brand: <PoweredBy /> }} />
+            {/* Three columns on wider screens, so the legal links sit in the middle whatever the sides' widths. */}
+            <footer className="flex flex-col items-center gap-3 pt-6 text-xs text-zinc-500 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:gap-4 dark:text-zinc-400">
+                <p className="inline-flex items-center gap-1 sm:justify-self-start">
+                    <Wordmark />
                 </p>
-                <div className="flex items-center gap-4">
-                    <nav aria-label={t('layout.legal')} className="flex items-center gap-4">
-                        <a href="/privacy" className={FOOTER_LINK} {...visitOnPress('/privacy')}>
-                            {t('layout.privacy')}
-                        </a>
-                        <a href="/abuse" className={FOOTER_LINK} {...visitOnPress('/abuse')}>
-                            {t('layout.report')}
-                        </a>
-                        <a href="/terms" className={FOOTER_LINK} {...visitOnPress('/terms')}>
-                            {t('layout.terms')}
-                        </a>
-                        <a
-                            href="https://github.com/nhedger/zeroshare"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={`inline-flex items-center gap-1 ${FOOTER_LINK} [&>svg]:size-3.5`}
-                        >
-                            {providerIcon('github')}
-                            {t('layout.source')}
-                        </a>
-                    </nav>
+                <nav aria-label={t('layout.legal')} className="flex items-center gap-4">
+                    <a href={localize('/privacy')} className={FOOTER_LINK} {...visitOnPress(localize('/privacy'))}>
+                        {t('layout.privacy')}
+                    </a>
+                    <a href={localize('/abuse')} className={FOOTER_LINK} {...visitOnPress(localize('/abuse'))}>
+                        {t('layout.report')}
+                    </a>
+                    <a href={localize('/terms')} className={FOOTER_LINK} {...visitOnPress(localize('/terms'))}>
+                        {t('layout.terms')}
+                    </a>
+                </nav>
+                <div className="sm:justify-self-end">
                     <Languages />
                 </div>
             </footer>
@@ -225,25 +218,53 @@ export function Layout({
     );
 }
 
-function PoweredBy({ children }: { children?: ReactNode }) {
+/** The product's name, which the footer shows as it is. */
+function Wordmark() {
     return (
-        <>
+        <span className="inline-flex items-center gap-1 font-semibold text-zinc-700 dark:text-zinc-300">
             <LockClosedIcon variant="micro" className="size-3 text-accent" />
-            <span className="font-semibold text-zinc-700 dark:text-zinc-300">{children}</span>
-        </>
+            zeroshare
+        </span>
     );
 }
 
 const FOOTER_LINK = 'underline-offset-4 hover:text-zinc-800 hover:underline dark:hover:text-white';
 
-/** Switches the page's language, and has the server remember it for its own messages. */
+/**
+ * Switches to the same page in another language, at its address in that language, and has the server
+ * remember it for its own messages. Pages people share keep their address, and their fragment, which
+ * may hold a key.
+ */
 function Languages() {
     const { t } = useTranslation();
+    const { locale, localizedPath } = useShared();
     const current = currentLocale();
-    const choose = (code: string) =>
-        void i18next
-            .changeLanguage(code)
-            .then(() => router.put('/locale', { locale: code }, { preserveScroll: true, preserveState: true }));
+    const currentName = LOCALES.find(({ code }) => code === current)?.name;
+    // Going back to a page in another language shows it in that one.
+    useEffect(() => {
+        if (isLocale(locale) && locale !== currentLocale()) {
+            void i18next.changeLanguage(locale);
+        }
+    }, [locale]);
+    const choose = (code: Locale) => {
+        const page = localizedPath === null ? location.pathname : localize(localizedPath, code);
+        const { hash } = location;
+        void i18next.changeLanguage(code).then(() =>
+            router.put(
+                '/locale',
+                { locale: code, to: page + location.search },
+                {
+                    preserveScroll: true,
+                    preserveState: true,
+                    onSuccess: () => {
+                        if (hash && !location.hash) {
+                            window.history.replaceState(window.history.state, '', location.href + hash);
+                        }
+                    },
+                },
+            ),
+        );
+    };
 
     return (
         <Dropdown align="end">
@@ -256,11 +277,11 @@ function Languages() {
                     aria-label={t('layout.language')}
                     className="-mr-2 text-zinc-500 dark:text-zinc-400"
                 >
-                    {LOCALES.find(({ code }) => code === current)?.name}
+                    {currentName}
                 </Button>
             </Dropdown.Trigger>
             <Dropdown.Menu>
-                <Dropdown.RadioGroup value={current} onValueChange={(code: string) => choose(code)}>
+                <Dropdown.RadioGroup value={current} onValueChange={(code: string) => isLocale(code) && choose(code)}>
                     {LOCALES.map(({ code, name }) => (
                         <Dropdown.Radio key={code} value={code} lang={code}>
                             {name}

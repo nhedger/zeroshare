@@ -20,6 +20,7 @@ import { type Limits, type Sending, useShared } from '../shared';
 import type { SourceFile } from '../transfer/messages';
 import { SignInForMore } from '../components/SignInForMore';
 import { SignInPrompt } from '../components/SignInPrompt';
+import { localize } from '../i18n';
 
 interface Props {
     maxSize: number;
@@ -191,6 +192,7 @@ function SendFiles({ maxSize, maxExpiry, accountLimits, sending, dropbox, fragme
                     )}
                     <DropZone
                         compact={files.length > 0}
+                        maxSize={maxSize}
                         onAdd={(added) => setFiles((current) => mergeFiles(current, added))}
                     />
 
@@ -307,7 +309,7 @@ function SendFiles({ maxSize, maxExpiry, accountLimits, sending, dropbox, fragme
             {files.length === 0 && !toDropbox && (
                 <>
                     <Text>
-                        <Trans i18nKey="send.wantFiles" components={{ to: <Link href="/dropbox" /> }} />
+                        <Trans i18nKey="send.wantFiles" components={{ to: <Link href={localize('/dropbox')} /> }} />
                     </Text>
                     {accountLimits && <SignInForMore limits={{ maxSize, maxExpiry }} accountLimits={accountLimits} />}
                     <Features maxSize={maxSize} maxExpiry={maxExpiry} />
@@ -352,7 +354,7 @@ function SentShare({
                 <div>
                     <Text>{t('sent.deleteEarly')}</Text>
                     <Text className="mt-1">
-                        <Trans i18nKey="sent.inHistory" components={{ to: <Link href="/history" /> }} />
+                        <Trans i18nKey="sent.inHistory" components={{ to: <Link href={localize('/history')} /> }} />
                     </Text>
                 </div>
                 <CopyButton label={t('common.copyDeleteLink')} text={`${address}#delete.${share.ownerToken}`} />

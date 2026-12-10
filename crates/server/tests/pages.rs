@@ -112,36 +112,80 @@ async fn pages_keep_zeroshares_accent_unless_one_is_set(app: Application) {
 }
 
 #[laravel::test]
-async fn pages_come_in_the_browsers_language(app: Application) {
-    let response = app
-        .get("/")
+async fn pages_come_in_the_browsers_language_at_their_address_in_it(app: Application) {
+    app.get("/dropbox?from=link")
         .header("accept-language", "de-CH, de;q=0.9, en;q=0.5")
-        .await;
+        .await
+        .assert_redirect_to("/de/dropbox?from=link");
+    let response = app.get("/de").header("accept-language", "en").await;
 
-    response.assert_see("<html lang=\"de\">");
-    response.assert_inertia().equals("locale", "de");
+    response.assert_see("<html lang=\"de\">").assert_cookie("locale", "de");
+    response
+        .assert_inertia()
+        .component("Send")
+        .equals("locale", "de")
+        .equals("localizedPath", "/");
     app.get("/")
         .header("accept-language", "pt-BR")
         .await
+        .assert_ok()
         .assert_inertia()
         .equals("locale", "en");
 }
 
 #[laravel::test]
-async fn the_language_people_pick_wins_over_their_browsers(app: Application) {
-    let picked = app.put("/locale").form([("locale", "it")]).await;
+async fn the_language_people_pick_or_visit_wins_over_their_browsers(app: Application) {
+    let picked = app.put("/locale").form([("locale", "it"), ("to", "/it/terms")]).await;
+    picked.assert_redirect_to("/it/terms").assert_cookie("locale", "it");
 
-    app.get("/")
+    app.get("/terms")
         .header("accept-language", "fr")
         .with_cookies_from(&picked)
         .await
+        .assert_redirect_to("/it/terms");
+    let visited = app.get("/es/abuse").with_cookies_from(&picked).await;
+    visited.assert_cookie("locale", "es");
+    app.get("/abuse")
+        .with_cookies_from(&visited)
+        .await
+        .assert_redirect_to("/es/abuse");
+    // English pages have no prefix, so only the cookie leads back to them.
+    let english = app.put("/locale").form([("locale", "en"), ("to", "/abuse")]).await;
+    app.get("/abuse")
+        .with_cookies_from(&english)
+        .await
+        .assert_ok()
         .assert_inertia()
-        .equals("locale", "it");
+        .equals("locale", "en");
+}
+
+#[laravel::test]
+async fn switching_languages_stays_on_this_site(app: Application) {
     app.put("/locale")
         .from("/")
-        .form([("locale", "klingon")])
+        .form([("locale", "klingon"), ("to", "/")])
         .await
         .assert_redirect_back_with_errors(&["locale"]);
+    for to in ["//evil.example", "/\\evil.example", "https://evil.example"] {
+        app.put("/locale")
+            .from("/")
+            .form([("locale", "fr"), ("to", to)])
+            .await
+            .assert_redirect_back_with_errors(&["to"]);
+    }
+}
+
+#[laravel::test]
+async fn shared_links_keep_one_address_in_every_language(app: Application) {
+    app.get("/s/nothing")
+        .header("accept-language", "fr")
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Receive")
+        .equals("locale", "fr")
+        .equals("localizedPath", serde_json::Value::Null);
+    app.get("/fr/s/nothing").await.assert_not_found();
 }
 
 #[laravel::test]
@@ -185,15 +229,18 @@ async fn the_installer_suits_the_shell_that_asks(app: Application) {
 #[laravel::test]
 async fn the_privacy_policy_and_terms_are_in_french_or_else_in_english(app: Application) {
     let pages = [
-        ("/privacy", "privacy", "fr", "<h2>Ce que nous ne pouvons pas voir</h2>"),
-        ("/privacy", "privacy", "de", "<h2>What we can't see</h2>"),
-        ("/terms", "terms", "fr", "<h2>Ce qui est interdit</h2>"),
+        (
+            "/fr/privacy",
+            "privacy",
+            "fr",
+            "<h2>Ce que nous ne pouvons pas voir</h2>",
+        ),
+        ("/de/privacy", "privacy", "en", "<h2>What we can't see</h2>"),
+        ("/fr/terms", "terms", "fr", "<h2>Ce qui est interdit</h2>"),
         ("/terms", "terms", "en", "<h2>What you may not do</h2>"),
     ];
-    for (path, page, language, heading) in pages {
-        let lang = if language == "fr" { "fr" } else { "en" };
+    for (path, page, lang, heading) in pages {
         app.get(path)
-            .header("accept-language", language)
             .await
             .assert_ok()
             .assert_inertia()

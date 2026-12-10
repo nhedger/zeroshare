@@ -2,6 +2,7 @@ import { Link, Text } from '@fluxui-dev/react';
 import { Trans } from 'react-i18next';
 import { formatDuration, formatSize } from '../format';
 import type { Limits } from '../shared';
+import { localize } from '../i18n';
 
 /** Tells a guest what signing in would raise: the largest share, the longest lifetime, or both. */
 export function SignInForMore({
@@ -25,7 +26,7 @@ export function SignInForMore({
             <Trans
                 i18nKey={key}
                 values={{ size: formatSize(accountLimits.maxSize), duration: formatDuration(accountLimits.maxExpiry) }}
-                components={{ in: <Link href="/login" /> }}
+                components={{ in: <Link href={localize('/login')} /> }}
             />
         </Text>
     );

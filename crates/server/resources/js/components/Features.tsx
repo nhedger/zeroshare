@@ -1,18 +1,15 @@
-import { Heading, Text } from '@fluxui-dev/react';
-import {
-    ArrowDownTrayIcon,
-    ClockIcon,
-    CommandLineIcon,
-    FolderIcon,
-    KeyIcon,
-    LockClosedIcon,
-} from '@fluxui-dev/react/icons';
-import { useTranslation } from 'react-i18next';
+import { Heading, Link, Text } from '@fluxui-dev/react';
+import { ClockIcon, CodeBracketIcon, FolderIcon, LockClosedIcon } from '@fluxui-dev/react/icons';
+import type { ReactNode } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { formatDuration, formatSize } from '../format';
+
+/** Where zeroshare's code is published. */
+const SOURCE_CODE = 'https://github.com/nhedger/zeroshare';
 
 export function Features({ maxSize, maxExpiry }: { maxSize: number; maxExpiry: number }) {
     const { t } = useTranslation();
-    const features = [
+    const features: { icon: typeof LockClosedIcon; title: string; text: ReactNode }[] = [
         {
             icon: LockClosedIcon,
             title: t('features.encrypted.title'),
@@ -20,8 +17,8 @@ export function Features({ maxSize, maxExpiry }: { maxSize: number; maxExpiry: n
         },
         {
             icon: FolderIcon,
-            title: t('features.folders.title'),
-            text: t('features.folders.text', { size: formatSize(maxSize) }),
+            title: t('features.folders.title', { size: formatSize(maxSize) }),
+            text: t('features.folders.text'),
         },
         {
             icon: ClockIcon,
@@ -29,19 +26,15 @@ export function Features({ maxSize, maxExpiry }: { maxSize: number; maxExpiry: n
             text: t('features.expiry.text', { duration: formatDuration(maxExpiry) }),
         },
         {
-            icon: ArrowDownTrayIcon,
-            title: t('features.downloadLimits.title'),
-            text: t('features.downloadLimits.text'),
-        },
-        {
-            icon: KeyIcon,
-            title: t('features.passphrase.title'),
-            text: t('features.passphrase.text'),
-        },
-        {
-            icon: CommandLineIcon,
-            title: t('features.terminal.title'),
-            text: t('features.terminal.text'),
+            icon: CodeBracketIcon,
+            title: t('features.open.title'),
+            // Not `<link>`: i18next takes it for HTML's empty element and leaves the words outside.
+            text: (
+                <Trans
+                    i18nKey="features.open.text"
+                    components={{ repo: <Link href={SOURCE_CODE} target="_blank" rel="noopener noreferrer" /> }}
+                />
+            ),
         },
     ];
 

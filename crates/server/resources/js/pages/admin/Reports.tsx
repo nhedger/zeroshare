@@ -18,6 +18,7 @@ import { Layout } from '../../components/Layout';
 import { formatDate, formatNumber, formatSize } from '../../format';
 import { useShared } from '../../shared';
 import type { AbuseCategory, ClaimantRole } from '../../transfer/messages';
+import { localize } from '../../i18n';
 
 const FEDPOL_FORM = 'https://www.fedpol.admin.ch/en/reporting-illegal-pornography';
 
@@ -317,7 +318,9 @@ function ReportCard({ report }: { report: AbuseReport }) {
                         {sender ? (
                             <>
                                 {t('admin.reports.sentBy')}{' '}
-                                <Callout.Link href={`/admin/accounts/${sender.id}`}>{sender.email}</Callout.Link>
+                                <Callout.Link href={localize(`/admin/accounts/${sender.id}`)}>
+                                    {sender.email}
+                                </Callout.Link>
                                 {sender.suspended && (
                                     <Badge size="sm" color="red" className="ml-2">
                                         {t('admin.badges.suspended')}

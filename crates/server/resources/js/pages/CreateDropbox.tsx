@@ -84,6 +84,7 @@ export default function CreateDropbox({ maxExpiry, accountLimits, sending }: Pro
                             label={t('send.titleField')}
                             badge={t('send.titleBadge')}
                             descriptionTrailing={t('dropbox.titleDescription')}
+                            placeholder={t('dropbox.titlePlaceholder')}
                             value={title}
                             maxLength={100}
                             autoComplete="off"

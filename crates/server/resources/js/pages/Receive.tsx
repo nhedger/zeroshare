@@ -8,7 +8,7 @@ import { FileList } from '../components/FileList';
 import { Layout } from '../components/Layout';
 import { Progress } from '../components/Progress';
 import { formatDate, formatNumber, formatSize } from '../format';
-import { i18next } from '../i18n';
+import { i18next, localize } from '../i18n';
 import { forget } from '../history';
 import { useFragment, useLeaveWarning, useTransfer } from '../hooks';
 import { deleteShare } from '../transfer/api';
@@ -175,7 +175,7 @@ function ReceiveShare({ id, fragment }: { id: string; fragment: string }) {
                 </>
             )}
             <Text size="sm">
-                <Link href={`/abuse#${encodeURIComponent(location.href)}`} variant="subtle">
+                <Link href={`${localize('/abuse')}#${encodeURIComponent(location.href)}`} variant="subtle">
                     {t('receive.report')}
                 </Link>
             </Text>

@@ -18,6 +18,7 @@ import { AccountBadges, type AdminAccount, signInMethod } from '../../components
 import { AdminNav } from '../../components/AdminNav';
 import { Layout } from '../../components/Layout';
 import { formatDate, formatNumber } from '../../format';
+import { localize } from '../../i18n';
 
 interface Props {
     accounts: { data: AdminAccount[]; total: number; current_page: number; last_page: number };
@@ -47,7 +48,7 @@ export default function Accounts({ accounts, search }: Props) {
                 />
                 <Button type="submit">{t('admin.list.searchButton')}</Button>
                 {search && (
-                    <Button href="/admin/accounts" variant="ghost">
+                    <Button href={localize('/admin/accounts')} variant="ghost">
                         {t('admin.list.clear')}
                     </Button>
                 )}
@@ -70,7 +71,7 @@ export default function Accounts({ accounts, search }: Props) {
                                         <Avatar size="sm" src={account.avatar} name={account.name ?? account.email} />
                                         <div className="min-w-0">
                                             <Link
-                                                href={`/admin/accounts/${account.id}`}
+                                                href={localize(`/admin/accounts/${account.id}`)}
                                                 variant="ghost"
                                                 className="font-medium wrap-anywhere"
                                             >

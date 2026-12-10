@@ -1,6 +1,7 @@
 import { Button, Text } from '@fluxui-dev/react';
 import { useTranslation } from 'react-i18next';
 import { useShared } from '../shared';
+import { localize } from '../i18n';
 
 /** Shown in place of a form that this server only lets accounts use, in the drop zone's shape. */
 export function SignInPrompt({ action }: { action: 'send' | 'createDropbox' }) {
@@ -19,7 +20,7 @@ export function SignInPrompt({ action }: { action: 'send' | 'createDropbox' }) {
                         {action === 'send' ? t('signInPrompt.send.signIn') : t('signInPrompt.createDropbox.signIn')}
                     </Text>
                     {accounts && (
-                        <Button href="/login" variant="primary">
+                        <Button href={localize('/login')} variant="primary">
                             {t('common.signIn')}
                         </Button>
                     )}

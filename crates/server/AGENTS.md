@@ -16,7 +16,7 @@ A Laravel for Rust API that opens multipart uploads, signs bucket URLs, and trac
 - `src/console/` — The schedule and commands.
 - `database/migrations/` — Migrations.
 - `resources/js/pages/`, `resources/js/components/` — The web client's pages. Use [Flux](https://fluxui.dev) components (`@fluxui-dev/react`) before writing new ones.
-- `src/locale/` — The server's languages (English, French, German, Spanish, Italian): flash messages, errors and emails. The language comes from the `locale` cookie the footer's selector sets, else the browser's `Accept-Language`. A dropbox keeps the language it was created in, for its owner's emails.
+- `src/locale/` — The server's languages (English, French, German, Spanish, Italian): flash messages, errors and emails. Pages in `pages` in `src/routes/web.rs` have an address in each language: none for English, `/fr/…` and so on for the others; links to them go through `localize` in `resources/js/i18n`. Without one, a page sends visitors to their language: the `locale` cookie, which the footer's selector and visiting a page in a language set, else the browser's `Accept-Language`. Pages people share (`/s/…`, `/d/…`) keep one address and use that language. A dropbox keeps the language it was created in, for its owner's emails.
 - `resources/js/i18n/` — The web client's text, through i18next. Add every new string to `locales/en.json` (keys are type-checked) and to the other four files.
 - `resources/js/transfer/` — Uploads and downloads, which run in a worker. The share page's URL holds the key, so never send the fragment anywhere or load code from other origins.
 - `resources/js/wasm/` — Generated from `../wasm` by `npm run wasm`. Not committed.

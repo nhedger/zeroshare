@@ -8,6 +8,8 @@ export interface Shared {
     history: boolean;
     /** The page's language, which `i18n` has loaded. */
     locale: string;
+    /** The page without its language, to show it in another, or null where the address is the same in each. */
+    localizedPath: string | null;
     /** The operator's own name and logo, in place of zeroshare's. */
     brand: { name: string; logo: string | null; logoDark: string | null } | null;
     user: { name: string | null; email: string; avatar: string; isAdmin: boolean } | null;

@@ -30,14 +30,12 @@
     "layout": {
         "yourAccount": "Your account",
         "account": "Account",
-        "poweredBy": "Powered by <brand>zeroshare</brand>",
         "language": "Language",
         "send": "Send",
         "receive": "Receive",
         "menu": "Menu",
         "privacy": "Privacy",
         "terms": "Terms",
-        "source": "Source",
         "legal": "Legal",
         "admin": "Admin",
         "report": "Abuse"
@@ -52,6 +50,7 @@
         "chooseFiles": "Choose files",
         "addFolder": "Add a folder",
         "chooseFolder": "Choose a folder",
+        "maxSize": "Up to {{size}} at once",
         "files": "Files",
         "folder": "Folder"
     },
@@ -99,28 +98,20 @@
     "features": {
         "heading": "What you get",
         "encrypted": {
-            "title": "End-to-end encrypted",
-            "text": "File names and contents are encrypted on your device. Only the link can decrypt them."
+            "title": "Nobody else can see your files",
+            "text": "Your files are encrypted on your device, so only people with the link can open them. Even we can’t see them."
         },
         "folders": {
-            "title": "Whole folders, large files",
-            "text": "Send up to {{size}} at a time. Folders keep their structure."
+            "title": "Up to {{size}}, whole folders",
+            "text": "Send as much as you need, as fast as your connection allows. Folders keep their structure."
         },
         "expiry": {
-            "title": "Gone when you want",
-            "text": "Files expire after {{duration}} at most. You can also delete them early with a private link."
+            "title": "Expiry and limits",
+            "text": "Links stop working after {{duration}} at most, or after the downloads you allow. You can also delete them sooner."
         },
-        "downloadLimits": {
-            "title": "Download limits",
-            "text": "Stop the link from working after one download, or after as many as you choose."
-        },
-        "passphrase": {
-            "title": "Optional passphrase",
-            "text": "Add a second lock, so that a leaked link isn’t enough to open your files."
-        },
-        "terminal": {
-            "title": "Works in the terminal",
-            "text": "Send and receive with the zeroshare command. Its links open here, and the other way around."
+        "open": {
+            "title": "Open source",
+            "text": "Anyone can read the code and check for themselves how your files are protected. <repo>See the source code</repo>"
         }
     },
     "send": {
@@ -219,6 +210,7 @@
             "warning": "Anyone with the private link can open your files. Don’t give it to senders."
         },
         "titleDescription": "People who send you files see it, and so does this server: it isn’t encrypted, so leave out anything private.",
+        "titlePlaceholder": "e.g. Photos from the wedding",
         "sections": {
             "details": "Details",
             "notifications": "Notifications"
@@ -293,7 +285,6 @@
     "auth": {
         "login": {
             "title": "Sign in",
-            "emailDescription": "We’ll email you a link and a code to sign in with.",
             "submit": "Email me a sign-in link",
             "lastUsed": "Last used"
         },

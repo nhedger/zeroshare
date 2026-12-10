@@ -31,14 +31,12 @@
     "layout": {
         "yourAccount": "Tu cuenta",
         "account": "Cuenta",
-        "poweredBy": "Con la tecnología de <brand>zeroshare</brand>",
         "language": "Idioma",
         "send": "Enviar",
         "receive": "Recibir",
         "menu": "Menú",
         "privacy": "Privacidad",
         "terms": "Condiciones",
-        "source": "Código fuente",
         "legal": "Legal",
         "admin": "Administración",
         "report": "Abuso"
@@ -53,6 +51,7 @@
         "chooseFiles": "Elegir archivos",
         "addFolder": "Añadir una carpeta",
         "chooseFolder": "Elegir una carpeta",
+        "maxSize": "Hasta {{size}} a la vez",
         "files": "Archivos",
         "folder": "Carpeta"
     },
@@ -101,28 +100,20 @@
     "features": {
         "heading": "Qué obtienes",
         "encrypted": {
-            "title": "Cifrado de extremo a extremo",
-            "text": "Los nombres y el contenido de los archivos se cifran en tu dispositivo. Solo el enlace puede descifrarlos."
+            "title": "Nadie más ve tus archivos",
+            "text": "Tus archivos se cifran en tu dispositivo: solo el enlace los abre. Ni siquiera nosotros podemos verlos."
         },
         "folders": {
-            "title": "Carpetas enteras, archivos grandes",
-            "text": "Envía hasta {{size}} cada vez. Las carpetas conservan su estructura."
+            "title": "Hasta {{size}}, carpetas enteras",
+            "text": "Envía todo lo que necesites, tan rápido como tu conexión. Las carpetas conservan su estructura."
         },
         "expiry": {
-            "title": "Desaparecen cuando quieras",
-            "text": "Los archivos caducan como máximo en {{duration}}. También puedes eliminarlos antes con un enlace privado."
+            "title": "Caducidad y límites",
+            "text": "Los enlaces caducan tras {{duration}} como máximo, o tras las descargas que elijas. También puedes borrarlos antes."
         },
-        "downloadLimits": {
-            "title": "Límites de descargas",
-            "text": "Haz que el enlace deje de funcionar tras una descarga, o tras las que tú elijas."
-        },
-        "passphrase": {
-            "title": "Frase de contraseña opcional",
-            "text": "Añade un segundo cierre, para que un enlace filtrado no baste para abrir tus archivos."
-        },
-        "terminal": {
-            "title": "Funciona en la terminal",
-            "text": "Envía y recibe con el comando zeroshare. Sus enlaces se abren aquí, y al revés."
+        "open": {
+            "title": "Código abierto",
+            "text": "Cualquiera puede leer el código y comprobar cómo se protegen tus archivos. <repo>Ver el código fuente</repo>"
         }
     },
     "send": {
@@ -226,6 +217,7 @@
             "warning": "Cualquiera con el enlace privado puede abrir tus archivos. No se lo des a los remitentes."
         },
         "titleDescription": "Quienes te envían archivos lo ven, y también este servidor: no está cifrado, así que no pongas nada privado.",
+        "titlePlaceholder": "p. ej., Fotos de la boda",
         "sections": {
             "details": "Detalles",
             "notifications": "Notificaciones"
@@ -302,7 +294,6 @@
     "auth": {
         "login": {
             "title": "Iniciar sesión",
-            "emailDescription": "Te enviaremos por correo un enlace y un código para iniciar sesión.",
             "submit": "Enviarme un enlace de inicio de sesión",
             "lastUsed": "Último"
         },

@@ -1,20 +1,26 @@
 import { Navbar } from '@fluxui-dev/react';
 import { ChartBarIcon, FlagIcon, UsersIcon } from '@fluxui-dev/react/icons';
-import { usePage } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
+import { localize } from '../i18n';
+import { useShared } from '../shared';
 
 /** Switches between the admin pages. */
 export function AdminNav() {
     const { t } = useTranslation();
-    const path = new URL(usePage().url, location.origin).pathname;
+    const path = useShared().localizedPath ?? '';
 
     return (
         <Navbar aria-label={t('admin.sections')} className="-ml-3">
-            <Navbar.Item href="/admin" icon={ChartBarIcon} current={path === '/admin'} className="after:hidden">
+            <Navbar.Item
+                href={localize('/admin')}
+                icon={ChartBarIcon}
+                current={path === '/admin'}
+                className="after:hidden"
+            >
                 {t('admin.overview')}
             </Navbar.Item>
             <Navbar.Item
-                href="/admin/accounts"
+                href={localize('/admin/accounts')}
                 icon={UsersIcon}
                 current={path.startsWith('/admin/accounts')}
                 className="after:hidden"
@@ -22,7 +28,7 @@ export function AdminNav() {
                 {t('admin.accounts')}
             </Navbar.Item>
             <Navbar.Item
-                href="/admin/reports"
+                href={localize('/admin/reports')}
                 icon={FlagIcon}
                 current={path.startsWith('/admin/reports')}
                 className="after:hidden"

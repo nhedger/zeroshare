@@ -30,14 +30,12 @@
     "layout": {
         "yourAccount": "Il tuo account",
         "account": "Account",
-        "poweredBy": "Con tecnologia <brand>zeroshare</brand>",
         "language": "Lingua",
         "send": "Invia",
         "receive": "Ricevi",
         "menu": "Menu",
         "privacy": "Privacy",
         "terms": "Condizioni",
-        "source": "Codice sorgente",
         "legal": "Note legali",
         "admin": "Amministrazione",
         "report": "Abuso"
@@ -52,6 +50,7 @@
         "chooseFiles": "Scegli file",
         "addFolder": "Aggiungi una cartella",
         "chooseFolder": "Scegli una cartella",
+        "maxSize": "Fino a {{size}} alla volta",
         "files": "File",
         "folder": "Cartella"
     },
@@ -99,28 +98,20 @@
     "features": {
         "heading": "Cosa ottieni",
         "encrypted": {
-            "title": "Cifratura end-to-end",
-            "text": "I nomi e i contenuti dei file vengono cifrati sul tuo dispositivo. Solo il link può decifrarli."
+            "title": "Nessun altro vede i tuoi file",
+            "text": "I tuoi file vengono cifrati sul tuo dispositivo: solo il link li apre. Nemmeno noi possiamo vederli."
         },
         "folders": {
-            "title": "Cartelle intere, file grandi",
-            "text": "Invia fino a {{size}} alla volta. Le cartelle mantengono la loro struttura."
+            "title": "Fino a {{size}}, cartelle intere",
+            "text": "Invia tutto ciò che ti serve, alla velocità della tua connessione. Le cartelle mantengono la struttura."
         },
         "expiry": {
-            "title": "Spariscono quando vuoi",
-            "text": "I file scadono al massimo dopo {{duration}}. Puoi anche eliminarli prima con un link privato."
+            "title": "Scadenza e limiti",
+            "text": "I link scadono dopo {{duration}} al massimo, o dopo i download che scegli. Puoi anche eliminarli prima."
         },
-        "downloadLimits": {
-            "title": "Limiti di download",
-            "text": "Fai smettere di funzionare il link dopo un download, o dopo quanti ne scegli tu."
-        },
-        "passphrase": {
-            "title": "Passphrase facoltativa",
-            "text": "Aggiungi un secondo lucchetto, così un link trapelato non basta per aprire i tuoi file."
-        },
-        "terminal": {
-            "title": "Funziona nel terminale",
-            "text": "Invia e ricevi con il comando zeroshare. I suoi link si aprono qui, e viceversa."
+        "open": {
+            "title": "Open source",
+            "text": "Chiunque può leggere il codice e verificare come sono protetti i tuoi file. <repo>Vedi il codice sorgente</repo>"
         }
     },
     "send": {
@@ -219,6 +210,7 @@
             "warning": "Chiunque abbia il link privato può aprire i tuoi file. Non darlo ai mittenti."
         },
         "titleDescription": "Chi ti invia file lo vede, e anche questo server: non è cifrato, quindi non scrivere nulla di privato.",
+        "titlePlaceholder": "es. Foto del matrimonio",
         "sections": {
             "details": "Dettagli",
             "notifications": "Notifiche"
@@ -293,7 +285,6 @@
     "auth": {
         "login": {
             "title": "Accedi",
-            "emailDescription": "Ti invieremo via email un link e un codice per accedere.",
             "submit": "Inviami un link di accesso",
             "lastUsed": "Ultimo"
         },

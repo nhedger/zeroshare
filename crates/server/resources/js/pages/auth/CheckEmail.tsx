@@ -2,6 +2,7 @@ import { Button, Link, Otp, Text } from '@fluxui-dev/react';
 import { Form, Head } from '@inertiajs/react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Layout } from '../../components/Layout';
+import { localize } from '../../i18n';
 
 export default function CheckEmail({ email, minutes }: { email: string; minutes: number }) {
     const { t } = useTranslation();
@@ -24,7 +25,11 @@ export default function CheckEmail({ email, minutes }: { email: string; minutes:
                 </Button>
             </Form>
             <Text className="text-center">
-                <Trans i18nKey="auth.checkEmail.expiry" count={minutes} components={{ to: <Link href="/login" /> }} />
+                <Trans
+                    i18nKey="auth.checkEmail.expiry"
+                    count={minutes}
+                    components={{ to: <Link href={localize('/login')} /> }}
+                />
             </Text>
         </Layout>
     );

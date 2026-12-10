@@ -31,14 +31,12 @@
     "layout": {
         "yourAccount": "Votre compte",
         "account": "Compte",
-        "poweredBy": "Propulsé par <brand>zeroshare</brand>",
         "language": "Langue",
         "send": "Envoyer",
         "receive": "Recevoir",
         "menu": "Menu",
         "privacy": "Confidentialité",
         "terms": "Conditions",
-        "source": "Code source",
         "legal": "Mentions légales",
         "admin": "Administration",
         "report": "Abus"
@@ -53,6 +51,7 @@
         "chooseFiles": "Choisir des fichiers",
         "addFolder": "Ajouter un dossier",
         "chooseFolder": "Choisir un dossier",
+        "maxSize": "Jusqu’à {{size}} à la fois",
         "files": "Fichiers",
         "folder": "Dossier"
     },
@@ -101,28 +100,20 @@
     "features": {
         "heading": "Ce que vous obtenez",
         "encrypted": {
-            "title": "Chiffré de bout en bout",
-            "text": "Les noms et le contenu des fichiers sont chiffrés sur votre appareil. Seul le lien permet de les déchiffrer."
+            "title": "Personne d’autre ne voit vos fichiers",
+            "text": "Vos fichiers sont chiffrés sur votre appareil : seul le lien les ouvre. Même nous ne pouvons pas les voir."
         },
         "folders": {
-            "title": "Dossiers entiers, gros fichiers",
-            "text": "Envoyez jusqu’à {{size}} à la fois. Les dossiers conservent leur structure."
+            "title": "Jusqu’à {{size}}, dossiers entiers",
+            "text": "Envoyez tout ce qu’il vous faut, à la vitesse de votre connexion. Les dossiers gardent leur structure."
         },
         "expiry": {
-            "title": "Supprimés quand vous le voulez",
-            "text": "Les fichiers expirent au plus tard après {{duration}}. Vous pouvez aussi les supprimer plus tôt avec un lien privé."
+            "title": "Expiration et limites",
+            "text": "Les liens expirent après {{duration}} au plus, ou après les téléchargements choisis. Supprimez-les avant si besoin."
         },
-        "downloadLimits": {
-            "title": "Limites de téléchargement",
-            "text": "Désactivez le lien après un téléchargement, ou après autant que vous le souhaitez."
-        },
-        "passphrase": {
-            "title": "Phrase secrète facultative",
-            "text": "Ajoutez un second verrou, pour qu’un lien divulgué ne suffise pas à ouvrir vos fichiers."
-        },
-        "terminal": {
-            "title": "Fonctionne dans le terminal",
-            "text": "Envoyez et recevez avec la commande zeroshare. Ses liens s’ouvrent ici, et inversement."
+        "open": {
+            "title": "Open source",
+            "text": "Tout le monde peut lire le code et vérifier comment vos fichiers sont protégés. <repo>Voir le code source</repo>"
         }
     },
     "send": {
@@ -226,6 +217,7 @@
             "warning": "Toute personne disposant du lien privé peut ouvrir vos fichiers. Ne le donnez pas aux expéditeurs."
         },
         "titleDescription": "Les personnes qui vous envoient des fichiers le voient, ce serveur aussi : il n’est pas chiffré, n’y mettez rien de privé.",
+        "titlePlaceholder": "p. ex. Photos du mariage",
         "sections": {
             "details": "Détails",
             "notifications": "Notifications"
@@ -302,7 +294,6 @@
     "auth": {
         "login": {
             "title": "Se connecter",
-            "emailDescription": "Nous vous enverrons par e-mail un lien et un code pour vous connecter.",
             "submit": "Recevoir un lien de connexion",
             "lastUsed": "Récent"
         },

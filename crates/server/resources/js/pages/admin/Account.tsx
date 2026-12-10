@@ -20,6 +20,7 @@ import { AccountBadges, type AdminAccount, signInMethod } from '../../components
 import { AdminNav } from '../../components/AdminNav';
 import { Layout } from '../../components/Layout';
 import { formatDate, formatNumber, formatSize } from '../../format';
+import { localize } from '../../i18n';
 
 interface Props {
     account: AdminAccount;
@@ -55,7 +56,11 @@ export default function Account({ account, shares, dropboxes, tokens }: Props) {
             <AdminNav />
 
             <div className="space-y-4">
-                <Link href="/admin/accounts" variant="subtle" className="inline-flex items-center gap-1 text-sm">
+                <Link
+                    href={localize('/admin/accounts')}
+                    variant="subtle"
+                    className="inline-flex items-center gap-1 text-sm"
+                >
                     <ArrowLeftIcon className="size-4" />
                     {t('admin.account.back')}
                 </Link>
