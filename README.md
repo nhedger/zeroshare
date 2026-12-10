@@ -1,7 +1,9 @@
-# <picture><source media="(prefers-color-scheme: dark)" srcset="website/public/logo-dark.svg"><img src="website/public/logo.svg" alt="" height="28"></picture> zeroshare
+<h3><picture><source media="(prefers-color-scheme: dark)" srcset="website/public/logo-dark.svg"><img src="website/public/logo.svg" alt="" height="28"></picture> zeroshare</h3>
 
 **Share files privately. Host it yourself.**\
 End-to-end encrypted file sharing on top of any S3-compatible bucket.
+
+---
 
 zeroshare encrypts your files in the browser or terminal before they leave your device. The key lives in the link, never on the server, so not even the person running zeroshare can see what you send.
 
