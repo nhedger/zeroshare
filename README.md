@@ -3,8 +3,6 @@
 **Share files privately. Host it yourself.**\
 End-to-end encrypted file sharing on top of any S3-compatible bucket.
 
----
-
 zeroshare encrypts your files in the browser or terminal before they leave your device. The key lives in the link, never on the server, so not even the person running zeroshare can see what you send.
 
 - **End-to-end encrypted.** Files and their names are encrypted on your device.
