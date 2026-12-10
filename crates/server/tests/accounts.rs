@@ -525,8 +525,9 @@ async fn accounts_delete_only_what_they_sent(app: Application) -> laravel::Resul
         .acting_as(&other)
         .await
         .assert_not_found();
+    // Pages send no referrer, so the last page seen, here the share's, mustn't be where this goes.
+    app.get(format!("/s/{id}")).acting_as(&user).await.assert_ok();
     app.delete(format!("/account/shares/{id}"))
-        .from("/history")
         .acting_as(&user)
         .await
         .assert_redirect_to("/history");

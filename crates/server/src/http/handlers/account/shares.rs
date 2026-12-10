@@ -1,5 +1,6 @@
 use laravel::prelude::*;
 
+use crate::http::handlers::history;
 use crate::http::toast;
 use crate::locale;
 use crate::models::{Share, User, share_id};
@@ -20,5 +21,7 @@ pub async fn destroy(
 
     toast::success(locale::text().share_deleted)?;
 
-    Ok(Redirect::back())
+    // Not back: pages send no referrer, so back would be the last page this session loaded, which
+    // may be a share page in another tab, without its key.
+    Ok(redirect!(history::show))
 }
