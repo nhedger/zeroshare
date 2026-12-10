@@ -9,6 +9,7 @@ import { NotifyField } from '../components/NotifyField';
 import { FormSection } from '../components/FormSection';
 import { Layout } from '../components/Layout';
 import { localize } from '../i18n';
+import { rememberDropbox } from '../lib/dropboxes';
 import { formatDate } from '../lib/format';
 import { useTransfer } from '../lib/hooks';
 import { defaultLifetime, lifetimes } from '../lib/lifetimes';
@@ -49,6 +50,7 @@ export default function CreateDropbox({ maxExpiry, accountLimits, sending }: Pro
     const run = useTransfer((report) => {
         switch (report.type) {
             case 'dropbox-created':
+                rememberDropbox({ id: report.id, ...dropboxLinks(report), expiresAt: report.expiresAt });
                 return setState({ step: 'created', dropbox: report });
             case 'cancelled':
                 return setState({ step: 'choosing' });
@@ -166,9 +168,7 @@ export default function CreateDropbox({ maxExpiry, accountLimits, sending }: Pro
 
 function CreatedDropbox({ dropbox, notifies }: { dropbox: Created; notifies: boolean }) {
     const { t } = useTranslation();
-    const base = `${window.location.origin}/d/${dropbox.id}`;
-    const uploadLink = `${base}#${dropbox.uploadFragment}`;
-    const ownerLink = `${base}/files#${dropbox.ownerFragment}`;
+    const { uploadLink, ownerLink } = dropboxLinks(dropbox);
 
     return (
         <Layout
@@ -206,4 +206,11 @@ function CreatedDropbox({ dropbox, notifies }: { dropbox: Created; notifies: boo
             <Callout variant="warning">{t('dropbox.created.warning')}</Callout>
         </Layout>
     );
+}
+
+/** The links for senders and for the owner, keys included. */
+function dropboxLinks(dropbox: Pick<Created, 'id' | 'uploadFragment' | 'ownerFragment'>) {
+    const base = `${window.location.origin}/d/${dropbox.id}`;
+
+    return { uploadLink: `${base}#${dropbox.uploadFragment}`, ownerLink: `${base}/files#${dropbox.ownerFragment}` };
 }

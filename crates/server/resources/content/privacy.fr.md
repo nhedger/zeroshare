@@ -78,7 +78,7 @@ Comme tout site web, notre hébergement reçoit votre adresse IP, l’identifica
 
 ### Dans votre navigateur
 
-- **L’historique de vos envois** : le client web conserve la liste de vos envois récents dans le stockage local de votre navigateur, avec chaque lien (clé comprise) et les premiers noms de fichiers. Elle ne quitte jamais votre navigateur. Vous pouvez l’effacer depuis la page Historique, ou en effaçant les données de votre navigateur.
+- **L’historique de vos envois** : le client web conserve la liste de vos envois récents dans le stockage local de votre navigateur, avec chaque lien (clé comprise) et les premiers noms de fichiers, ainsi que les liens des boîtes de dépôt que vous y créez ou ouvrez, clés comprises, pour que la page de votre compte puisse les ouvrir. Rien de tout cela ne quitte votre navigateur. Vous pouvez l’effacer depuis la page Historique, ou en effaçant les données de votre navigateur.
 - **Cookies** :
   - un cookie de session, pour vous garder connecté et protéger les formulaires ;
   - un cookie `locale`, si vous choisissez une langue.

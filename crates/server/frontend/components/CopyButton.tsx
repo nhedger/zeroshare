@@ -3,7 +3,17 @@ import { CheckIcon, ClipboardDocumentIcon } from '@fluxui-dev/react/icons';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-export function CopyButton({ text, label, variant }: { text: string; label: string; variant?: 'primary' }) {
+export function CopyButton({
+    text,
+    label,
+    variant,
+    size,
+}: {
+    text: string;
+    label: string;
+    variant?: 'primary' | 'ghost';
+    size?: 'sm';
+}) {
     const { t } = useTranslation();
     const [result, setResult] = useState<'copied' | 'failed' | null>(null);
     useEffect(() => {
@@ -21,6 +31,7 @@ export function CopyButton({ text, label, variant }: { text: string; label: stri
     return (
         <Button
             variant={variant}
+            size={size}
             icon={result === 'copied' ? CheckIcon : ClipboardDocumentIcon}
             onClick={copy}
             aria-live="polite"

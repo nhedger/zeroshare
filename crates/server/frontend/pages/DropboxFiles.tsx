@@ -10,6 +10,7 @@ import { Progress } from '../components/Progress';
 import { countFiles, formatDate, formatSize } from '../lib/format';
 import { useFragment, useLeaveWarning, useTransfer } from '../lib/hooks';
 import { deleteDropbox } from '../lib/api';
+import { forgetDropbox, rememberDropbox } from '../lib/dropboxes';
 import type { DropboxUpload } from '../transfer/messages';
 
 export default function DropboxFiles({ id }: { id: string }) {
@@ -63,6 +64,11 @@ function OpenDropbox({ id, fragment }: { id: string; fragment: string }) {
                 setNeedsPassphrase(true);
                 return setState({ step: 'locked' });
             case 'dropbox-opened':
+                rememberDropbox({
+                    id,
+                    ownerLink: `${window.location.origin}/d/${id}/files#${fragment}`,
+                    expiresAt: report.expiresAt,
+                });
                 setContents(report);
                 return setState({ step: 'open' });
             case 'opened':
@@ -194,6 +200,7 @@ function OpenDropbox({ id, fragment }: { id: string; fragment: string }) {
             <DeleteDropbox
                 onDelete={async () => {
                     await deleteDropbox(id, contents.ownerToken);
+                    forgetDropbox(id);
                     setState({ step: 'deleted' });
                 }}
             />

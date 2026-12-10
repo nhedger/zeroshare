@@ -1,10 +1,11 @@
 import { Button, Callout, Card, Heading, Input, Text } from '@fluxui-dev/react';
-import { TrashIcon } from '@fluxui-dev/react/icons';
+import { InboxIcon, TrashIcon } from '@fluxui-dev/react/icons';
 import { Form, Head, router, usePage } from '@inertiajs/react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CopyButton } from '../components/CopyButton';
 import { Layout } from '../components/Layout';
+import { forgetDropbox, savedDropboxes } from '../lib/dropboxes';
 import { formatDate } from '../lib/format';
 import { confirmAction } from '../lib/confirm';
 
@@ -23,6 +24,7 @@ interface Props {
 
 export default function Account({ account, dropboxes, tokens }: Props) {
     const { t } = useTranslation();
+    const [saved] = useState(savedDropboxes);
     const { token } = usePage().flash;
 
     return (
@@ -33,31 +35,65 @@ export default function Account({ account, dropboxes, tokens }: Props) {
                 {dropboxes.length === 0 ? (
                     <Text>{t('account.dropboxes.empty')}</Text>
                 ) : (
-                    dropboxes.map((dropbox) => (
-                        <Row
-                            key={dropbox.id}
-                            title={
-                                <>
-                                    {dropbox.title ?? <span className="font-mono">{dropbox.id}</span>} ·{' '}
-                                    {t('account.dropboxes.uploads', { count: dropbox.uploads })}
-                                </>
-                            }
-                            details={t(
-                                dropbox.notifies ? 'account.dropboxes.detailsNotifies' : 'account.dropboxes.details',
-                                {
-                                    created: formatDate(dropbox.createdAt),
-                                    expires: formatDate(dropbox.expiresAt),
-                                },
-                            )}
-                            onDelete={() =>
-                                remove(
-                                    `/account/dropboxes/${dropbox.id}`,
-                                    t('account.dropboxes.confirmDelete'),
-                                    t('common.delete'),
-                                )
-                            }
-                        />
-                    ))
+                    dropboxes.map((dropbox) => {
+                        const links = saved.get(dropbox.id);
+
+                        return (
+                            <Row
+                                key={dropbox.id}
+                                title={
+                                    <>
+                                        {dropbox.title ?? <span className="font-mono">{dropbox.id}</span>} ·{' '}
+                                        {t('account.dropboxes.uploads', { count: dropbox.uploads })}
+                                    </>
+                                }
+                                details={[
+                                    t(
+                                        dropbox.notifies
+                                            ? 'account.dropboxes.detailsNotifies'
+                                            : 'account.dropboxes.details',
+                                        {
+                                            created: formatDate(dropbox.createdAt),
+                                            expires: formatDate(dropbox.expiresAt),
+                                        },
+                                    ),
+                                    links ? null : t('account.dropboxes.notSaved'),
+                                ]
+                                    .filter(Boolean)
+                                    .join(' ')}
+                                actions={
+                                    links && (
+                                        <>
+                                            <Button
+                                                size="sm"
+                                                variant="ghost"
+                                                icon={InboxIcon}
+                                                onClick={() => window.location.assign(links.ownerLink)}
+                                            >
+                                                {t('common.openDropbox')}
+                                            </Button>
+                                            {links.uploadLink && (
+                                                <CopyButton
+                                                    size="sm"
+                                                    variant="ghost"
+                                                    label={t('dropbox.created.copyForSenders')}
+                                                    text={links.uploadLink}
+                                                />
+                                            )}
+                                        </>
+                                    )
+                                }
+                                onDelete={() =>
+                                    remove(
+                                        `/account/dropboxes/${dropbox.id}`,
+                                        t('account.dropboxes.confirmDelete'),
+                                        t('common.delete'),
+                                        () => forgetDropbox(dropbox.id),
+                                    )
+                                }
+                            />
+                        );
+                    })
                 )}
             </Section>
 
@@ -159,11 +195,14 @@ function Section({ title, description, children }: { title: string; description?
 function Row({
     title,
     details,
+    actions,
     deleteLabel,
     onDelete,
 }: {
     title: ReactNode;
     details: string;
+    /** Buttons before the delete button. */
+    actions?: ReactNode;
     deleteLabel?: string;
     onDelete: () => void;
 }) {
@@ -177,15 +216,18 @@ function Row({
                 </Text>
                 <Text size="sm">{details}</Text>
             </div>
-            <Button size="sm" variant="ghost" icon={TrashIcon} onClick={onDelete}>
-                {deleteLabel ?? t('common.delete')}
-            </Button>
+            <div className="flex flex-wrap items-center gap-1">
+                {actions}
+                <Button size="sm" variant="ghost" icon={TrashIcon} onClick={onDelete}>
+                    {deleteLabel ?? t('common.delete')}
+                </Button>
+            </div>
         </Card>
     );
 }
 
-async function remove(url: string, question: string, action: string) {
+async function remove(url: string, question: string, action: string, onSuccess?: () => void) {
     if (await confirmAction({ message: question, action, danger: true })) {
-        router.delete(url, { preserveScroll: true });
+        router.delete(url, { preserveScroll: true, onSuccess });
     }
 }

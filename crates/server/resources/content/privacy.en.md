@@ -79,7 +79,7 @@ Like any website, our hosting receives your IP address, your browser's user agen
 
 ### In your browser
 
-- **History of what you sent**: the web client keeps a list of your recent sends in your browser's local storage, with each link (key included) and the first few file names. It never leaves your browser. You can clear it from the History page, or by clearing your browser's data.
+- **History of what you sent**: the web client keeps a list of your recent sends in your browser's local storage, with each link (key included) and the first few file names, and the links of the dropboxes you create or open there, keys included, so your account page can open them. None of this leaves your browser. You can clear it from the History page, or by clearing your browser's data.
 - **Cookies**:
   - a session cookie, to keep you signed in and protect forms;
   - a `locale` cookie, if you choose a language.
