@@ -34,6 +34,7 @@ pub const TEXT: Text = Text {
     files_subject: "Nuovi file nella tua casella di raccolta {site}",
     files_heading: "Qualcuno ti ha inviato dei file",
     files_intro: "Sono arrivati nuovi file in una delle tue caselle di raccolta {site}. Sono cifrati, quindi aprili con il link della casella che hai conservato quando l’hai creata.",
+    files_intro_titled: "Sono arrivati nuovi file nella tua casella di raccolta {site} «{title}». Sono cifrati, quindi aprili con il link della casella che hai conservato quando l’hai creata.",
     files_expiry: "La casella di raccolta e tutto il suo contenuto verranno eliminati il {date}.",
     files_frequency: "Ricevi al massimo un’email all’ora per casella di raccolta. Se non hai creato una casella di raccolta, puoi ignorare questa email.",
 

@@ -34,6 +34,7 @@ pub const TEXT: Text = Text {
     files_subject: "New files in your {site} dropbox",
     files_heading: "Someone sent you files",
     files_intro: "New files arrived in one of your {site} dropboxes. They're encrypted, so open them with the dropbox link you kept when you created it.",
+    files_intro_titled: "New files arrived in your {site} dropbox “{title}”. They're encrypted, so open them with the dropbox link you kept when you created it.",
     files_expiry: "The dropbox and everything in it are deleted on {date}.",
     files_frequency: "You get at most one email an hour per dropbox. If you didn't create a dropbox, you can ignore this email.",
 

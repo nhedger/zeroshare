@@ -6,8 +6,8 @@ use crate::locale::{Locale, Text};
 use crate::models::{Dropbox, Share, User};
 use crate::notifications::Target;
 
-/// Tells a dropbox's owner that something arrived, without saying what or linking to it:
-/// only the owner's own link can open the dropbox. It's in the language the owner used to create
+/// Tells a dropbox's owner that something arrived in it, named by its title if it has one, without
+/// saying what or linking to it: only the owner's own link can open the dropbox. It's in the language the owner used to create
 /// the dropbox.
 #[derive(Mailable)]
 #[mail(subject = "{subject}")]
@@ -28,7 +28,14 @@ impl FilesArrived {
         Ok(Self {
             subject: text.files_subject.replace("{site}", &site),
             heading: text.files_heading.to_owned(),
-            intro: text.files_intro.replace("{site}", &site),
+            // The title last, since it's the owner's own text.
+            intro: match &dropbox.title {
+                Some(title) => text
+                    .files_intro_titled
+                    .replace("{site}", &site)
+                    .replace("{title}", title),
+                None => text.files_intro.replace("{site}", &site),
+            },
             expiry: text
                 .files_expiry
                 .replace("{date}", &locale.date_time(dropbox.expires_at)),

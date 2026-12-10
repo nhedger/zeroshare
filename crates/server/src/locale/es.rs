@@ -34,6 +34,7 @@ pub const TEXT: Text = Text {
     files_subject: "Archivos nuevos en tu buzón de {site}",
     files_heading: "Alguien te ha enviado archivos",
     files_intro: "Han llegado archivos nuevos a uno de tus buzones de {site}. Están cifrados, así que ábrelos con el enlace del buzón que guardaste al crearlo.",
+    files_intro_titled: "Han llegado archivos nuevos a tu buzón de {site} «{title}». Están cifrados, así que ábrelos con el enlace del buzón que guardaste al crearlo.",
     files_expiry: "El buzón y todo su contenido se eliminarán el {date}.",
     files_frequency: "Recibes como máximo un correo por hora y buzón. Si no has creado ningún buzón, puedes ignorar este correo.",
 

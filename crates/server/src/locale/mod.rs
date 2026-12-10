@@ -190,6 +190,8 @@ pub struct Text {
     pub files_heading: &'static str,
     /// `{site}`
     pub files_intro: &'static str,
+    /// `{title}` and `{site}`
+    pub files_intro_titled: &'static str,
     /// `{date}`
     pub files_expiry: &'static str,
     pub files_frequency: &'static str,

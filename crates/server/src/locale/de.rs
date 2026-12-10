@@ -34,6 +34,7 @@ pub const TEXT: Text = Text {
     files_subject: "Neue Dateien in Ihrer {site}-Dropbox",
     files_heading: "Jemand hat Ihnen Dateien gesendet",
     files_intro: "In einer Ihrer {site}-Dropboxen sind neue Dateien eingegangen. Sie sind verschlüsselt, öffnen Sie sie also mit dem Dropbox-Link, den Sie beim Erstellen aufbewahrt haben.",
+    files_intro_titled: "In Ihrer {site}-Dropbox „{title}“ sind neue Dateien eingegangen. Sie sind verschlüsselt, öffnen Sie sie also mit dem Dropbox-Link, den Sie beim Erstellen aufbewahrt haben.",
     files_expiry: "Die Dropbox und ihr gesamter Inhalt werden am {date} gelöscht.",
     files_frequency: "Sie erhalten höchstens eine E-Mail pro Stunde und Dropbox. Wenn Sie keine Dropbox erstellt haben, können Sie diese E-Mail ignorieren.",
 

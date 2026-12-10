@@ -34,6 +34,7 @@ pub const TEXT: Text = Text {
     files_subject: "Nouveaux fichiers dans votre boîte de dépôt {site}",
     files_heading: "Quelqu’un vous a envoyé des fichiers",
     files_intro: "De nouveaux fichiers sont arrivés dans l’une de vos boîtes de dépôt {site}. Ils sont chiffrés : ouvrez-les avec le lien de la boîte de dépôt que vous avez conservé en la créant.",
+    files_intro_titled: "De nouveaux fichiers sont arrivés dans votre boîte de dépôt {site} « {title} ». Ils sont chiffrés : ouvrez-les avec le lien de la boîte de dépôt que vous avez conservé en la créant.",
     files_expiry: "La boîte de dépôt et tout son contenu seront supprimés le {date}.",
     files_frequency: "Vous recevez au plus un e-mail par heure et par boîte de dépôt. Si vous n’avez pas créé de boîte de dépôt, ignorez cet e-mail.",
 

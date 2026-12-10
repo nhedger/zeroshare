@@ -36,7 +36,7 @@ A dropbox receives files from anyone with its upload link, and only its owner ca
 
 Uploads last as long as their dropbox and have no download limit. The owner can delete one upload (`DELETE /api/dropboxes/{id}/uploads/{upload}`) or the dropbox with everything in it (`DELETE /api/dropboxes/{id}`), and each sender keeps a delete link for their own upload. Expired dropboxes are deleted with their uploads about six hours after they expire.
 
-When the owner gave an email address, finishing an upload sends a note at most once an hour, without links or details, once the address is confirmed (see [Notifications](#notifications)). The server keeps the address until the dropbox is deleted.
+When the owner gave an email address, finishing an upload sends a note at most once an hour, naming the dropbox by its title if it has one but without links or details of what arrived, once the address is confirmed (see [Notifications](#notifications)). The server keeps the address until the dropbox is deleted.
 
 The owner's link is `/d/{id}/files#{secret}`, and the upload link is `/d/{id}#{address}`.
 
