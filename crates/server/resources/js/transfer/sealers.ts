@@ -77,6 +77,11 @@ export class Sealers {
         });
     }
 
+    /** How many parts can be sealed at once: one per helper, or one when they're sealed here. */
+    capacity(): number {
+        return this.broken ? Math.max(1, this.helpers.size) : this.max;
+    }
+
     /** Helpers ready to seal, the most there may be, and whether parts are sealed here instead. */
     stats(): { helpers: number; maxHelpers: number; sealingHere: boolean } {
         const ready = [...this.helpers.values()].filter((helper) => helper.ready).length;

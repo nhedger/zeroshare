@@ -74,3 +74,49 @@ export class Concurrency {
         this.windowParts = 0;
     }
 }
+
+/** Lets at most `limit()` tasks run at once, in the order they came, following the limit as it changes. */
+export class Slots {
+    private running = 0;
+    private readonly waiting: (() => void)[] = [];
+
+    constructor(private readonly limit: () => number) {}
+
+    async run<T>(signal: AbortSignal, task: () => Promise<T>): Promise<T> {
+        await this.acquire(signal);
+        try {
+            return await task();
+        } finally {
+            this.running -= 1;
+            this.next();
+        }
+    }
+
+    private acquire(signal: AbortSignal): Promise<void> {
+        signal.throwIfAborted();
+        if (this.running < this.limit()) {
+            this.running += 1;
+            return Promise.resolve();
+        }
+
+        return new Promise((resolve, reject) => {
+            const start = () => {
+                signal.removeEventListener('abort', abort);
+                resolve();
+            };
+            const abort = () => {
+                this.waiting.splice(this.waiting.indexOf(start), 1);
+                reject(signal.reason);
+            };
+            signal.addEventListener('abort', abort, { once: true });
+            this.waiting.push(start);
+        });
+    }
+
+    private next(): void {
+        while (this.waiting.length > 0 && this.running < this.limit()) {
+            this.running += 1;
+            this.waiting.shift()?.();
+        }
+    }
+}

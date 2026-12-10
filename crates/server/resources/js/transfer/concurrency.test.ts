@@ -1,5 +1,5 @@
 import { expect, test } from 'vite-plus/test';
-import { Concurrency } from './concurrency';
+import { Concurrency, Slots } from './concurrency';
 
 const MiB = 1024 * 1024;
 const PART = 8 * MiB;
@@ -52,4 +52,44 @@ test('holds no more parts than its memory allows', () => {
     const clock = { time: 0 };
     const concurrency = new Concurrency(64 * MiB, () => clock.time);
     expect(concurrency.limit).toBe(2);
+});
+
+test('runs no more tasks at once than the limit, in the order they came', async () => {
+    let limit = 2;
+    const slots = new Slots(() => limit);
+    const signal = new AbortController().signal;
+    const started: number[] = [];
+    const finish = new Map<number, () => void>();
+    const tasks = [1, 2, 3, 4].map((id) =>
+        slots.run(signal, () => {
+            started.push(id);
+            return new Promise<void>((resolve) => finish.set(id, resolve));
+        }),
+    );
+    await Promise.resolve();
+    expect(started).toEqual([1, 2]);
+
+    limit = 3;
+    finish.get(1)?.();
+    await tasks[0];
+    await Promise.resolve();
+    expect(started).toEqual([1, 2, 3, 4]);
+
+    for (const resolve of finish.values()) {
+        resolve();
+    }
+    await Promise.all(tasks);
+});
+
+test('stops waiting for a slot when cancelled', async () => {
+    const slots = new Slots(() => 1);
+    const cancel = new AbortController();
+    let release = () => {};
+    const first = slots.run(cancel.signal, () => new Promise<void>((resolve) => (release = resolve)));
+    const second = slots.run(cancel.signal, () => Promise.resolve('ran'));
+
+    cancel.abort(new Error('cancelled'));
+    await expect(second).rejects.toThrow('cancelled');
+    release();
+    await first;
 });

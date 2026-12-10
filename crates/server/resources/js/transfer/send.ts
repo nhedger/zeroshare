@@ -8,7 +8,7 @@ import {
     Sealer,
 } from '../wasm/zeroshare_wasm';
 import { completeShare, createShare, deleteShare, showDropbox, signPart, type UploadedPart } from './api';
-import { Concurrency } from './concurrency';
+import { Concurrency, Slots } from './concurrency';
 import { Sealers } from './sealers';
 import type { Report, SendOptions } from './messages';
 import { isTransient, retryAfter, retrying, TransientError } from './retry';
@@ -107,8 +107,11 @@ async function upload(
     const signal = AbortSignal.any([cancelled, failed.signal]);
     const sent = new Map<number, number>();
     const uploaded: UploadedPart[] = [];
+    // Parts in memory, from reading them until they're uploaded, and those of them being sealed.
     const active = new Set<Promise<void>>();
+    const sealing = new Set<Promise<unknown>>();
     const concurrency = new Concurrency(partSize);
+    const uploads = new Slots(() => concurrency.limit);
     const sealers = new Sealers(sealer.contentKey(), sealer.chunkCount());
     const chunksPerPart = partSize / encryptedChunkSize();
     const counts = { uploading: 0, sealing: 0, partsDone: 0, retries: 0 };
@@ -157,16 +160,19 @@ async function upload(
             signal.throwIfAborted();
             // Nothing may be waiting for this part when it fails, so the signal carries the error.
             counts.sealing += 1;
-            const task = sealers
-                .seal(firstChunk, plaintext)
-                .finally(() => (counts.sealing -= 1))
-                .then((body) => uploadPart(number, body))
+            const sealed: Promise<Uint8Array<ArrayBuffer>> = sealers.seal(firstChunk, plaintext).finally(() => {
+                counts.sealing -= 1;
+                sealing.delete(sealed);
+            });
+            sealing.add(sealed);
+            const task = sealed
+                .then((body) => uploads.run(signal, () => uploadPart(number, body)))
                 .catch((error: unknown) => failed.abort(error))
                 .finally(() => active.delete(task));
             active.add(task);
-            // The limit may have dropped by more than one.
-            while (active.size >= concurrency.limit) {
-                await Promise.race(active);
+            // Encryption runs ahead of uploads, as far as the helpers and the memory budget allow.
+            while (active.size >= concurrency.max || sealing.size >= sealers.capacity()) {
+                await Promise.race([...active, ...sealing]).catch(() => undefined);
             }
         }
         if ((await source.read(1)).length > 0) {
