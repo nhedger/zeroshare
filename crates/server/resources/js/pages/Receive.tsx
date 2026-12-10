@@ -39,14 +39,7 @@ interface Details {
     /** The sender's title, which isn't encrypted. */
     title: string | null;
     expiresAt: string;
-    /** The encrypted content's size, and what may still be downloaded of it, or `null` for no limit. */
-    size: number;
-    bytesLeft: number | null;
-}
-
-/** Whole downloads left, or `null` for no limit. */
-function downloadsLeft({ size, bytesLeft }: Details): number | null {
-    return bytesLeft === null ? null : Math.floor(bytesLeft / size);
+    downloadsLeft: number | null;
 }
 
 type State =
@@ -74,7 +67,10 @@ function ReceiveShare({ id, fragment }: { id: string; fragment: string }) {
                 return setState({ step: 'open' });
             case 'download-started':
                 // The server counts a download when it starts, even if it's cancelled later.
-                return setDetails((current) => current && { ...current, bytesLeft: report.bytesLeft });
+                return setDetails(
+                    (current) =>
+                        current && { ...current, downloadsLeft: current.downloadsLeft && current.downloadsLeft - 1 },
+                );
             case 'progress':
                 return setState({ step: 'downloading', done: report.done, total: report.total });
             case 'downloaded':
@@ -146,18 +142,7 @@ function ReceiveShare({ id, fragment }: { id: string; fragment: string }) {
             intro={describeLimits(details)}
         >
             <Head title={t('receive.headTitle')} />
-            <FileTree
-                files={files}
-                busy={state.step !== 'open'}
-                onDownload={
-                    files.length > 1 && details.bytesLeft !== 0
-                        ? (path) => {
-                              setState({ step: 'downloading', done: 0, total: 0 });
-                              run({ type: 'download', path });
-                          }
-                        : undefined
-                }
-            />
+            <FileTree files={files} />
             {state.step === 'downloading' && (
                 <>
                     <Progress
@@ -169,7 +154,7 @@ function ReceiveShare({ id, fragment }: { id: string; fragment: string }) {
                 </>
             )}
             {state.step === 'open' && state.error && <ErrorMessage>{state.error}</ErrorMessage>}
-            {state.step === 'open' && downloadsLeft(details) !== 0 && (
+            {state.step === 'open' && details.downloadsLeft !== 0 && (
                 <>
                     <Button
                         variant="primary"
@@ -195,22 +180,17 @@ function ReceiveShare({ id, fragment }: { id: string; fragment: string }) {
     );
 }
 
-function describeLimits(details: Details): string {
-    const date = formatDate(details.expiresAt);
-    const count = downloadsLeft(details);
-    if (count === null) {
+function describeLimits({ expiresAt, downloadsLeft }: Details): string {
+    const date = formatDate(expiresAt);
+    if (downloadsLeft === null) {
         return i18next.t('receive.limits.until', { date });
     }
 
-    if (details.bytesLeft === 0) {
+    if (downloadsLeft === 0) {
         return i18next.t('receive.limits.lastDownload');
     }
 
-    if (count === 0) {
-        return i18next.t('receive.limits.part', { date });
-    }
-
-    return i18next.t('receive.limits.more', { date, count });
+    return i18next.t('receive.limits.more', { date, count: downloadsLeft });
 }
 
 function save(url: string, name: string): void {

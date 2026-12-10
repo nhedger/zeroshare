@@ -56,7 +56,6 @@
     "fileList": {
         "label": "File",
         "remove": "Rimuovi {{path}}",
-        "download": "Scarica {{path}}",
         "folder_one": "{{n}} file, {{size}}",
         "folder_other": "{{n}} file, {{size}}",
         "more_one": "e {{n}} altro",
@@ -179,7 +178,6 @@
         "limits": {
             "until": "Disponibile fino al {{date}}.",
             "lastDownload": "Questo era l’ultimo download consentito dal mittente.",
-            "part": "Disponibile fino al {{date}}, per una parte dei file.",
             "more_one": "Disponibile fino al {{date}}, per un altro download.",
             "more_other": "Disponibile fino al {{date}}, per altri {{count}} download."
         },

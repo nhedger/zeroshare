@@ -51,7 +51,7 @@ async function run(command: Exclude<Command, { type: 'cancel' | 'locale' }>, sig
             share = await OpenShare.open(command.id, command.fragment, command.passphrase, report, signal);
             return;
         case 'download':
-            return share?.download(command.path ?? null, report, ask, signal);
+            return share?.download(report, ask, signal);
         case 'create-dropbox':
             return dropbox.create(command.options, report, signal);
         case 'open-dropbox':

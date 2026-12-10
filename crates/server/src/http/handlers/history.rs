@@ -22,7 +22,7 @@ pub async fn show(auth: Auth<User>) -> laravel::Result<Page> {
                         "id": share_id::encode(share.id)?,
                         "title": share.title,
                         "size": share.size,
-                        "downloads": share.downloads(),
+                        "downloads": share.downloads,
                         "maxDownloads": share.max_downloads,
                         "sentAt": share.created_at.to_string(),
                         "expiresAt": share.expires_at.to_string(),

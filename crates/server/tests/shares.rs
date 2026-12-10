@@ -4,7 +4,6 @@ use app::models::{Share, share_id};
 use app::services::ObjectStore;
 use app::shares;
 use laravel::model::update;
-use laravel::testing::TestResponse;
 use laravel::testing::prelude::*;
 use zeroshare_protocol::{CreatedShare, Download, SignedPart, Token};
 
@@ -65,18 +64,6 @@ impl Upload {
         let parts: Vec<SignedPart> = serde_json::from_value(parts).unwrap();
 
         parts[0].url.clone()
-    }
-
-    async fn request_download(&self, app: &Application, body: serde_json::Value) -> TestResponse {
-        app.post(self.path("/downloads"))
-            .token(self.access.expose())
-            .json(body)
-            .await
-    }
-
-    async fn download(&self, app: &Application, body: serde_json::Value) -> Download {
-        let download = self.request_download(app, body).await.assert_ok().json();
-        serde_json::from_value(download).unwrap()
     }
 
     fn path(&self, suffix: &str) -> String {
@@ -184,88 +171,6 @@ async fn downloads_stop_at_the_limit(app: Application) {
         .token(upload.access.expose())
         .await
         .assert_not_found();
-}
-
-#[laravel::test]
-async fn a_range_link_only_opens_its_range(app: Application) {
-    let upload = Upload::finished(&app, None).await;
-    let download = upload
-        .download(&app, json!({ "range": { "start": 2, "end": 5 } }))
-        .await;
-
-    let client = reqwest::Client::new();
-    let fetch = |range: Option<&'static str>| {
-        let mut request = client.get(&download.url);
-        if let Some(range) = range {
-            request = request.header("range", range);
-        }
-        async move { request.send().await.unwrap() }
-    };
-    let response = fetch(Some("bytes=2-4")).await;
-    assert_eq!(response.status(), 206);
-    assert_eq!(response.bytes().await.unwrap(), CONTENT[2..5]);
-    for other in [Some("bytes=0-4"), Some("bytes=2-"), None] {
-        assert_eq!(fetch(other).await.status(), 403, "{other:?}");
-    }
-}
-
-#[laravel::test]
-async fn ranges_count_against_the_limit_in_bytes(app: Application) {
-    let upload = Upload::finished(&app, Some(1)).await;
-    let size = CONTENT.len() as u64;
-
-    let download = upload
-        .download(&app, json!({ "range": { "start": 0, "end": 10 } }))
-        .await;
-    assert_eq!(download.bytes_left, Some(size - 10));
-    app.get(upload.path(""))
-        .token(upload.access.expose())
-        .await
-        .assert_ok()
-        .assert_json(json!({ "downloads_left": 0, "bytes_left": size - 10 }));
-
-    // Everything at once is more than what's left, but the rest isn't.
-    upload.request_download(&app, json!({})).await.assert_status(409);
-    let download = upload
-        .download(&app, json!({ "range": { "start": 10, "end": size } }))
-        .await;
-    assert_eq!(download.bytes_left, Some(0));
-    upload.request_download(&app, json!({})).await.assert_not_found();
-}
-
-#[laravel::test]
-async fn a_visit_only_counts_what_it_has_not_received(app: Application) {
-    let upload = Upload::finished(&app, Some(1)).await;
-    let size = CONTENT.len() as u64;
-    let visit = |range: serde_json::Value| json!({ "range": range, "visit": "a-visit" });
-
-    // Two files that share bytes, then the same file again, as when a download resumes.
-    upload.download(&app, visit(json!({ "start": 0, "end": 10 }))).await;
-    let download = upload.download(&app, visit(json!({ "start": 5, "end": 15 }))).await;
-    assert_eq!(download.bytes_left, Some(size - 15));
-    let download = upload.download(&app, visit(json!({ "start": 0, "end": 15 }))).await;
-    assert_eq!(download.bytes_left, Some(size - 15));
-
-    // Everything is only charged for the rest, but another visit pays in full.
-    let download = upload.download(&app, json!({ "visit": "a-visit" })).await;
-    assert_eq!(download.bytes_left, Some(0));
-    let share = Share::find_or_fail(share_id::decode(&upload.id).unwrap())
-        .await
-        .unwrap();
-    assert_eq!(share.downloaded_bytes, size as i64);
-}
-
-#[laravel::test]
-async fn ranges_stay_within_the_content(app: Application) {
-    let upload = Upload::finished(&app, None).await;
-    let size = CONTENT.len();
-
-    for range in [json!({ "start": 3, "end": 3 }), json!({ "start": 0, "end": size + 1 })] {
-        upload
-            .request_download(&app, json!({ "range": range }))
-            .await
-            .assert_status(422);
-    }
 }
 
 #[laravel::test]

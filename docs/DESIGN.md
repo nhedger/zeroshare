@@ -18,12 +18,8 @@ If the upload fails or is cancelled, the client deletes the share. The server re
 | Step | Request | What happens |
 | --- | --- | --- |
 | 1 | `GET /api/shares/{id}` | Returns the encrypted manifest, which the client decrypts and checks. |
-| 2 | `POST /api/shares/{id}/downloads` | Returns a presigned URL for the whole content, or for a byte range of it, valid for six hours, even past the share's expiry. No download starts once a share expires or runs out, but its files are kept about six more hours so that started downloads can finish. |
+| 2 | `POST /api/shares/{id}/downloads` | Uses up one download and returns a presigned URL, valid for six hours, even past the share's expiry. No download starts once a share expires or runs out, but its files are kept about six more hours so that started downloads can finish. |
 | 3 | `GET` from the bucket | The client decrypts as it downloads, and resumes with a range request if the connection drops. |
-
-**One file** is downloaded on its own by asking for the chunks that hold it. Its place comes from the decrypted manifest, and each chunk's index is part of its nonce, so a chunk only decrypts at its own place. The `Range` header is signed into the URL, so the bucket refuses any other range. A download of a range resumes by asking for a URL for the rest.
-
-**Download limits** are counted in bytes: a limit of N downloads lets the encrypted content be downloaded N times over, whole or a range at a time, and the server refuses a range that's more than what's left. The client names each visit with a random ID, and what a visit received in the last six hours isn't counted again, so files that share a chunk, a resumed download, or everything after a few files cost nothing extra. A share is used up when nothing is left.
 
 The command writes files to a temporary folder and moves them into place once everything has been authenticated. The web client is described below.
 
@@ -124,14 +120,14 @@ Admins can hold a share: it can't be downloaded, and isn't deleted when it expir
 
 ## What the server can learn
 
-The server and bucket see each share's total size, which byte ranges recipients download (so roughly, to within a chunk, where the files they download on their own start and end), which account sent it if there was one, its timing and limits, how often it's downloaded, the size of its manifest, and clients' IP addresses. For a dropbox, they also see which uploads it received, and its owner's email address if they gave one. Senders may give a share, and owners a dropbox, a title. It isn't encrypted: the server stores it, and shows it to anyone with the link, and to the account that made it. The clients say so where the title is entered.
+The server and bucket see each share's total size, which account sent it if there was one, its timing and limits, how often it's downloaded, the size of its manifest, and clients' IP addresses. For a dropbox, they also see which uploads it received, and its owner's email address if they gave one. Senders may give a share, and owners a dropbox, a title. It isn't encrypted: the server stores it, and shows it to anyone with the link, and to the account that made it. The clients say so where the title is entered.
 
 They can't see file contents, names, or individual sizes, or the link's secret or passphrase, unless someone reports the share with its full link, which the server keeps until the report is resolved. Someone who takes over the server or bucket can delete or withhold shares, but can't alter one without the client noticing. This assumes a client that they don't control; see the limits below for the web client.
 
 ## Limits of the design
 
 - Whoever has the link can read the share. `--passphrase` helps when the link may leak, if the passphrase is sent another way.
-- A download limit counts the bytes that URLs were issued for. A recipient can reuse their URL until it lapses, and can always keep the files. A URL for everything also accepts any range of it.
+- A download limit counts the URLs that were issued. A recipient can reuse their URL until it lapses, and can always keep the files.
 - Deleting or expiring a share doesn't reach copies that were already downloaded, or the bucket's own backups or versions.
 - The web client is code that the server sends on every visit. Someone who takes over the server can change it to leak keys. The command doesn't have this weakness, so use it when the server isn't trusted.
 - Unless the operator requires accounts, the sender isn't authenticated, and anyone can make a link. Anyone with a dropbox's upload link can always send to it.

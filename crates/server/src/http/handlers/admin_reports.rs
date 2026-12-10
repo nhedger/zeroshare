@@ -38,7 +38,7 @@ async fn summary(report: Report) -> laravel::Result<Value> {
                 "id": share_id::encode(share.id)?,
                 "title": share.title,
                 "size": share.size,
-                "downloads": share.downloads(),
+                "downloads": share.downloads,
                 "maxDownloads": share.max_downloads,
                 "available": share.is_available(),
                 "heldAt": share.held_at.map(|at| at.to_string()),

@@ -54,7 +54,7 @@ pub async fn show(Params(id): Params<u64>) -> laravel::Result<Page> {
                 "id": share_id::encode(share.id).ok(),
                 "title": share.title,
                 "size": share.size,
-                "downloads": share.downloads(),
+                "downloads": share.downloads,
                 "maxDownloads": share.max_downloads,
                 "toDropbox": share.dropbox_id.is_some(),
                 "createdAt": share.created_at.to_string(),

@@ -57,7 +57,6 @@
     "fileList": {
         "label": "Fichiers",
         "remove": "Retirer {{path}}",
-        "download": "Télécharger {{path}}",
         "folder_one": "{{n}} fichier, {{size}}",
         "folder_other": "{{n}} fichiers, {{size}}",
         "more_one": "et {{n}} autre",
@@ -185,7 +184,6 @@
         "limits": {
             "until": "Disponible jusqu’au {{date}}.",
             "lastDownload": "C’était le dernier téléchargement autorisé par l’expéditeur.",
-            "part": "Disponible jusqu’au {{date}}, pour une partie des fichiers.",
             "more_one": "Disponible jusqu’au {{date}}, pour encore un téléchargement.",
             "more_many": "Disponible jusqu’au {{date}}, pour encore {{count}} téléchargements.",
             "more_other": "Disponible jusqu’au {{date}}, pour encore {{count}} téléchargements."

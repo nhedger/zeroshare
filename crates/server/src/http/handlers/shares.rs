@@ -54,14 +54,13 @@ pub async fn store(
     check_input(&input)?;
     let destination = destination(&input, &request).await?;
 
-    let size = i64::try_from(input.size)?;
     let key = new_object_key()?;
     let upload_id = store.start_upload(&key).await?;
     let created = create!(Share {
         object_key: key.clone(),
         status: ShareStatus::Uploading,
         manifest: input.manifest,
-        size,
+        size: i64::try_from(input.size)?,
         upload_id: upload_id.clone(),
         access_hash: input.access_hash,
         owner_hash: input.owner_hash,
@@ -69,7 +68,6 @@ pub async fn store(
         user_id: destination.user_id,
         sealed_secret: destination.sealed_secret,
         max_downloads: destination.max_downloads,
-        bytes_left: destination.max_downloads.map(|max| max * size),
         title: titles::clean(input.title),
         expires_at: destination.expires_at,
     })
@@ -97,7 +95,6 @@ pub async fn show(Params(id): Params<String>, request: Request) -> laravel::Resu
         size: u64::try_from(share.size)?,
         expires_at: share.expires_at.to_string(),
         downloads_left: share.downloads_left().map(u32::try_from).transpose()?,
-        bytes_left: share.bytes_left.map(u64::try_from).transpose()?,
         manifest: share.manifest,
         title: share.title,
     }))

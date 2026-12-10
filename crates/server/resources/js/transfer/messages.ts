@@ -58,8 +58,7 @@ export interface AbuseReportDraft {
 export type Command =
     | { type: 'send'; options: SendOptions }
     | { type: 'open'; id: string; fragment: string; passphrase: string | null }
-    /** Downloads one file when there's a path, or else everything. */
-    | { type: 'download'; path?: string }
+    | { type: 'download' }
     | { type: 'create-dropbox'; options: DropboxOptions }
     | { type: 'open-dropbox'; id: string; fragment: string; passphrase: string | null }
     /** Checks a dropbox's upload link before sending, and reports its title. */
@@ -113,16 +112,8 @@ export type Report =
           uploads: DropboxUpload[];
       }
     | { type: 'dropbox-found'; title: string | null }
-    | {
-          type: 'opened';
-          manifest: Manifest;
-          title: string | null;
-          expiresAt: string;
-          /** The encrypted content's size, which limits on downloads count in. */
-          size: number;
-          bytesLeft: number | null;
-      }
-    | { type: 'download-started'; bytesLeft: number | null }
+    | { type: 'opened'; manifest: Manifest; title: string | null; expiresAt: string; downloadsLeft: number | null }
+    | { type: 'download-started' }
     /** Without a file, the browser has saved it already. */
     | { type: 'downloaded'; name: string; file: Blob | null }
     | { type: 'abuse-report-sent' }

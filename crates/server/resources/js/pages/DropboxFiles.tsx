@@ -44,8 +44,7 @@ type State =
     | { step: 'deleted' };
 
 type Download =
-    /** Downloads one file when there's a path, or else everything. */
-    | { upload: string; path?: string; step: 'downloading'; done: number; total: number }
+    | { upload: string; step: 'downloading'; done: number; total: number }
     | { upload: string; step: 'failed'; error: string };
 
 function OpenDropbox({ id, fragment }: { id: string; fragment: string }) {
@@ -68,7 +67,7 @@ function OpenDropbox({ id, fragment }: { id: string; fragment: string }) {
                 return setState({ step: 'open' });
             case 'opened':
                 // An upload's share is open, so its download can start.
-                return run({ type: 'download', path: download?.step === 'downloading' ? download.path : undefined });
+                return run({ type: 'download' });
             case 'progress':
                 return setDownload(
                     (current) => current && { ...current, step: 'downloading', done: report.done, total: report.total },
@@ -184,8 +183,8 @@ function OpenDropbox({ id, fragment }: { id: string; fragment: string }) {
                     upload={upload}
                     download={download?.upload === upload.id ? download : null}
                     busy={downloading}
-                    onDownload={(path) => {
-                        setDownload({ upload: upload.id, path, step: 'downloading', done: 0, total: 0 });
+                    onDownload={() => {
+                        setDownload({ upload: upload.id, step: 'downloading', done: 0, total: 0 });
                         run({ type: 'open', id: upload.id, fragment: upload.fragment, passphrase: null });
                     }}
                     onCancel={() => run({ type: 'cancel' })}
@@ -213,7 +212,7 @@ function UploadCard({
     upload: DropboxUpload;
     download: Download | null;
     busy: boolean;
-    onDownload: (path?: string) => void;
+    onDownload: () => void;
     onCancel: () => void;
     onDelete: () => Promise<void>;
 }) {
@@ -230,11 +229,7 @@ function UploadCard({
                 </Heading>
                 <Text>{t('dropboxFiles.sentAt', { date: formatDate(upload.createdAt) })}</Text>
             </div>
-            <FileTree
-                files={files}
-                busy={busy}
-                onDownload={files.length > 1 ? (path) => onDownload(path) : undefined}
-            />
+            <FileTree files={files} />
             {download?.step === 'downloading' && (
                 <Progress
                     label={download.total === 0 ? t('common.preparing') : t('common.downloadingAndDecrypting')}
@@ -248,7 +243,7 @@ function UploadCard({
                 {download?.step === 'downloading' ? (
                     <Button onClick={onCancel}>{t('common.cancel')}</Button>
                 ) : (
-                    <Button variant="primary" icon={ArrowDownTrayIcon} disabled={busy} onClick={() => onDownload()}>
+                    <Button variant="primary" icon={ArrowDownTrayIcon} disabled={busy} onClick={onDownload}>
                         {files.length > 1 ? t('common.downloadAsZip') : t('common.download')}
                     </Button>
                 )}

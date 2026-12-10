@@ -1,6 +1,6 @@
 import { Collapsible } from '@base-ui/react/collapsible';
 import { Button, Text } from '@fluxui-dev/react';
-import { ArrowDownTrayIcon, ChevronRightIcon, DocumentIcon, FolderIcon, XMarkIcon } from '@fluxui-dev/react/icons';
+import { ChevronRightIcon, DocumentIcon, FolderIcon, XMarkIcon } from '@fluxui-dev/react/icons';
 import { type CSSProperties, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { buildTree, type Folder, pathsIn, type TreeFile } from '../fileTree';
@@ -10,10 +10,6 @@ interface Props {
     files: TreeFile[];
     /** Offers to remove files, or a whole folder's, while they can still be left out. */
     onRemove?: (paths: string[]) => void;
-    /** Offers to download each file on its own. */
-    onDownload?: (path: string) => void;
-    /** Turns the download buttons off, while something downloads. */
-    busy?: boolean;
 }
 
 /** Long lists would slow the page down, and nobody reads them, so each folder shows this many entries. */
@@ -51,7 +47,7 @@ function Entries({
     startOpen,
     ...actions
 }: { folder: Folder; depth: number; startOpen: boolean } & Omit<Props, 'files'>) {
-    const { onRemove, onDownload, busy } = actions;
+    const { onRemove } = actions;
     const { t } = useTranslation();
     const folders = folder.folders.slice(0, MAX_SHOWN);
     const files = folder.files.slice(0, MAX_SHOWN - folders.length);
@@ -81,8 +77,6 @@ function Entries({
                                     size: formatSize(entry.size),
                                 })}
                             </Size>
-                            {/* Keeps sizes in line with the files' download buttons. */}
-                            {onDownload && <span className="size-8 shrink-0" aria-hidden="true" />}
                             {onRemove && (
                                 <Remove
                                     label={t('fileList.remove', { path: entry.path })}
@@ -103,17 +97,6 @@ function Entries({
                     <DocumentIcon variant="micro" className="size-4 shrink-0 text-zinc-400" />
                     <span className="min-w-0 flex-1 wrap-anywhere text-zinc-800 dark:text-white">{entry.name}</span>
                     <Size>{formatSize(entry.size)}</Size>
-                    {onDownload && (
-                        <Button
-                            variant="subtle"
-                            size="sm"
-                            square
-                            icon={ArrowDownTrayIcon}
-                            disabled={busy}
-                            aria-label={t('fileList.download', { path: entry.path })}
-                            onClick={() => onDownload(entry.path)}
-                        />
-                    )}
                     {onRemove && (
                         <Remove
                             label={t('fileList.remove', { path: entry.path })}

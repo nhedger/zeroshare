@@ -99,45 +99,18 @@ pub struct ShareDetails {
     pub size: u64,
     /// When the share expires, in RFC 3339 format.
     pub expires_at: String,
-    /// How many whole downloads are left, or `None` for no limit.
+    /// How many downloads are left, or `None` for no limit.
     pub downloads_left: Option<u32>,
-    /// How many more encrypted bytes may be downloaded, or `None` for no limit. A limit of N
-    /// downloads lets the content be downloaded N times over, whole or a range at a time.
-    #[serde(default)]
-    pub bytes_left: Option<u64>,
     /// The sender's title, which isn't encrypted.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
 }
 
-/// The body of `POST /api/shares/{id}/downloads`, which may also be left out to download everything.
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct StartDownload {
-    /// The encrypted bytes to download, or `None` for all of them.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub range: Option<ByteRange>,
-    /// Names one visit to the share, chosen by the client. What a visit has received in the last
-    /// few hours isn't counted against the share's downloads again.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub visit: Option<String>,
-}
-
-/// Bytes `start..end` of the encrypted content.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub struct ByteRange {
-    pub start: u64,
-    pub end: u64,
-}
-
 /// The response to `POST /api/shares/{id}/downloads`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Download {
-    /// A temporary URL to `GET` the encrypted content from. For a range, it only accepts a
-    /// `Range` header of exactly `bytes={start}-{end - 1}`.
+    /// A temporary URL to `GET` the encrypted content from.
     pub url: String,
-    /// What's left after this download, as in [`ShareDetails::bytes_left`].
-    #[serde(default)]
-    pub bytes_left: Option<u64>,
 }
 
 /// The body of `POST /api/dropboxes`.
