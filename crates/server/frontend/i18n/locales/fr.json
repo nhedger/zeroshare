@@ -219,6 +219,8 @@
         "intro": "Obtenez un lien que n’importe qui peut utiliser pour vous envoyer des fichiers. Personne d’autre que vous ne peut ouvrir ce qui arrive.",
         "expiresDescription": "Tout ce qui y a été envoyé est supprimé en même temps.",
         "emailDescription": "Recevez un message quand quelque chose arrive, au plus une fois par heure. Ce serveur conserve l’adresse jusqu’à l’expiration de la boîte de dépôt.",
+        "emailField": "M’écrire quand des fichiers arrivent",
+        "emailDescriptionAccount": "Au plus une fois par heure, jusqu’à l’expiration de la boîte de dépôt. Une autre adresse que celle de votre compte doit d’abord être confirmée.",
         "uploadTokenDescription": "Seules les personnes qui en ont un peuvent créer une boîte de dépôt sur ce serveur.",
         "uploadTokenDescriptionWithAccounts": "Seules les personnes qui en ont un, ou qui se connectent, peuvent créer une boîte de dépôt sur ce serveur.",
         "create": "Créer la boîte de dépôt",

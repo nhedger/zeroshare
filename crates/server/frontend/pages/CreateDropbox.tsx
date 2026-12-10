@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { CopyButton } from '../components/CopyButton';
 import { ErrorMessage } from '../components/ErrorMessage';
+import { NotifyField } from '../components/NotifyField';
 import { FormSection } from '../components/FormSection';
 import { Layout } from '../components/Layout';
 import { localize } from '../i18n';
@@ -35,7 +36,7 @@ type State = { step: 'choosing'; error?: string } | { step: 'creating' } | { ste
 
 export default function CreateDropbox({ maxExpiry, accountLimits, sending }: Props) {
     const { t } = useTranslation();
-    const { accounts, user } = useShared();
+    const { accounts } = useShared();
     const { pass } = sending;
     const needsUploadToken = pass === null && sending.needsUploadToken;
     const blocked = pass === null && sending.needsAccount && !needsUploadToken;
@@ -130,14 +131,11 @@ export default function CreateDropbox({ maxExpiry, accountLimits, sending }: Pro
                     </FormSection>
                     {sending.mayNotify && (
                         <FormSection title={t('dropbox.sections.notifications')}>
-                            <Input
-                                label={t('common.email')}
-                                badge={t('common.optional')}
-                                descriptionTrailing={t('dropbox.emailDescription')}
-                                type="email"
-                                placeholder={user?.email}
+                            <NotifyField
+                                label={t('dropbox.emailField')}
+                                description={t('dropbox.emailDescription')}
+                                accountDescription={t('dropbox.emailDescriptionAccount')}
                                 value={email}
-                                autoComplete="email"
                                 onValueChange={setEmail}
                             />
                         </FormSection>

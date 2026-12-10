@@ -212,6 +212,8 @@
         "intro": "Ottieni un link che chiunque può usare per inviarti file. Solo tu puoi aprire ciò che arriva.",
         "expiresDescription": "Anche tutto ciò che vi è stato inviato verrà eliminato in quel momento.",
         "emailDescription": "Ricevi un avviso quando arriva qualcosa, al massimo una volta all’ora. Questo server conserva l’indirizzo fino alla scadenza della casella di raccolta.",
+        "emailField": "Avvisami quando arrivano file",
+        "emailDescriptionAccount": "Al massimo una volta all’ora, fino alla scadenza della casella di raccolta. Un indirizzo diverso da quello del tuo account va prima confermato.",
         "uploadTokenDescription": "Questo server accetta caselle di raccolta solo da chi ne ha uno.",
         "uploadTokenDescriptionWithAccounts": "Questo server accetta caselle di raccolta solo da chi ne ha uno o da chi accede.",
         "create": "Crea casella di raccolta",

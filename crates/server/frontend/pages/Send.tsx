@@ -6,6 +6,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { CopyButton } from '../components/CopyButton';
 import { DropZone } from '../components/DropZone';
 import { ErrorMessage } from '../components/ErrorMessage';
+import { NotifyField } from '../components/NotifyField';
 import { Features } from '../components/Features';
 import { FileTree } from '../components/FileTree';
 import { Layout } from '../components/Layout';
@@ -66,7 +67,7 @@ export default function Send(props: Props) {
 function SendFiles({ maxSize, maxExpiry, accountLimits, sending, dropbox, fragment }: Props & { fragment: string }) {
     const { t } = useTranslation();
     const toDropbox = dropbox !== undefined;
-    const { accounts, user } = useShared();
+    const { accounts } = useShared();
     const pass = sending?.pass ?? null;
     const needsUploadToken = pass === null && (sending?.needsUploadToken ?? false);
     const blocked = pass === null && (sending?.needsAccount ?? false) && !needsUploadToken;
@@ -273,16 +274,11 @@ function SendFiles({ maxSize, maxExpiry, accountLimits, sending, dropbox, fragme
                                 </div>
                             )}
                             {!toDropbox && sending?.mayNotify && (
-                                <Input
+                                <NotifyField
                                     label={t('send.emailField')}
-                                    badge={t('common.optional')}
-                                    descriptionTrailing={
-                                        user ? t('send.emailDescriptionAccount') : t('send.emailDescription')
-                                    }
-                                    type="email"
-                                    placeholder={user?.email}
+                                    description={t('send.emailDescription')}
+                                    accountDescription={t('send.emailDescriptionAccount')}
                                     value={email}
-                                    autoComplete="email"
                                     onValueChange={setEmail}
                                 />
                             )}

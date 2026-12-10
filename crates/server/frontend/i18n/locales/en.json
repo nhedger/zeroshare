@@ -212,6 +212,8 @@
         "intro": "Get a link anyone can use to send you files. Only you can open what arrives.",
         "expiresDescription": "Everything sent to it is deleted then too.",
         "emailDescription": "Get a note when something arrives, at most once an hour. This server keeps the address until the dropbox expires.",
+        "emailField": "Email me when files arrive",
+        "emailDescriptionAccount": "At most once an hour, until the dropbox expires. An address other than your account’s needs confirming first.",
         "uploadTokenDescription": "This server only accepts dropboxes from people who have one.",
         "uploadTokenDescriptionWithAccounts": "This server only accepts dropboxes from people who have one, or who sign in.",
         "create": "Create dropbox",

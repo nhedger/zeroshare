@@ -219,6 +219,8 @@
         "intro": "Obtén un enlace que cualquiera puede usar para enviarte archivos. Solo tú puedes abrir lo que llegue.",
         "expiresDescription": "Todo lo que se haya enviado a él también se elimina entonces.",
         "emailDescription": "Recibe un aviso cuando llegue algo, como máximo una vez por hora. Este servidor guarda la dirección hasta que caduque el buzón.",
+        "emailField": "Avisarme cuando lleguen archivos",
+        "emailDescriptionAccount": "Como máximo una vez por hora, hasta que caduque el buzón. Una dirección distinta de la de tu cuenta debe confirmarse primero.",
         "uploadTokenDescription": "Este servidor solo acepta buzones de quienes tengan uno.",
         "uploadTokenDescriptionWithAccounts": "Este servidor solo acepta buzones de quienes tengan uno o inicien sesión.",
         "create": "Crear buzón",

@@ -212,6 +212,8 @@
         "intro": "Erhalten Sie einen Link, über den Ihnen jeder Dateien senden kann. Nur Sie können öffnen, was ankommt.",
         "expiresDescription": "Alles, was an sie gesendet wurde, wird dann ebenfalls gelöscht.",
         "emailDescription": "Erhalten Sie eine Nachricht, wenn etwas eintrifft, höchstens einmal pro Stunde. Dieser Server speichert die Adresse, bis die Dropbox abläuft.",
+        "emailField": "Mich benachrichtigen, wenn Dateien eintreffen",
+        "emailDescriptionAccount": "Höchstens einmal pro Stunde, bis die Dropbox abläuft. Eine andere Adresse als die Ihres Kontos muss zuerst bestätigt werden.",
         "uploadTokenDescription": "Dieser Server nimmt nur Dropboxen von Personen an, die ein Upload-Token haben.",
         "uploadTokenDescriptionWithAccounts": "Dieser Server nimmt nur Dropboxen von Personen an, die ein Upload-Token haben oder sich anmelden.",
         "create": "Dropbox erstellen",
