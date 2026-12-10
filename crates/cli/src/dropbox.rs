@@ -27,6 +27,8 @@ pub struct Created {
     pub link: DropboxLink,
     pub owner_link: DropboxOwnerLink,
     pub expires_at: String,
+    /// Whether the email address must be confirmed first, with the link the server sent it.
+    pub email_pending: bool,
 }
 
 pub async fn create(api: &Api, options: Options) -> Result<Created> {
@@ -59,6 +61,7 @@ pub async fn create(api: &Api, options: Options) -> Result<Created> {
             secret,
         },
         expires_at: created.expires_at,
+        email_pending: created.email_pending,
     })
 }
 

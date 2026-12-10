@@ -37,6 +37,22 @@ pub const TEXT: Text = Text {
     files_expiry: "La boîte de dépôt et tout son contenu seront supprimés le {date}.",
     files_frequency: "Vous recevez au plus un e-mail par heure et par boîte de dépôt. Si vous n’avez pas créé de boîte de dépôt, ignorez cet e-mail.",
 
+    confirm_subject: "Confirmez votre adresse e-mail pour {site}",
+    confirm_share_intro: "Quelqu’un a demandé à {site} d’écrire à cette adresse quand ses fichiers sont téléchargés. Confirmez qu’elle est la vôtre pour recevoir ces e-mails : rien ne lui est envoyé d’ici là.",
+    confirm_dropbox_intro: "Quelqu’un a demandé à {site} d’écrire à cette adresse quand des fichiers arrivent dans sa boîte de dépôt. Confirmez qu’elle est la vôtre pour recevoir ces e-mails : rien ne lui est envoyé d’ici là.",
+    confirm_button: "Confirmer mon adresse",
+    confirm_ignore: "Si vous n’avez rien demandé, ignorez cet e-mail : vous n’en entendrez plus parler.",
+    downloaded_subject: "Vos fichiers sur {site} ont été téléchargés",
+    downloaded_intro: "Quelqu’un a téléchargé les fichiers que vous avez partagés sur {site}, le {date}.",
+    downloaded_intro_titled: "Quelqu’un a téléchargé « {title} », que vous avez partagé sur {site}, le {date}.",
+    downloaded_last: "C’était le dernier téléchargement permis : personne d’autre ne peut le télécharger.",
+    downloaded_left: "Téléchargements restants : {count}. Le partage expire le {date}.",
+    downloaded_until: "Il peut être téléchargé jusqu’au {date}.",
+    downloaded_frequency: "Vous recevez au plus un e-mail par heure et par partage. Si vous n’avez pas envoyé ces fichiers, ignorez cet e-mail.",
+    email_confirmed_share: "Votre adresse est confirmée. Nous vous écrirons quand vos fichiers seront téléchargés.",
+    email_confirmed_dropbox: "Votre adresse est confirmée. Nous vous écrirons quand des fichiers arriveront dans votre boîte de dépôt.",
+    confirmation_expired: "Ce lien de confirmation a expiré, ou ce qu’il concernait n’existe plus.",
+
     suspended_subject: "Votre compte {site} est suspendu",
     suspended_intro: "Un administrateur de {site} a suspendu votre compte {email}. Vous ne pouvez plus vous y connecter, envoyer de fichiers ni créer de boîtes de dépôt, et ses jetons pour la ligne de commande cessent de fonctionner.",
     suspended_kept: "Ce que vous avez déjà envoyé reste disponible jusqu’à son expiration.",
@@ -52,6 +68,10 @@ pub const TEXT: Text = Text {
     share_held: "Partage retenu : personne ne peut le télécharger, et il ne sera pas supprimé.",
     share_released: "Partage libéré.",
     admin_share_deleted: "Partage supprimé.",
+    shares_held: "{count} partages retenus : personne ne peut les télécharger, et ils ne seront pas supprimés.",
+    shares_released: "{count} partages libérés.",
+    admin_shares_deleted: "{count} partages supprimés.",
+    shares_gone: "Ces partages n’existent déjà plus.",
 
     months: [
         "janvier",

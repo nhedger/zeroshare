@@ -21,7 +21,7 @@
         </script>
         {% if accent_css %}<style nonce="{{ csp_nonce() }}">{{ accent_css }}</style>{% endif %}
         {{ vite_react_refresh() }}
-        {{ vite("resources/js/app.tsx", "resources/js/pages/" ~ page.component ~ ".tsx") }}
+        {{ vite("frontend/app.tsx", "frontend/pages/" ~ page.component ~ ".tsx") }}
         {{ inertia_head }}
     </head>
     <body>

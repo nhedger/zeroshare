@@ -33,6 +33,18 @@ pub struct Share {
     /// The address it was uploaded from, which admins see. Shares from before it was kept have none.
     #[serde(skip)]
     pub sender_ip: Option<String>,
+    /// Where to say that the share was downloaded, once it's confirmed.
+    #[serde(skip)]
+    pub email: Option<String>,
+    #[serde(skip)]
+    pub email_confirmed_at: Option<Timestamp>,
+    /// The language to email the sender in.
+    #[serde(skip)]
+    #[default]
+    pub locale: String,
+    /// When the sender was last told of a download.
+    #[serde(skip)]
+    pub notified_at: Option<Timestamp>,
     /// When the sender cleared it from their history.
     pub cleared_at: Option<Timestamp>,
     /// When an admin held it after a report: it can't be downloaded, and isn't deleted.
@@ -54,6 +66,11 @@ impl Share {
 
     pub fn is_expired(&self) -> bool {
         self.expires_at <= laravel::now().timestamp()
+    }
+
+    /// The address to tell of downloads, once it's confirmed.
+    pub fn notification_email(&self) -> Option<&str> {
+        self.email_confirmed_at.and(self.email.as_deref())
     }
 
     pub fn downloads_left(&self) -> Option<i64> {

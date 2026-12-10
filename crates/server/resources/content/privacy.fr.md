@@ -39,7 +39,8 @@ Pour chaque partage, nous conservons :
 - les empreintes (hachages) des jetons qui permettent de le télécharger ou de le supprimer, jamais les jetons eux-mêmes ;
 - **son titre, si vous en donnez un. Les titres ne sont pas chiffrés** : nous les conservons et les montrons à toute personne qui a le lien. La page vous en avertit là où vous le saisissez ;
 - le compte qui l’a envoyé, si vous étiez connecté ;
-- l’adresse IP depuis laquelle il a été envoyé, que seuls nos administrateurs voient.
+- l’adresse IP depuis laquelle il a été envoyé, que seuls nos administrateurs voient ;
+- votre adresse e-mail, si vous demandez à être prévenu de ses téléchargements. Nous l’utilisons uniquement pour cela, au plus une fois par heure, dans la langue dans laquelle vous avez envoyé le partage, et ne lui envoyons rien avant que vous la confirmiez avec le lien que nous vous écrivons, sauf si c’est celle de votre compte. Nous la conservons jusqu’à la suppression du partage.
 
 Nous utilisons ces informations pour livrer, limiter et supprimer les partages, et l’adresse IP pour traiter les abus et les signalements à leur sujet.
 
@@ -47,7 +48,7 @@ Nous utilisons ces informations pour livrer, limiter et supprimer les partages, 
 
 Nous conservons sa clé publique, les empreintes de ses jetons d’envoi et de propriétaire, sa date d’expiration, son titre si vous en donnez un (non chiffré, montré aux personnes qui y envoient des fichiers), et le compte qui l’a créée, le cas échéant.
 
-Si vous indiquez une adresse e-mail, nous l’utilisons uniquement pour vous prévenir quand des fichiers arrivent, au plus une fois par heure, dans la langue dans laquelle vous avez créé la boîte de dépôt. Nous ne vérifions pas que l’adresse est la vôtre.
+Si vous indiquez une adresse e-mail, nous l’utilisons uniquement pour vous prévenir quand des fichiers arrivent, au plus une fois par heure, dans la langue dans laquelle vous avez créé la boîte de dépôt. Nous ne lui envoyons rien avant que vous la confirmiez avec le lien que nous vous écrivons, sauf si c’est celle de votre compte.
 
 ### Quand vous signalez un partage
 
@@ -113,7 +114,7 @@ Nous ne partageons des données qu’avec les prestataires ci-dessous, et unique
 | --- | --- | --- |
 | Laravel Cloud (Laravel Holdings Inc.) | Héberger l’application et sa base de données | AWS Francfort, Allemagne (eu-central-1) |
 | Cloudflare, Inc. | Stocker les fichiers chiffrés (R2), et le réseau placé devant le site | Fichiers stockés dans l’UE ; le réseau opère dans le monde entier |
-| Resend (Plus Five Five, Inc.) | Envoyer les e-mails de connexion et des boîtes de dépôt | Irlande (eu-west-1) |
+| Resend (Plus Five Five, Inc.) | Envoyer les e-mails de connexion, de téléchargement et des boîtes de dépôt | Irlande (eu-west-1) |
 | Google, GitHub, Microsoft, Infomaniak | Vous connecter, uniquement si vous les choisissez | Selon leurs propres politiques de confidentialité |
 | Gravatar (Automattic Inc.) | Votre photo de profil si votre fournisseur ne nous en a pas donné : votre navigateur la demande à Gravatar au moyen d’une empreinte (hachage) de votre adresse e-mail | États-Unis |
 | GitHub, Inc. | Télécharger le client en ligne de commande `zs` depuis GitHub Releases | États-Unis |
@@ -130,7 +131,7 @@ Vous pouvez aussi vous adresser à votre autorité de protection des données : 
 
 - **Fournir le service que vous avez demandé** (envoyer, recevoir, votre compte) : l’exécution d’un contrat.
 - **La sécurité et la prévention des abus**, les journaux, l’adresse IP depuis laquelle chaque partage a été envoyé et la protection contre les robots : notre intérêt légitime à garder le service sûr.
-- **Les e-mails de notification des boîtes de dépôt** : votre demande, lorsque vous indiquez une adresse.
+- **Les e-mails de notification des téléchargements et des boîtes de dépôt** : votre demande, lorsque vous indiquez et confirmez une adresse.
 - **Les signalements**, et ce que nous transmettons aux autorités : notre intérêt légitime à lutter contre les abus, et nos obligations légales.
 
 ## Enfants

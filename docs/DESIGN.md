@@ -36,9 +36,17 @@ A dropbox receives files from anyone with its upload link, and only its owner ca
 
 Uploads last as long as their dropbox and have no download limit. The owner can delete one upload (`DELETE /api/dropboxes/{id}/uploads/{upload}`) or the dropbox with everything in it (`DELETE /api/dropboxes/{id}`), and each sender keeps a delete link for their own upload. Expired dropboxes are deleted with their uploads about six hours after they expire.
 
-When the owner gave an email address, finishing an upload sends a note at most once an hour, without links or details. The server keeps the address until the dropbox is deleted.
+When the owner gave an email address, finishing an upload sends a note at most once an hour, without links or details, once the address is confirmed (see [Notifications](#notifications)). The server keeps the address until the dropbox is deleted.
 
 The owner's link is `/d/{id}/files#{secret}`, and the upload link is `/d/{id}#{address}`.
+
+## Notifications
+
+A sender can give an email address with a share (`email` in `POST /api/shares`), to hear when it's downloaded: starting a download sends a note at most once an hour per share, without links, who downloaded it or from where, in the language the share was sent in. Dropbox owners hear of arrivals the same way.
+
+Nothing goes to an address until it's confirmed. A signed-in sender's own address already is, because signing in proved it. Any other address gets an email whose link names the share or dropbox, is signed with the app key, and lapses when it expires. The link opens a page with a button, because mail scanners open links. Each address gets at most five confirmation emails an hour, whoever asks, and the response to the request that sent one says so (`email_pending`). Uploads to a dropbox can't ask for emails: what arrives is the owner's.
+
+With `ZEROSHARE_NOTIFICATIONS_REQUIRE_ACCOUNT`, only accounts and the upload token may ask for emails, for shares and dropboxes alike.
 
 ## IDs
 
@@ -120,7 +128,7 @@ Admins can hold a share: it can't be downloaded, and isn't deleted when it expir
 
 ## What the server can learn
 
-The server and bucket see each share's total size, which account sent it if there was one, its timing and limits, how often it's downloaded, the size of its manifest, and clients' IP addresses. The server keeps the address each share was uploaded from, which admins see, until the share is deleted. For a dropbox, they also see which uploads it received, and its owner's email address if they gave one. Senders may give a share, and owners a dropbox, a title. It isn't encrypted: the server stores it, and shows it to anyone with the link, and to the account that made it. The clients say so where the title is entered.
+The server and bucket see each share's total size, which account sent it if there was one, its timing and limits, how often it's downloaded, the size of its manifest, and clients' IP addresses. The server keeps the address each share was uploaded from, which admins see, until the share is deleted. For a dropbox, they also see which uploads it received, and its owner's email address if they gave one. For a share, they see the sender's email address if they asked to hear of downloads. Senders may give a share, and owners a dropbox, a title. It isn't encrypted: the server stores it, and shows it to anyone with the link, and to the account that made it. The clients say so where the title is entered.
 
 They can't see file contents, names, or individual sizes, or the link's secret or passphrase, unless someone reports the share with its full link, which the server keeps until the report is resolved. Someone who takes over the server or bucket can delete or withhold shares, but can't alter one without the client noticing. This assumes a client that they don't control; see the limits below for the web client.
 
@@ -131,5 +139,4 @@ They can't see file contents, names, or individual sizes, or the link's secret o
 - Deleting or expiring a share doesn't reach copies that were already downloaded, or the bucket's own backups or versions.
 - The web client is code that the server sends on every visit. Someone who takes over the server can change it to leak keys. The command doesn't have this weakness, so use it when the server isn't trusted.
 - Unless the operator requires accounts, the sender isn't authenticated, and anyone can make a link. Anyone with a dropbox's upload link can always send to it.
-- A dropbox's email address isn't verified, so someone could enter another person's. They get at most one note an hour per dropbox.
 - The cryptography uses standard constructions, but hasn't been independently audited.

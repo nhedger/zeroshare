@@ -617,7 +617,7 @@ async fn clearing_history_keeps_the_files(app: Application) -> laravel::Result<(
 }
 
 #[laravel::test(app = accounts_app)]
-async fn history_is_for_accounts_where_only_accounts_send(app: Application) -> laravel::Result<()> {
+async fn history_is_for_accounts(app: Application) -> laravel::Result<()> {
     let user = verified_user("taylor@example.com").await;
 
     app.get("/history").await.assert_redirect_to("/login");

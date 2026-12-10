@@ -2,7 +2,7 @@
 
 use app::models::{Share, share_id};
 use app::services::ObjectStore;
-use app::shares;
+use app::{shares, stats};
 use laravel::model::update;
 use laravel::testing::prelude::*;
 use zeroshare_protocol::{CreatedShare, Download, SignedPart, Token};
@@ -110,6 +110,37 @@ async fn a_finished_upload_can_be_downloaded(app: Application) {
     let download: Download = serde_json::from_value(download).unwrap();
     let content = reqwest::get(download.url).await.unwrap().bytes().await.unwrap();
     assert_eq!(content, CONTENT);
+}
+
+#[laravel::test]
+async fn sends_and_downloads_are_counted_and_the_counts_outlive_the_share(app: Application) {
+    let upload = Upload::finished(&app, None).await;
+    // A retried completion of a finished upload changes nothing.
+    app.post(upload.path("/completion"))
+        .token(upload.owner.expose())
+        .json(json!({ "parts": [{ "number": 1, "etag": "\"retried\"" }] }))
+        .await
+        .assert_no_content();
+    for _ in 0..2 {
+        app.post(upload.path("/downloads"))
+            .token(upload.access.expose())
+            .await
+            .assert_ok();
+    }
+    let share = Share::find_or_fail(share_id::decode(&upload.id).unwrap())
+        .await
+        .unwrap();
+    let store = app.resolve::<ObjectStore>().await;
+    shares::purge(share, &store).await.unwrap();
+
+    let today = stats::day_of(&laravel::now());
+    let days = stats::days(today, today).await.unwrap();
+    assert_eq!((days[0].shares, days[0].bytes), (1, CONTENT.len() as i64));
+    assert_eq!((days[0].by_accounts, days[0].to_dropboxes), (0, 0));
+    assert_eq!(
+        (days[0].downloads, days[0].downloaded_bytes),
+        (2, 2 * CONTENT.len() as i64)
+    );
 }
 
 #[laravel::test]

@@ -37,6 +37,22 @@ pub const TEXT: Text = Text {
     files_expiry: "The dropbox and everything in it are deleted on {date}.",
     files_frequency: "You get at most one email an hour per dropbox. If you didn't create a dropbox, you can ignore this email.",
 
+    confirm_subject: "Confirm your email address for {site}",
+    confirm_share_intro: "Someone asked {site} to email this address when their files are downloaded. Confirm that it's yours to get these emails: nothing is sent to it until you do.",
+    confirm_dropbox_intro: "Someone asked {site} to email this address when files arrive in their dropbox. Confirm that it's yours to get these emails: nothing is sent to it until you do.",
+    confirm_button: "Confirm my address",
+    confirm_ignore: "If you didn't ask for this, ignore this email: you won't hear about it again.",
+    downloaded_subject: "Your files on {site} were downloaded",
+    downloaded_intro: "Someone downloaded the files you shared on {site}, on {date}.",
+    downloaded_intro_titled: "Someone downloaded “{title}”, which you shared on {site}, on {date}.",
+    downloaded_last: "That was the last download it allowed, so nobody else can download it.",
+    downloaded_left: "Downloads left: {count}. The share expires on {date}.",
+    downloaded_until: "It can be downloaded until {date}.",
+    downloaded_frequency: "You get at most one email an hour per share. If you didn't send these files, you can ignore this email.",
+    email_confirmed_share: "Your address is confirmed. We'll email you when your files are downloaded.",
+    email_confirmed_dropbox: "Your address is confirmed. We'll email you when files arrive in your dropbox.",
+    confirmation_expired: "That confirmation link has expired, or what it was for is gone.",
+
     suspended_subject: "Your {site} account is suspended",
     suspended_intro: "An administrator of {site} suspended your account {email}. You can no longer sign in, send files or create dropboxes with it, and its command-line tokens stop working.",
     suspended_kept: "What you already sent stays available until it expires.",
@@ -52,6 +68,10 @@ pub const TEXT: Text = Text {
     share_held: "Share held: nobody can download it, and it won’t be deleted.",
     share_released: "Share released.",
     admin_share_deleted: "Share deleted.",
+    shares_held: "{count} shares held: nobody can download them, and they won’t be deleted.",
+    shares_released: "{count} shares released.",
+    admin_shares_deleted: "{count} shares deleted.",
+    shares_gone: "Those shares are already gone.",
 
     months: [
         "January",

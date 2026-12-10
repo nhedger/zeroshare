@@ -3,7 +3,8 @@ use laravel::http::middleware::TokenMismatch;
 use laravel::prelude::*;
 use laravel::{Application, inertia, model};
 
-use crate::config::{Accounts, Brand, GITLAB, INFOMANIAK, OIDC_IDS, Proxies, oidc_providers};
+use crate::config::{Accounts, Brand, GITLAB, INFOMANIAK, Legal, OIDC_IDS, Proxies, oidc_providers};
+use crate::content::LegalDocuments;
 use crate::http::middleware::{HandleInertiaRequests, content_security_policy, set_locale};
 use crate::http::toast;
 use crate::locale;
@@ -19,6 +20,7 @@ pub fn configure() -> ApplicationBuilder {
         .with_migrations(migrations())
         .with_services(|app| {
             app.singleton(async |app| ObjectStore::from_config(app.config().section()).await);
+            app.singleton(async |app| LegalDocuments::load(app.config().section::<Legal>()).await);
             for id in OIDC_IDS {
                 app.social().extend(id, move |config| {
                     let provider = oidc_providers(config).into_iter().find(|provider| provider.id == id);
@@ -63,6 +65,12 @@ pub fn configure() -> ApplicationBuilder {
                     Redirect::back().status(303)
                 })
             });
+        })
+        .booted(async |app| {
+            // An operator's legal documents are read once, and a missing one stops the server.
+            app.resolve::<LegalDocuments>().await?;
+
+            Ok(())
         })
         .with_routing(|routing, _| {
             routing.web(routes::web::routes).api(routes::api::routes).health("/up");

@@ -16,6 +16,11 @@ pub struct Accounts {
     #[env("ZEROSHARE_REQUIRE_ACCOUNT", default = false)]
     pub required: bool,
 
+    /// Whether only accounts (and the upload token) may ask for emails about their shares and
+    /// dropboxes. Otherwise guests may too, once they confirm their address.
+    #[env("ZEROSHARE_NOTIFICATIONS_REQUIRE_ACCOUNT", default = false)]
+    pub notifications_need_account: bool,
+
     /// Where people can write to the operator, which emails about suspended or deleted accounts give.
     #[env("ZEROSHARE_CONTACT_EMAIL")]
     pub contact_email: Option<String>,
@@ -80,12 +85,6 @@ pub const GITLAB: &str = "gitlab";
 pub const INFOMANIAK: &str = "infomaniak";
 
 impl Accounts {
-    /// Whether only signed-in people can send, because no upload token lets guests in either. Their
-    /// history is then only for signed-in people too.
-    pub fn locks_out_guests(&self, config: &Config) -> bool {
-        self.required && config.section::<super::Shares>().upload_token.is_none()
-    }
-
     /// Whether anyone can have an account, because at least one way to sign in is set up.
     pub fn enabled(&self, config: &Config) -> bool {
         self.email_links || !self.providers(config).is_empty()
@@ -175,6 +174,7 @@ mod tests {
     fn allowing(list: &str) -> Accounts {
         Accounts {
             required: false,
+            notifications_need_account: false,
             contact_email: None,
             email_links: true,
             google: false,

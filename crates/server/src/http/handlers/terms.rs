@@ -1,16 +1,17 @@
 use laravel::inertia::{self, Page, props};
+use laravel::prelude::*;
 
-use crate::content::{self, Document};
+use crate::content::{Document, LegalDocuments};
 
-pub async fn show() -> Page {
-    let (lang, html) = content::localized(Document::Terms);
+pub async fn show(documents: Inject<LegalDocuments>) -> Page {
+    let document = documents.localized(Document::Terms);
 
     inertia::render(
         "Legal",
         props! {
             page => "terms",
-            lang,
-            html,
+            lang => document.lang,
+            html => document.html,
         },
     )
 }

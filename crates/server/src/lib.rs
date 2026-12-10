@@ -10,11 +10,13 @@ pub mod http;
 pub mod locale;
 pub mod mail;
 pub mod models;
+pub mod notifications;
 mod oidc;
 pub mod routes;
 pub mod services;
 pub mod shares;
 pub mod sign_in;
+pub mod stats;
 pub mod testing;
 pub mod titles;
 

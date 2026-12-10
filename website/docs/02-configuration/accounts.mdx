@@ -11,6 +11,7 @@ By default, anyone who can reach the server can send files and create dropboxes.
 | `ZEROSHARE_REQUIRE_ACCOUNT` | `false` | Whether sending and creating dropboxes needs an account or the upload token. |
 | `ZEROSHARE_EMAIL_LINKS` | `false` | Whether people may sign in with a link or code sent to their email address. The first sign-in creates the account. Needs [mail](/configuration/storage-and-limits#mail). |
 | `ZEROSHARE_ALLOWED_EMAILS` | anyone | The addresses and domains that may have an account, separated by commas. |
+| `ZEROSHARE_NOTIFICATIONS_REQUIRE_ACCOUNT` | `false` | Whether only accounts (and the upload token) may ask for emails when their share is downloaded or files arrive in their dropbox. Otherwise guests may too, once they confirm their address. |
 | `ZEROSHARE_CONTACT_EMAIL` | none | Where people can write to you. The emails sent when an admin suspends or deletes an account give it. |
 | `ZEROSHARE_TRUSTED_PROXIES` | Laravel Cloud's | The reverse proxies in front of the server, separated by commas, such as `10.0.0.0/8, 192.168.1.10`, or `*` for whichever one calls it. Their `X-Forwarded-For` gives the sender's IP address that each share keeps. |
 

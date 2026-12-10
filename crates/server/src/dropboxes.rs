@@ -46,12 +46,12 @@ pub async fn prune() -> laravel::Result<()> {
     Ok(())
 }
 
-/// Emails the owner that files arrived, unless they have no address or were told recently.
+/// Emails the owner that files arrived, unless they have no confirmed address or were told recently.
 pub async fn notify(dropbox_id: u64) -> laravel::Result<()> {
     let Some(dropbox) = Dropbox::find(dropbox_id).await? else {
         return Ok(());
     };
-    let Some(email) = dropbox.email.clone() else {
+    let Some(email) = dropbox.notification_email().map(str::to_owned) else {
         return Ok(());
     };
 

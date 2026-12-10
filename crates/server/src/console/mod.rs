@@ -3,7 +3,7 @@ mod allow_web_uploads;
 
 use laravel::schedule::{self, Schedule};
 
-use crate::{cli_logins, dropboxes, shares, sign_in};
+use crate::{cli_logins, dropboxes, shares, sign_in, stats};
 
 #[schedule::tasks]
 fn schedule(schedule: &mut Schedule) {
@@ -29,6 +29,13 @@ fn schedule(schedule: &mut Schedule) {
     schedule
         .call(cli_logins::prune)
         .name("prune-cli-logins")
+        .hourly()
+        .without_overlapping();
+
+    // The admin overview's storage chart keeps the last count of each day.
+    schedule
+        .call(stats::count_storage)
+        .name("count-storage")
         .hourly()
         .without_overlapping();
 }

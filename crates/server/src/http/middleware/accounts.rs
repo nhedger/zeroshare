@@ -1,4 +1,4 @@
-use laravel::auth::{Auth, Authenticate};
+use laravel::auth::Auth;
 use laravel::http::{Next, middleware};
 use laravel::prelude::*;
 
@@ -20,17 +20,6 @@ pub async fn accounts_enabled(request: Request, next: Next) -> laravel::Result<R
 #[middleware]
 pub async fn email_links_enabled(request: Request, next: Next) -> laravel::Result<Response> {
     laravel::abort_if(!laravel::config().section::<Accounts>().email_links, 404)?;
-
-    Ok(next.run(request).await)
-}
-
-/// Sends guests to sign in where only signed-in people can send, and lets everyone through elsewhere.
-#[middleware]
-pub async fn signed_in_if_required(request: Request, next: Next) -> laravel::Result<Response> {
-    let config = laravel::config();
-    if config.section::<Accounts>().locks_out_guests(&config) {
-        return Authenticate.handle(request, next).await;
-    }
 
     Ok(next.run(request).await)
 }

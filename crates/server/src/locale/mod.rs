@@ -195,6 +195,30 @@ pub struct Text {
     pub files_frequency: &'static str,
 
     /// `{site}`
+    pub confirm_subject: &'static str,
+    /// `{site}`
+    pub confirm_share_intro: &'static str,
+    /// `{site}`
+    pub confirm_dropbox_intro: &'static str,
+    pub confirm_button: &'static str,
+    pub confirm_ignore: &'static str,
+    /// `{site}`
+    pub downloaded_subject: &'static str,
+    /// `{site}` and `{date}`
+    pub downloaded_intro: &'static str,
+    /// `{title}`, `{site}` and `{date}`
+    pub downloaded_intro_titled: &'static str,
+    pub downloaded_last: &'static str,
+    /// `{count}`, more than none, and `{date}`
+    pub downloaded_left: &'static str,
+    /// `{date}`
+    pub downloaded_until: &'static str,
+    pub downloaded_frequency: &'static str,
+    pub email_confirmed_share: &'static str,
+    pub email_confirmed_dropbox: &'static str,
+    pub confirmation_expired: &'static str,
+
+    /// `{site}`
     pub suspended_subject: &'static str,
     /// `{site}` and `{email}`
     pub suspended_intro: &'static str,
@@ -214,6 +238,14 @@ pub struct Text {
     pub share_held: &'static str,
     pub share_released: &'static str,
     pub admin_share_deleted: &'static str,
+    /// `{count}`, always more than one
+    pub shares_held: &'static str,
+    /// `{count}`, always more than one
+    pub shares_released: &'static str,
+    /// `{count}`, always more than one
+    pub admin_shares_deleted: &'static str,
+    /// When every share in a batch was deleted meanwhile, such as in another tab.
+    pub shares_gone: &'static str,
 
     pub months: [&'static str; 12],
     /// `{day}`, `{month}`, `{year}` and `{time}`, in UTC.

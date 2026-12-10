@@ -77,36 +77,137 @@ async fn admins_see_how_the_server_is_used(app: Application) {
     let token = api_token(&someone).await;
     app.post("/api/shares")
         .token(token.expose())
+        .with_ip([203, 0, 113, 7])
         .json(new_share())
         .await
         .assert_created();
-    create!(Share {
-        status: ShareStatus::Ready,
-        manifest: "c2VhbGVk",
-        size: 5_000_000_000,
-        object_key: "shares/sent",
-        upload_id: "finished",
-        access_hash: Token::generate().unwrap().hash().to_string(),
-        owner_hash: Token::generate().unwrap().hash().to_string(),
-        user_id: someone.id,
-        expires_at: laravel::now().plus(1.hours()),
+    let mut available = ready_share(Some(&someone), 1).await;
+    update!(available {
+        size: 5_000_000_000_i64,
+        sender_ip: Some("203.0.113.7".to_owned())
     })
     .await
     .unwrap();
+    let mut held = ready_share(None, 2).await;
+    update!(held {
+        held_at: Some(laravel::now().timestamp())
+    })
+    .await
+    .unwrap();
+    let mut expired = ready_share(None, 3).await;
+    update!(expired {
+        expires_at: laravel::now().minus(1.minutes()).timestamp()
+    })
+    .await
+    .unwrap();
+    app::stats::count_sent(1_000, true, false).await.unwrap();
+    app::stats::count_sent(2_000, false, true).await.unwrap();
+    app::stats::count_download(5_000_000_000).await.unwrap();
+    app::stats::count_download(1_000).await.unwrap();
 
+    let today = app::stats::day_of(&laravel::now()).to_string();
     app.get("/admin")
         .acting_as(&admin)
         .await
         .assert_ok()
         .assert_inertia()
         .component("admin/Overview")
-        .equals("accounts.total", 2)
-        .equals("accounts.tokens", 1)
-        .equals("storage.uploading", 1)
-        .equals("storage.liveShares", 1)
-        .equals("storage.liveBytes", 5_000_000_000_i64)
-        .equals("storage.storedBytes", 5_000_000_064_i64)
-        .equals("activity.bytesThisWeek", 5_000_000_000_i64);
+        .equals("attention.openReports", 0)
+        .equals("attention.heldShares", 1)
+        .equals("headline.availableShares", 1)
+        .equals("headline.availableBytes", 5_000_000_000_i64)
+        .equals("headline.storedBytes", 5_000_002_064_i64)
+        .equals("headline.sentThisWeek", 2)
+        .equals("headline.bytesThisWeek", 3_000)
+        // A week before counting started can't be compared with.
+        .equals("headline.sentLastWeek", serde_json::Value::Null)
+        .equals("headline.accounts", 2)
+        .equals("headline.newAccountsThisWeek", 2)
+        .has_count("days", 30)
+        // Today's storage is the live total rather than the last hourly count.
+        .equals("days.29.storedBytes", 5_000_002_064_i64)
+        .equals("days.28.storedBytes", serde_json::Value::Null)
+        .equals("capacity.downloadsThisWeek", 2)
+        .equals("capacity.downloadedThisWeek", 5_000_001_000_i64)
+        .equals("capacity.downloadedLastWeek", serde_json::Value::Null)
+        .has_count("capacity.sizes", 5)
+        .equals("capacity.sizes.0.to", 10_000_000)
+        .equals("capacity.sizes.0.shares", 2)
+        .equals("capacity.sizes.3.shares", 1)
+        .equals("capacity.sizes.3.bytes", 5_000_000_000_i64)
+        .equals("capacity.sizes.4.to", serde_json::Value::Null)
+        .equals("capacity.largest", 5_000_000_000_i64)
+        .equals("capacity.limit", 50_000_000_000_i64)
+        .equals("days.29.day", today.as_str())
+        .equals("days.29.shares", 2)
+        .equals("days.0.shares", 0)
+        .equals("countingSince", today.as_str())
+        .equals("storage.available.shares", 1)
+        .equals("storage.held.shares", 1)
+        .equals("storage.expired.shares", 1)
+        .equals("storage.uploading.shares", 1)
+        .equals("storage.uploading.bytes", 64)
+        .equals("topSenders.accounts.0.email", "someone@example.com")
+        .equals("topSenders.accounts.0.shares", 2)
+        .equals("topSenders.addresses.0.ip", "203.0.113.7")
+        .equals("topSenders.addresses.0.shares", 2)
+        .equals("others.byAccountsThisWeek", 1)
+        .equals("others.toDropboxesThisWeek", 1);
+}
+
+#[laravel::test(app = admin_app)]
+async fn the_hourly_storage_count_keeps_the_last_of_each_day(_app: Application) {
+    ready_share(None, 1).await;
+    app::stats::count_storage().await.unwrap();
+    ready_share(None, 2).await;
+    app::stats::count_storage().await.unwrap();
+
+    let today = app::stats::day_of(&laravel::now());
+    let days = app::stats::days(today, today).await.unwrap();
+    assert_eq!(days[0].stored_bytes, Some(2_000));
+}
+
+#[laravel::test(app = admin_app)]
+async fn the_overview_links_to_held_shares(app: Application) {
+    let admin = account("admin@example.com", true).await;
+    ready_share(None, 1).await;
+    let mut held = ready_share(None, 2).await;
+    update!(held {
+        held_at: Some(laravel::now().timestamp())
+    })
+    .await
+    .unwrap();
+
+    app.get("/admin/shares?held=true")
+        .acting_as(&admin)
+        .await
+        .assert_inertia()
+        .equals("held", true)
+        .equals("shares.total", 1)
+        .equals("shares.data.0.status", "held");
+}
+
+#[laravel::test(app = admin_app)]
+async fn every_admin_page_shows_what_waits_and_no_other_page_does(app: Application) {
+    let admin = account("admin@example.com", true).await;
+    let mut held = ready_share(None, 1).await;
+    update!(held {
+        held_at: Some(laravel::now().timestamp())
+    })
+    .await
+    .unwrap();
+
+    app.get("/fr/admin/accounts")
+        .acting_as(&admin)
+        .await
+        .assert_inertia()
+        .equals("attention.openReports", 0)
+        .equals("attention.heldShares", 1);
+    app.get("/account")
+        .acting_as(&admin)
+        .await
+        .assert_inertia()
+        .equals("attention", serde_json::Value::Null);
 }
 
 #[laravel::test(app = admin_app)]
@@ -309,6 +410,116 @@ async fn admins_find_shares_by_title_sender_address_or_id(app: Application) {
         .satisfies("shares.next_page_url", |url: String| {
             url.ends_with("/admin/shares?search=batch&page=2")
         });
+}
+
+#[laravel::test(app = admin_app)]
+async fn admins_list_the_shares_from_one_address_exactly(app: Application) {
+    let admin = account("admin@example.com", true).await;
+    for (minutes_ago, ip) in [(1, "198.51.100.23"), (2, "198.51.100.230"), (3, "198.51.100.23")] {
+        let mut share = ready_share(None, minutes_ago).await;
+        update!(share {
+            sender_ip: Some(ip.to_owned())
+        })
+        .await
+        .unwrap();
+    }
+    ready_share(None, 4).await;
+
+    app.get("/admin/shares?ip=198.51.100.23")
+        .acting_as(&admin)
+        .await
+        .assert_inertia()
+        .equals("ip", "198.51.100.23")
+        .equals("shares.total", 2)
+        .satisfies("shares.data", |shares: Vec<serde_json::Value>| {
+            shares.iter().all(|share| share["senderIp"] == "198.51.100.23")
+        });
+    app.get("/admin/shares?ip=198.51.100.23&search=nothing+like+it")
+        .acting_as(&admin)
+        .await
+        .assert_inertia()
+        .equals("shares.total", 0);
+    app.get("/admin/shares?ip=+")
+        .acting_as(&admin)
+        .await
+        .assert_inertia()
+        .equals("ip", serde_json::Value::Null)
+        .equals("shares.total", 4);
+}
+
+/// Runs a batch action as `admin`, and checks the toast it leaves on the next page.
+async fn batch(app: &Application, admin: &User, action: &str, shares: &[&Share], toast: &str) {
+    let mut ids: Vec<String> = shares.iter().map(|share| share_id::encode(share.id).unwrap()).collect();
+    // A share deleted in another tab meanwhile is skipped.
+    ids.push(share_id::encode(999_999).unwrap());
+    let done = app
+        .post("/admin/shares/batch")
+        .acting_as(admin)
+        .from("/admin/shares")
+        .json(json!({ "action": action, "ids": ids }))
+        .await;
+    done.assert_redirect_to("/admin/shares");
+
+    app.get("/admin/shares")
+        .acting_as(admin)
+        .with_cookies_from(&done)
+        .await
+        .assert_inertia()
+        .flash("flux:toast", json!({ "text": toast, "variant": "success" }));
+}
+
+#[laravel::test(app = admin_app)]
+async fn admins_hold_release_and_delete_several_shares_at_once(app: Application) {
+    let admin = account("admin@example.com", true).await;
+    let (first, second, third) = (
+        ready_share(None, 1).await,
+        ready_share(None, 2).await,
+        ready_share(None, 3).await,
+    );
+    let held = |share: &Share| {
+        let id = share.id;
+        async move { Share::find_or_fail(id).await.unwrap().held_at.is_some() }
+    };
+
+    let toast = "2 shares held: nobody can download them, and they won’t be deleted.";
+    batch(&app, &admin, "hold", &[&first, &second], toast).await;
+    assert!(held(&first).await && held(&second).await && !held(&third).await);
+
+    batch(&app, &admin, "release", &[&first], "Share released.").await;
+    assert!(!held(&first).await && held(&second).await);
+
+    batch(&app, &admin, "delete", &[&second, &third], "2 shares deleted.").await;
+    // Deleted meanwhile, such as in another tab.
+    batch(&app, &admin, "delete", &[&second], "Those shares are already gone.").await;
+    app.assert_database_missing("shares", json!({ "id": second.id })).await;
+    app.assert_database_missing("shares", json!({ "id": third.id })).await;
+    app.assert_database_has("shares", json!({ "id": first.id })).await;
+}
+
+#[laravel::test(app = admin_app)]
+async fn batches_need_an_action_some_shares_and_an_admin(app: Application) {
+    let admin = account("admin@example.com", true).await;
+    let someone = account("someone@example.com", false).await;
+    let share = ready_share(None, 1).await;
+    let id = share_id::encode(share.id).unwrap();
+
+    for body in [
+        json!({ "action": "publish", "ids": [id] }),
+        json!({ "action": "delete", "ids": [] }),
+        json!({ "action": "delete", "ids": vec![id.clone(); 101] }),
+    ] {
+        app.post("/admin/shares/batch")
+            .acting_as(&admin)
+            .json(body)
+            .await
+            .assert_unprocessable();
+    }
+    app.post("/admin/shares/batch")
+        .acting_as(&someone)
+        .json(json!({ "action": "delete", "ids": [id] }))
+        .await
+        .assert_not_found();
+    app.assert_database_has("shares", json!({ "id": share.id })).await;
 }
 
 fn urlencoding(text: &str) -> String {

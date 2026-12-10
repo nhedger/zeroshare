@@ -37,6 +37,22 @@ pub const TEXT: Text = Text {
     files_expiry: "La casella di raccolta e tutto il suo contenuto verranno eliminati il {date}.",
     files_frequency: "Ricevi al massimo un’email all’ora per casella di raccolta. Se non hai creato una casella di raccolta, puoi ignorare questa email.",
 
+    confirm_subject: "Conferma il tuo indirizzo email per {site}",
+    confirm_share_intro: "Qualcuno ha chiesto a {site} di scrivere a questo indirizzo quando i suoi file vengono scaricati. Conferma che è tuo per ricevere queste email: fino ad allora non gli viene inviato nulla.",
+    confirm_dropbox_intro: "Qualcuno ha chiesto a {site} di scrivere a questo indirizzo quando arrivano file nella sua casella di raccolta. Conferma che è tuo per ricevere queste email: fino ad allora non gli viene inviato nulla.",
+    confirm_button: "Conferma il mio indirizzo",
+    confirm_ignore: "Se non l’hai chiesto tu, ignora questa email: non ne sentirai più parlare.",
+    downloaded_subject: "I tuoi file su {site} sono stati scaricati",
+    downloaded_intro: "Qualcuno ha scaricato i file che hai condiviso su {site}, il {date}.",
+    downloaded_intro_titled: "Qualcuno ha scaricato «{title}», che hai condiviso su {site}, il {date}.",
+    downloaded_last: "Era l’ultimo download consentito: nessun altro può scaricarlo.",
+    downloaded_left: "Download rimanenti: {count}. La condivisione scade il {date}.",
+    downloaded_until: "Si può scaricare fino al {date}.",
+    downloaded_frequency: "Ricevi al massimo un’email all’ora per condivisione. Se non hai inviato questi file, puoi ignorare questa email.",
+    email_confirmed_share: "Il tuo indirizzo è confermato. Ti scriveremo quando i tuoi file verranno scaricati.",
+    email_confirmed_dropbox: "Il tuo indirizzo è confermato. Ti scriveremo quando arriveranno file nella tua casella di raccolta.",
+    confirmation_expired: "Questo link di conferma è scaduto, oppure ciò a cui si riferiva non esiste più.",
+
     suspended_subject: "Il tuo account {site} è sospeso",
     suspended_intro: "Un amministratore di {site} ha sospeso il tuo account {email}. Non puoi più accedere, inviare file né creare dropbox, e i suoi token per la riga di comando smettono di funzionare.",
     suspended_kept: "Ciò che hai già inviato resta disponibile fino alla scadenza.",
@@ -52,6 +68,10 @@ pub const TEXT: Text = Text {
     share_held: "Condivisione trattenuta: nessuno può scaricarla e non verrà eliminata.",
     share_released: "Condivisione rilasciata.",
     admin_share_deleted: "Condivisione eliminata.",
+    shares_held: "{count} condivisioni trattenute: nessuno può scaricarle e non verranno eliminate.",
+    shares_released: "{count} condivisioni rilasciate.",
+    admin_shares_deleted: "{count} condivisioni eliminate.",
+    shares_gone: "Queste condivisioni non esistono più.",
 
     months: [
         "gennaio",

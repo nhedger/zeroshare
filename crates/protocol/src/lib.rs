@@ -45,6 +45,13 @@ pub struct CreateShare {
     /// A title for the people with the link. It isn't encrypted: the server stores it as it is.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
+    /// Where to email the sender when the share is downloaded, at most once an hour. Unless it's
+    /// the sending account's own, it must first be confirmed with the link the server sends it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub email: Option<String>,
+    /// The language for those emails, such as `fr`. Others fall back to English.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub locale: Option<String>,
 }
 
 /// The response to `POST /api/shares`.
@@ -56,6 +63,9 @@ pub struct CreatedShare {
     pub part_size: u64,
     /// When the share expires, in RFC 3339 format.
     pub expires_at: String,
+    /// Whether the server emailed a link to confirm the address first, before any other email.
+    #[serde(default)]
+    pub email_pending: bool,
 }
 
 /// The body of `POST /api/shares/{id}/parts`.
@@ -124,7 +134,8 @@ pub struct CreateDropbox {
     pub owner_hash: TokenHash,
     /// Seconds until the dropbox and everything in it expire.
     pub expires_in: u64,
-    /// Where to send a note when something arrives.
+    /// Where to send a note when something arrives. Unless it's the account's own, it must first be
+    /// confirmed with the link the server sends it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub email: Option<String>,
     /// A title for the people with the link. It isn't encrypted: the server stores it as it is.
@@ -139,6 +150,9 @@ pub struct CreatedDropbox {
     pub id: String,
     /// When the dropbox expires, in RFC 3339 format.
     pub expires_at: String,
+    /// Whether the server emailed a link to confirm the address first, before any other email.
+    #[serde(default)]
+    pub email_pending: bool,
 }
 
 /// The response to `GET /api/dropboxes/{id}`, for senders.

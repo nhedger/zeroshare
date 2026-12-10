@@ -31,7 +31,7 @@ fn main() -> Result<()> {
         "could not build zeroshare-wasm; is the {TARGET} target installed?"
     );
 
-    let output = root.join("crates/server/resources/js/wasm");
+    let output = root.join("crates/server/frontend/wasm");
     fs::create_dir_all(&output)?;
     Bindgen::new()
         .input_path(target.join(TARGET).join("wasm/zeroshare_wasm.wasm"))

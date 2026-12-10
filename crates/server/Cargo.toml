@@ -28,7 +28,7 @@ serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
 sqids = "0.4"
-tokio = { workspace = true, features = ["macros"] }
+tokio = { workspace = true, features = ["fs", "macros"] }
 tracing = "0.1"
 url = "2"
 zeroshare-protocol.workspace = true

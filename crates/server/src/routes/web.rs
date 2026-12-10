@@ -2,18 +2,14 @@ use laravel::auth::{Auth, Authenticate, RedirectIfAuthenticated};
 use laravel::http::middleware::Throttle;
 use laravel::prelude::*;
 
-use crate::http::handlers::admin_accounts::Search;
-use crate::http::handlers::admin_shares::Search as ShareSearch;
-use crate::http::handlers::cli_approvals::Waiting;
+use crate::content::LegalDocuments;
+use crate::http::handlers::auth::cli_approvals::{self, Waiting};
+use crate::http::handlers::auth::{sessions, sign_in_codes, sign_in_links, social_logins};
 use crate::http::handlers::{
-    account, account_dropboxes, account_history, account_shares, admin_accounts, admin_overview,
-    admin_report_resolutions, admin_reports, admin_share_holds, admin_shares, admin_suspensions, api_tokens,
-    cli_approvals, dropbox_pages, history, install_script, locale, privacy, report_pages, sessions, share_pages,
-    sign_in_codes, sign_in_links, social_logins, terms,
+    account, admin, dropbox_pages, email_confirmations, history, install_script, locale, privacy, report_pages,
+    share_pages, terms,
 };
-use crate::http::middleware::{
-    accounts_enabled, admins_only, email_links_enabled, localized, not_suspended, signed_in_if_required,
-};
+use crate::http::middleware::{accounts_enabled, admins_only, email_links_enabled, localized, not_suspended};
 use crate::locale::Locale;
 use crate::models::User;
 
@@ -28,6 +24,12 @@ pub fn routes(route: &mut Router) {
     route.get("/s/{id}", share_pages::show);
     route.get("/d/{id}", dropbox_pages::show);
     route.get("/d/{id}/files", dropbox_pages::files);
+
+    // Links in emails, which sign the share or dropbox they confirm an address for.
+    route.get("/notifications/{kind}/{id}", email_confirmations::show);
+    route
+        .post("/notifications/{kind}/{id}", email_confirmations::store)
+        .middleware(Throttle::per_minute(10).bucket("email-confirmation"));
 
     route.put("/locale", locale::update);
     route.get("/install", install_script::show);
@@ -58,9 +60,9 @@ macro_rules! page {
 fn pages<const ADDRESS: u8>(route: &mut Router) {
     page!(route, "/", share_pages::create, |auth: Auth<User>, session: Session|);
     page!(route, "/dropbox", dropbox_pages::create, |auth: Auth<User>, session: Session|);
-    page!(route, "/history", history::show, |auth: Auth<User>|).middleware(signed_in_if_required);
-    page!(route, "/privacy", privacy::show, | |);
-    page!(route, "/terms", terms::show, | |);
+    page!(route, "/history", history::show, |user: Authenticated<User>|).middleware((Authenticate, not_suspended));
+    page!(route, "/privacy", privacy::show, |documents: Inject<LegalDocuments>|);
+    page!(route, "/terms", terms::show, |documents: Inject<LegalDocuments>|);
     page!(route, "/abuse", report_pages::create, | |);
 
     route.middleware(accounts_enabled).group(|route| {
@@ -71,14 +73,14 @@ fn pages<const ADDRESS: u8>(route: &mut Router) {
             });
         });
         route.middleware((Authenticate, not_suspended)).group(|route| {
-            page!(route, "/account", account::show, |user: Authenticated<User>|);
+            page!(route, "/account", account::settings::show, |user: Authenticated<User>|);
             page!(route, "/cli/login", cli_approvals::create, |waiting: Query<Waiting>|);
             route.middleware(admins_only).group(|route| {
-                page!(route, "/admin", admin_overview::show, | |);
-                page!(route, "/admin/accounts", admin_accounts::index, |search: Query<Search>|);
-                page!(route, "/admin/accounts/{id}", admin_accounts::show, |id: Params<u64>|);
-                page!(route, "/admin/shares", admin_shares::index, |search: Query<ShareSearch>|);
-                page!(route, "/admin/reports", admin_reports::index, | |);
+                page!(route, "/admin", admin::overview::show, | |);
+                page!(route, "/admin/accounts", admin::accounts::index, |search: Query<admin::accounts::Search>|);
+                page!(route, "/admin/accounts/{id}", admin::accounts::show, |id: Params<u64>|);
+                page!(route, "/admin/shares", admin::shares::index, |search: Query<admin::shares::Search>|);
+                page!(route, "/admin/reports", admin::reports::index, | |);
             });
         });
     });
@@ -109,26 +111,27 @@ fn accounts(route: &mut Router) {
 
     route.middleware((Authenticate, not_suspended)).group(|route| {
         route.post("/logout", sessions::destroy);
-        route.put("/account", account::update);
-        route.delete("/account", account::destroy);
-        route.post("/account/tokens", api_tokens::store);
-        route.delete("/account/tokens/{id}", api_tokens::destroy);
+        route.put("/account", account::settings::update);
+        route.delete("/account", account::settings::destroy);
+        route.post("/account/tokens", account::api_tokens::store);
+        route.delete("/account/tokens/{id}", account::api_tokens::destroy);
         route
             .post("/cli/login", cli_approvals::store)
             .middleware(Throttle::per_minute(10).bucket("cli-approval"));
-        route.delete("/account/history", account_history::destroy);
-        route.delete("/account/shares/{id}", account_shares::destroy);
-        route.delete("/account/dropboxes/{id}", account_dropboxes::destroy);
+        route.delete("/account/history", account::history::destroy);
+        route.delete("/account/shares/{id}", account::shares::destroy);
+        route.delete("/account/dropboxes/{id}", account::dropboxes::destroy);
 
         route.middleware(admins_only).group(|route| {
-            route.delete("/admin/accounts/{id}", admin_accounts::destroy);
-            route.post("/admin/accounts/{id}/suspension", admin_suspensions::store);
-            route.delete("/admin/accounts/{id}/suspension", admin_suspensions::destroy);
-            route.post("/admin/reports/{id}/resolution", admin_report_resolutions::store);
-            route.delete("/admin/reports/{id}/resolution", admin_report_resolutions::destroy);
-            route.post("/admin/shares/{id}/hold", admin_share_holds::store);
-            route.delete("/admin/shares/{id}/hold", admin_share_holds::destroy);
-            route.delete("/admin/shares/{id}", admin_shares::destroy);
+            route.delete("/admin/accounts/{id}", admin::accounts::destroy);
+            route.post("/admin/accounts/{id}/suspension", admin::suspensions::store);
+            route.delete("/admin/accounts/{id}/suspension", admin::suspensions::destroy);
+            route.post("/admin/reports/{id}/resolution", admin::report_resolutions::store);
+            route.delete("/admin/reports/{id}/resolution", admin::report_resolutions::destroy);
+            route.post("/admin/shares/batch", admin::share_batches::store);
+            route.post("/admin/shares/{id}/hold", admin::share_holds::store);
+            route.delete("/admin/shares/{id}/hold", admin::share_holds::destroy);
+            route.delete("/admin/shares/{id}", admin::shares::destroy);
         });
     });
 }

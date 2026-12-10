@@ -7,4 +7,4 @@ crates/server/storage/framework/
 node_modules/
 crates/server/public/build/
 crates/server/public/hot
-crates/server/resources/js/wasm/
+crates/server/frontend/wasm/

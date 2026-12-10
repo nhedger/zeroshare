@@ -39,7 +39,7 @@ Each upload is an ordinary share, whose secret is sealed to the dropbox's public
 
 ## What the server can learn
 
-The server and the bucket see each share's total size, which account sent it if there was one, its timing and limits, how often it's downloaded, the size of its manifest, and clients' IP addresses. The server keeps the address each share was uploaded from, which admins see, until the share is deleted. For a dropbox, they also see which uploads it received, and its owner's email address if they gave one.
+The server and the bucket see each share's total size, which account sent it if there was one, its timing and limits, how often it's downloaded, the size of its manifest, and clients' IP addresses. The server keeps the address each share was uploaded from, which admins see, until the share is deleted. For a dropbox, they also see which uploads it received, and its owner's email address if they gave one. For a share, they see the sender's email address if they asked to hear of downloads.
 
 They can't see file contents, names or individual sizes, or the link's secret or passphrase. Someone who takes over the server or bucket can delete or withhold shares, but can't alter one without the client noticing.
 
@@ -50,7 +50,6 @@ They can't see file contents, names or individual sizes, or the link's secret or
 - **Deleting or expiring a share** doesn't reach copies that were already downloaded, or the bucket's own backups or versions.
 - **The web client is code the server sends on every visit.** Someone who takes over the server can change it to leak keys. The command doesn't have this weakness, so use it when you don't trust the server.
 - **Senders aren't authenticated** unless the operator [requires accounts](/configuration/accounts). Anyone with a dropbox's upload link can always send to it.
-- **A dropbox's email address isn't verified**, so someone could enter another person's. They get at most one note an hour per dropbox.
 - **The cryptography** uses standard constructions, but hasn't been independently audited.
 
 The repository's `docs/DESIGN.md` describes the protocol in full, down to every key derivation and request.

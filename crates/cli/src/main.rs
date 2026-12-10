@@ -97,7 +97,8 @@ struct CreateDropboxArgs {
     /// Also require a passphrase to open it, read from `ZEROSHARE_PASSPHRASE` or a prompt.
     #[arg(long)]
     passphrase: bool,
-    /// Get an email when something arrives, at most once an hour. The server stores this address.
+    /// Get an email when something arrives, at most once an hour. The server stores this address,
+    /// and emails it a link to confirm first, unless it's your account's.
     #[arg(long)]
     email: Option<String>,
     /// A title that senders see. It isn't encrypted: the server stores it as it is.
@@ -123,7 +124,7 @@ struct SendArgs {
     #[arg(long, env = "ZEROSHARE_SERVER")]
     server: Option<Url>,
     /// Send to a dropbox instead of making a link, using the link its owner gave you.
-    #[arg(long, conflicts_with_all = ["max_downloads", "passphrase", "title"])]
+    #[arg(long, conflicts_with_all = ["max_downloads", "passphrase", "title", "email"])]
     to: Option<String>,
     /// How long the share lasts, such as `1h` or `7d`.
     #[arg(long, default_value = "7d", value_parser = humantime::parse_duration)]
@@ -137,6 +138,10 @@ struct SendArgs {
     /// A title that recipients see. It isn't encrypted: the server stores it as it is.
     #[arg(long, value_parser = title)]
     title: Option<String>,
+    /// Get an email when the share is downloaded, at most once an hour. The server stores this
+    /// address, and emails it a link to confirm first, unless it's your account's.
+    #[arg(long)]
+    email: Option<String>,
     /// Your account's token, or the server's upload token, if it needs one.
     #[arg(
         long = "token",
@@ -195,6 +200,7 @@ async fn send(args: SendArgs) -> Result<()> {
         upload_token,
         dropbox,
         title: args.title,
+        email: args.email.filter(|email| !email.is_empty()),
     };
 
     let sent = send::send(&api, &args.paths, options).await?;
@@ -213,6 +219,9 @@ async fn send(args: SendArgs) -> Result<()> {
         eprintln!("To take it back, run:");
         eprintln!("  zs delete '{}'", sent.delete_link);
     } else {
+        if sent.email_pending {
+            eprintln!("Open the link we emailed you to hear when it's downloaded.");
+        }
         eprintln!("Expires {}. To delete it sooner, run:", sent.expires_at);
         eprintln!("  zs delete '{}'\n", sent.delete_link);
         println!("{}", sent.link);
@@ -237,6 +246,9 @@ async fn dropbox(command: DropboxCommand) -> Result<()> {
                 upload_token,
             };
             let created = dropbox::create(&api, options).await?;
+            if created.email_pending {
+                eprintln!("Open the link we emailed you to hear when files arrive.");
+            }
 
             eprintln!(
                 "Expires {}. Keep this link to yourself: it opens what you receive.",

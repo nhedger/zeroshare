@@ -1,7 +1,7 @@
 use laravel::http::middleware::Throttle;
 use laravel::prelude::*;
 
-use crate::http::handlers::{
+use crate::http::handlers::api::{
     cli_logins, current_api_token, dropbox_uploads, dropboxes, reports, share_completions, share_downloads,
     share_parts, shares,
 };

@@ -54,8 +54,10 @@ pbpaste | zs get -
 
 | Command | Options |
 | --- | --- |
-| `send` | `--expires 1h`, `--max-downloads 1`, `--passphrase` |
+| `send` | `--expires 1h`, `--max-downloads 1`, `--passphrase`, and `--email <address>`, to get a note when it's downloaded |
 | `dropbox create` | `--expires`, `--passphrase`, and `--email <address>`, to get a note when something arrives |
+
+An address other than your account's gets a link to confirm it first; no note goes to it until it's opened.
 | `get`, `dropbox get` | `--output <folder>` |
 
 A passphrase protects a share or dropbox even if its link leaks, as long as you send the passphrase another way.

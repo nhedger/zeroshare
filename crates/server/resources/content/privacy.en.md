@@ -40,7 +40,8 @@ For each share we store:
 - fingerprints (hashes) of the tokens that let someone download or delete it, never the tokens themselves;
 - **its title, if you give one. Titles aren't encrypted**: we store them and show them to anyone with the link. The page warns you where you type one;
 - which account sent it, if you were signed in;
-- the IP address it was uploaded from, which only our administrators see.
+- the IP address it was uploaded from, which only our administrators see;
+- your email address, if you ask to hear when it's downloaded. We use it only for that, at most once an hour, in the language you sent the share in, and send nothing to it until you confirm it with the link we email you, unless it's your account's own. We keep it until the share is deleted.
 
 We use this to deliver, limit and delete shares, and the IP address to deal with abuse and reports about it.
 
@@ -48,7 +49,7 @@ We use this to deliver, limit and delete shares, and the IP address to deal with
 
 We store its public key, fingerprints of its upload and owner tokens, its expiry, its title if you give one (not encrypted, shown to people who send to it), and which account created it, if any.
 
-If you give an email address, we use it only to tell you when files arrive, at most once an hour, in the language you created the dropbox in. We don't check that the address is yours.
+If you give an email address, we use it only to tell you when files arrive, at most once an hour, in the language you created the dropbox in. We send nothing to it until you confirm it with the link we email you, unless it's your account's own.
 
 ### When you report a share
 
@@ -114,7 +115,7 @@ We share data only with the providers below, and only what they need to do their
 | --- | --- | --- |
 | Laravel Cloud (Laravel Holdings Inc.) | Hosting the application and its database | AWS Frankfurt, Germany (eu-central-1) |
 | Cloudflare, Inc. | Storing the encrypted files (R2), and the network in front of the site | Files stored in the EU; the network operates worldwide |
-| Resend (Plus Five Five, Inc.) | Sending sign-in and dropbox emails | Ireland (eu-west-1) |
+| Resend (Plus Five Five, Inc.) | Sending sign-in, download and dropbox emails | Ireland (eu-west-1) |
 | Google, GitHub, Microsoft, Infomaniak | Signing you in, only if you choose them | Under their own privacy policies |
 | Gravatar (Automattic Inc.) | Your profile picture if your provider didn't give us one: your browser asks Gravatar for the picture by a fingerprint (hash) of your email address | United States |
 | GitHub, Inc. | Downloading the `zs` command-line client from GitHub Releases | United States |
@@ -131,7 +132,7 @@ You can also complain to your data protection authority: in Switzerland, the Fed
 
 - **Running the service you asked for** (sending, receiving, your account): performance of a contract.
 - **Security and abuse prevention**, logs, the IP address each share was uploaded from, and bot protection: our legitimate interest in keeping the service safe.
-- **Dropbox notification emails**: your request, when you give an address.
+- **Download and dropbox notification emails**: your request, when you give and confirm an address.
 - **Reports**, and what we pass on to the authorities: our legitimate interest in fighting abuse, and our legal obligations.
 
 ## Children

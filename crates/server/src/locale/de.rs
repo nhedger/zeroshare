@@ -37,6 +37,22 @@ pub const TEXT: Text = Text {
     files_expiry: "Die Dropbox und ihr gesamter Inhalt werden am {date} gelöscht.",
     files_frequency: "Sie erhalten höchstens eine E-Mail pro Stunde und Dropbox. Wenn Sie keine Dropbox erstellt haben, können Sie diese E-Mail ignorieren.",
 
+    confirm_subject: "Bestätigen Sie Ihre E-Mail-Adresse für {site}",
+    confirm_share_intro: "Jemand hat {site} gebeten, diese Adresse zu benachrichtigen, wenn die eigenen Dateien heruntergeladen werden. Bestätigen Sie, dass es Ihre ist, um diese E-Mails zu erhalten: Bis dahin wird nichts an sie gesendet.",
+    confirm_dropbox_intro: "Jemand hat {site} gebeten, diese Adresse zu benachrichtigen, wenn Dateien in der eigenen Dropbox eingehen. Bestätigen Sie, dass es Ihre ist, um diese E-Mails zu erhalten: Bis dahin wird nichts an sie gesendet.",
+    confirm_button: "Meine Adresse bestätigen",
+    confirm_ignore: "Wenn Sie nichts angefordert haben, ignorieren Sie diese E-Mail: Sie hören dann nichts mehr davon.",
+    downloaded_subject: "Ihre Dateien auf {site} wurden heruntergeladen",
+    downloaded_intro: "Jemand hat die Dateien, die Sie auf {site} geteilt haben, am {date} heruntergeladen.",
+    downloaded_intro_titled: "Jemand hat „{title}“, das Sie auf {site} geteilt haben, am {date} heruntergeladen.",
+    downloaded_last: "Das war der letzte erlaubte Download: Niemand sonst kann es herunterladen.",
+    downloaded_left: "Verbleibende Downloads: {count}. Die Freigabe läuft am {date} ab.",
+    downloaded_until: "Es kann bis zum {date} heruntergeladen werden.",
+    downloaded_frequency: "Sie erhalten höchstens eine E-Mail pro Stunde und Freigabe. Wenn Sie diese Dateien nicht gesendet haben, können Sie diese E-Mail ignorieren.",
+    email_confirmed_share: "Ihre Adresse ist bestätigt. Wir schreiben Ihnen, wenn Ihre Dateien heruntergeladen werden.",
+    email_confirmed_dropbox: "Ihre Adresse ist bestätigt. Wir schreiben Ihnen, wenn Dateien in Ihrer Dropbox eingehen.",
+    confirmation_expired: "Dieser Bestätigungslink ist abgelaufen, oder das, wofür er galt, gibt es nicht mehr.",
+
     suspended_subject: "Ihr {site}-Konto ist gesperrt",
     suspended_intro: "Ein Administrator von {site} hat Ihr Konto {email} gesperrt. Sie können sich damit nicht mehr anmelden, keine Dateien senden und keine Dropboxen erstellen, und seine Tokens für die Befehlszeile funktionieren nicht mehr.",
     suspended_kept: "Was Sie bereits gesendet haben, bleibt bis zum Ablauf verfügbar.",
@@ -52,6 +68,10 @@ pub const TEXT: Text = Text {
     share_held: "Freigabe zurückgehalten: Niemand kann sie herunterladen, und sie wird nicht gelöscht.",
     share_released: "Freigabe wieder freigegeben.",
     admin_share_deleted: "Freigabe gelöscht.",
+    shares_held: "{count} Freigaben zurückgehalten: Niemand kann sie herunterladen, und sie werden nicht gelöscht.",
+    shares_released: "{count} Freigaben wieder freigegeben.",
+    admin_shares_deleted: "{count} Freigaben gelöscht.",
+    shares_gone: "Diese Freigaben gibt es schon nicht mehr.",
 
     months: [
         "Januar",

@@ -2,7 +2,9 @@
 
 use app::dropboxes;
 use app::models::{Dropbox, Share};
-use laravel::mail;
+use std::cell::RefCell;
+
+use laravel::mail::{self, MailFake};
 use laravel::testing::prelude::*;
 use zeroshare_protocol::{CreatedDropbox, CreatedShare, DropboxContents, SignedPart, Token};
 
@@ -171,10 +173,23 @@ async fn uploads_need_the_dropbox_token_and_a_sealed_secret(app: Application) {
     app.assert_database_empty("shares").await;
 }
 
+/// Opens the last confirmation link that was emailed, as its owner would.
+async fn confirm_email(app: &Application, mail: &MailFake) {
+    let url = RefCell::new(String::new());
+    mail.assert_sent_where::<app::mail::ConfirmEmail>(|email| {
+        *url.borrow_mut() = email.mailable().url.clone();
+        true
+    });
+    let url = url.into_inner();
+    let path = &url[url.find("/notifications/").expect("a confirmation link")..];
+    app.post(path).await.assert_redirect_to("/");
+}
+
 #[laravel::test]
 async fn the_owner_hears_of_arrivals_at_most_hourly(app: Application) {
     let mail = mail::fake();
     let dropbox = TestDropbox::create(&app, Some("owner@example.com")).await;
+    confirm_email(&app, &mail).await;
     app.get(format!("/api/dropboxes/{}", dropbox.id))
         .token(dropbox.upload.expose())
         .await
@@ -208,6 +223,7 @@ async fn the_owner_hears_in_the_language_they_created_the_dropbox_in(app: Applic
         .assert_created()
         .json();
     let created: CreatedDropbox = serde_json::from_value(created).unwrap();
+    confirm_email(&app, &mail).await;
 
     TestDropbox {
         id: created.id,

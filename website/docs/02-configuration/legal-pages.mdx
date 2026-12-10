@@ -1,0 +1,30 @@
+---
+title: Legal pages
+description: Put your own privacy policy and terms of use in place of zeroshare's.
+---
+
+The footer links to a privacy policy at `/privacy` and terms of use at `/terms`. zeroshare's own, in French and English, describe the instance at zeroshare.app. On your own server, write your own in Markdown and point the server at the files:
+
+| Variable | Default | |
+| --- | --- | --- |
+| `ZEROSHARE_PRIVACY_FILE` | zeroshare's | The path of a Markdown file with your privacy policy. |
+| `ZEROSHARE_TERMS_FILE` | zeroshare's | The path of a Markdown file with your terms of use. |
+
+```bash
+ZEROSHARE_PRIVACY_FILE=/etc/zeroshare/privacy.md
+ZEROSHARE_TERMS_FILE=/etc/zeroshare/terms.md
+```
+
+The server reads the files when it starts, so restart it after changing them. If a file can't be read, the server doesn't start, rather than show zeroshare's documents in place of yours. In a container, mount the files into it, for example with a read-only volume.
+
+Pages render the Markdown with tables, and leave out raw HTML, such as comments to other editors. The page already has a title, so start with second-level headings (`##`).
+
+## In several languages
+
+Each page has an address in every language the web client speaks: `/privacy`, `/fr/privacy`, `/de/privacy`, `/es/privacy` and `/it/privacy`. To write a version for each, put `{lang}` in the path. The server reads one file per language code (`en`, `fr`, `de`, `es`, `it`):
+
+```bash
+ZEROSHARE_PRIVACY_FILE=/etc/zeroshare/privacy.{lang}.md
+```
+
+The English file, here `privacy.en.md`, must exist. The others are optional: visitors whose language has no file read the English one. Without `{lang}`, every visitor reads the same file.

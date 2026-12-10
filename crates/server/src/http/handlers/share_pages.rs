@@ -2,9 +2,9 @@ use laravel::auth::Auth;
 use laravel::inertia::{self, Page, Props, props};
 use laravel::prelude::*;
 
-use super::sessions;
 use crate::accounts;
 use crate::config::{Accounts, Limits, Shares};
+use crate::http::handlers::auth::sessions;
 use crate::models::User;
 
 pub async fn create(auth: Auth<User>, session: Session) -> laravel::Result<Response> {
@@ -61,8 +61,8 @@ pub async fn show(Params(id): Params<String>) -> Page {
     inertia::render("Receive", props! { id })
 }
 
-/// What the page needs to send: the pass for a signed-in account, or whether the server needs
-/// its upload token or an account from everyone else.
+/// What the page needs to send: the pass for a signed-in account, whether the server needs
+/// its upload token or an account from everyone else, and whether it may ask for emails.
 pub async fn sending(auth: &Auth<User>) -> laravel::Result<Props> {
     let config = laravel::config();
     let accounts = config.section::<Accounts>();
@@ -70,10 +70,13 @@ pub async fn sending(auth: &Auth<User>) -> laravel::Result<Props> {
         Some(user) if accounts::may_send(&user, accounts) => Some(accounts::pass(&user)?),
         _ => None,
     };
+    let needs_upload_token = config.section::<Shares>().upload_token.is_some();
+    let may_notify = !accounts.notifications_need_account || pass.is_some() || needs_upload_token;
 
     Ok(props! {
         pass,
-        needsUploadToken => config.section::<Shares>().upload_token.is_some(),
+        needsUploadToken => needs_upload_token,
         needsAccount => accounts.required,
+        mayNotify => may_notify,
     })
 }

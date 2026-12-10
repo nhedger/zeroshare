@@ -32,6 +32,8 @@ pub struct Options {
     pub upload_token: Option<Token>,
     pub dropbox: Option<Dropbox>,
     pub title: Option<String>,
+    /// Where to email the sender when the share is downloaded.
+    pub email: Option<String>,
 }
 
 /// A dropbox to send to, whose key has been checked against its link.
@@ -51,6 +53,8 @@ pub struct Sent {
     pub link: ShareLink,
     pub delete_link: DeleteLink,
     pub expires_at: String,
+    /// Whether the email address must be confirmed first, with the link the server sent it.
+    pub email_pending: bool,
 }
 
 pub async fn send(api: &Api, paths: &[PathBuf], options: Options) -> Result<Sent> {
@@ -85,6 +89,8 @@ pub async fn send(api: &Api, paths: &[PathBuf], options: Options) -> Result<Sent
         dropbox: options.dropbox.as_ref().map(|dropbox| dropbox.id.clone()),
         sealed_secret,
         title: options.title.clone(),
+        email: options.email.clone(),
+        locale: None,
     };
     let token = match &options.dropbox {
         Some(dropbox) => Some(&dropbox.upload_token),
@@ -125,6 +131,7 @@ pub async fn send(api: &Api, paths: &[PathBuf], options: Options) -> Result<Sent
             owner,
         },
         expires_at: share.expires_at,
+        email_pending: share.email_pending,
     })
 }
 

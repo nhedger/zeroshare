@@ -3,7 +3,8 @@ use laravel::prelude::*;
 
 use crate::config::{Accounts, Brand};
 use crate::locale::{Locale, Text};
-use crate::models::{Dropbox, User};
+use crate::models::{Dropbox, Share, User};
+use crate::notifications::Target;
 
 /// Tells a dropbox's owner that something arrived, without saying what or linking to it:
 /// only the owner's own link can open the dropbox. It's in the language the owner used to create
@@ -33,6 +34,78 @@ impl FilesArrived {
                 .replace("{date}", &locale.date_time(dropbox.expires_at)),
             frequency: text.files_frequency.to_owned(),
         })
+    }
+}
+
+/// Asks someone to confirm that they want emails about a share or a dropbox, in the language of the
+/// page that asked. Nothing else is sent to the address until they do.
+#[derive(Mailable)]
+#[mail(subject = "{subject}")]
+pub struct ConfirmEmail {
+    pub url: String,
+    pub subject: String,
+    pub intro: String,
+    pub button: String,
+    pub ignore: String,
+}
+
+impl ConfirmEmail {
+    pub fn new(url: String, target: Target, locale: Locale) -> Self {
+        let text = locale.text();
+        let site = site_name();
+        let intro = match target {
+            Target::Share(_) => text.confirm_share_intro,
+            Target::Dropbox(_) => text.confirm_dropbox_intro,
+        };
+
+        Self {
+            url,
+            subject: text.confirm_subject.replace("{site}", &site),
+            intro: intro.replace("{site}", &site),
+            button: text.confirm_button.to_owned(),
+            ignore: text.confirm_ignore.to_owned(),
+        }
+    }
+}
+
+/// Tells a sender that their share was downloaded, without saying by whom or linking to it. It's
+/// in the language they sent it in.
+#[derive(Mailable)]
+#[mail(subject = "{subject}")]
+pub struct FilesDownloaded {
+    pub subject: String,
+    pub intro: String,
+    pub remaining: String,
+    pub frequency: String,
+}
+
+impl FilesDownloaded {
+    pub fn new(share: &Share) -> Self {
+        let locale = Locale::from_code(&share.locale).unwrap_or_default();
+        let text = locale.text();
+        let site = site_name();
+        let intro = match &share.title {
+            Some(title) => text.downloaded_intro_titled.replace("{title}", title),
+            None => text.downloaded_intro.to_owned(),
+        };
+        let expiry = locale.date_time(share.expires_at);
+        let remaining = match share.downloads_left() {
+            Some(0) => text.downloaded_last.to_owned(),
+            Some(left) => text
+                .downloaded_left
+                .replace("{count}", &left.to_string())
+                .replace("{date}", &expiry),
+            None => text.downloaded_until.replace("{date}", &expiry),
+        };
+
+        Self {
+            subject: text.downloaded_subject.replace("{site}", &site),
+            intro: intro
+                .replace("{site}", &site)
+                .replace("{date}", &locale.date_time(laravel::now().timestamp())),
+            remaining,
+            frequency: text.downloaded_frequency.to_owned(),
+        }
     }
 }
 
@@ -143,7 +216,7 @@ impl ShareReported {
         let site = site_name();
 
         Ok(Self {
-            url: route!(crate::http::handlers::admin_reports::index)?,
+            url: route!(crate::http::handlers::admin::reports::index)?,
             subject: text.report_subject.replace("{site}", &site),
             intro: text.report_intro.replace("{site}", &site),
             button: text.report_button.to_owned(),

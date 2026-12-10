@@ -1,0 +1,140 @@
+@import 'tailwindcss';
+@import '@fluxui-dev/react/flux.css';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/atkinson-hyperlegible-mono';
+
+@source '.';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+    --font-mono: 'Atkinson Hyperlegible Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    --color-accent: var(--color-teal-700);
+    --color-accent-content: var(--color-teal-700);
+    --color-accent-foreground: var(--color-white);
+
+    /* The page-wide drop overlay. */
+    --animate-drop-fade: drop-fade 150ms ease-out;
+    --animate-drop-zoom: drop-zoom 200ms cubic-bezier(0.23, 1, 0.32, 1);
+    --animate-drop-bob: drop-bob 1.6s ease-in-out infinite;
+
+    @keyframes drop-fade {
+        from {
+            opacity: 0;
+        }
+    }
+
+    @keyframes drop-zoom {
+        from {
+            transform: scale(0.98);
+        }
+    }
+
+    @keyframes drop-bob {
+        50% {
+            transform: translateY(-6px);
+        }
+    }
+}
+
+@layer theme {
+    .dark {
+        --color-accent: oklch(0.8 0.1 178);
+        --color-accent-content: oklch(0.8 0.1 178);
+        --color-accent-foreground: var(--color-teal-950);
+    }
+}
+
+@layer base {
+    body {
+        @apply bg-white text-zinc-800 antialiased dark:bg-zinc-800 dark:text-white;
+    }
+}
+
+/* Squircle avatars: a true squircle where the browser can draw one, rounded corners elsewhere. */
+.squircle {
+    --avatar-radius: 30%;
+    border-radius: 30%;
+}
+
+/* Flux draws a thin ring over avatars with corners of its own; follow the avatar's instead. */
+.squircle::after {
+    border-radius: var(--avatar-radius);
+}
+
+@supports (corner-shape: squircle) {
+    .squircle {
+        --avatar-radius: 50%;
+        border-radius: 50%;
+    }
+
+    .squircle,
+    .squircle *,
+    .squircle::after {
+        corner-shape: squircle;
+    }
+}
+
+/* The privacy policy and terms of use, rendered from Markdown. */
+.legal {
+    @apply text-sm leading-6 text-zinc-700 dark:text-zinc-300;
+
+    & > * + * {
+        @apply mt-4;
+    }
+
+    & h2 {
+        @apply mt-10 text-lg font-semibold text-zinc-900 dark:text-white;
+    }
+
+    & h3 {
+        @apply mt-8 font-semibold text-zinc-900 dark:text-white;
+    }
+
+    & h2 + *,
+    & h3 + * {
+        @apply mt-2;
+    }
+
+    & ul {
+        @apply list-disc space-y-1.5 pl-5;
+    }
+
+    & ul ul {
+        @apply mt-1.5;
+    }
+
+    & strong {
+        @apply font-semibold text-zinc-900 dark:text-white;
+    }
+
+    & a {
+        @apply text-accent underline underline-offset-4;
+    }
+
+    & code {
+        @apply rounded bg-zinc-100 px-1 py-0.5 text-[0.85em] dark:bg-white/10;
+    }
+
+    & em {
+        @apply text-zinc-500 not-italic dark:text-zinc-400;
+    }
+
+    & table {
+        @apply block w-full overflow-x-auto text-left;
+    }
+
+    & th {
+        @apply border-b border-zinc-200 py-2 pr-4 font-semibold text-zinc-900 dark:border-white/15 dark:text-white;
+    }
+
+    & td {
+        @apply border-b border-zinc-100 py-2 pr-4 align-top dark:border-white/10;
+    }
+
+    & th:empty {
+        @apply p-0;
+    }
+}

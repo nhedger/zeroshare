@@ -1,7 +1,7 @@
 // Turns files that a page decrypts into ordinary downloads, which browsers write straight to disk.
 //
 // It only controls /downloads/, so it never sees a page, a share's key, or an API request. The
-// other half is in resources/js/transfer/stream-sink.ts.
+// other half is in frontend/transfer/receive/stream-sink.ts.
 
 /**
  * How long a page's message keeps this worker running. It has to outlast the missed pings below:

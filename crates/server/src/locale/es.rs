@@ -37,6 +37,22 @@ pub const TEXT: Text = Text {
     files_expiry: "El buzón y todo su contenido se eliminarán el {date}.",
     files_frequency: "Recibes como máximo un correo por hora y buzón. Si no has creado ningún buzón, puedes ignorar este correo.",
 
+    confirm_subject: "Confirma tu dirección de correo para {site}",
+    confirm_share_intro: "Alguien ha pedido a {site} que escriba a esta dirección cuando se descarguen sus archivos. Confirma que es tuya para recibir estos correos: hasta entonces no se le envía nada.",
+    confirm_dropbox_intro: "Alguien ha pedido a {site} que escriba a esta dirección cuando lleguen archivos a su buzón. Confirma que es tuya para recibir estos correos: hasta entonces no se le envía nada.",
+    confirm_button: "Confirmar mi dirección",
+    confirm_ignore: "Si no lo has pedido, ignora este correo: no volverás a saber de esto.",
+    downloaded_subject: "Se han descargado tus archivos en {site}",
+    downloaded_intro: "Alguien ha descargado los archivos que compartiste en {site}, el {date}.",
+    downloaded_intro_titled: "Alguien ha descargado «{title}», que compartiste en {site}, el {date}.",
+    downloaded_last: "Era la última descarga permitida, así que nadie más puede descargarlo.",
+    downloaded_left: "Descargas restantes: {count}. El envío caduca el {date}.",
+    downloaded_until: "Se puede descargar hasta el {date}.",
+    downloaded_frequency: "Recibes como máximo un correo por hora y envío. Si no has enviado estos archivos, puedes ignorar este correo.",
+    email_confirmed_share: "Tu dirección está confirmada. Te escribiremos cuando se descarguen tus archivos.",
+    email_confirmed_dropbox: "Tu dirección está confirmada. Te escribiremos cuando lleguen archivos a tu buzón.",
+    confirmation_expired: "Ese enlace de confirmación ha caducado, o aquello para lo que servía ya no existe.",
+
     suspended_subject: "Tu cuenta de {site} está suspendida",
     suspended_intro: "Un administrador de {site} ha suspendido tu cuenta {email}. Ya no puedes iniciar sesión con ella, enviar archivos ni crear buzones, y sus tokens para la línea de comandos dejan de funcionar.",
     suspended_kept: "Lo que ya enviaste sigue disponible hasta que caduque.",
@@ -52,6 +68,10 @@ pub const TEXT: Text = Text {
     share_held: "Envío retenido: nadie puede descargarlo y no se eliminará.",
     share_released: "Envío liberado.",
     admin_share_deleted: "Envío eliminado.",
+    shares_held: "{count} envíos retenidos: nadie puede descargarlos y no se eliminarán.",
+    shares_released: "{count} envíos liberados.",
+    admin_shares_deleted: "{count} envíos eliminados.",
+    shares_gone: "Esos envíos ya no existen.",
 
     months: [
         "enero",

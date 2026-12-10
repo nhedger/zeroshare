@@ -12,10 +12,10 @@
         "forceConsistentCasingInFileNames": true,
         "types": ["vite/client", "node"],
         "paths": {
-            "@/*": ["./resources/js/*"]
+            "@/*": ["./frontend/*"]
         },
         "lib": ["ESNext", "DOM", "DOM.Iterable", "DOM.AsyncIterable"],
         "noUncheckedIndexedAccess": true
     },
-    "include": ["resources/js/**/*.ts", "resources/js/**/*.tsx", "vite.config.ts"]
+    "include": ["frontend/**/*.ts", "frontend/**/*.tsx", "vite.config.ts"]
 }

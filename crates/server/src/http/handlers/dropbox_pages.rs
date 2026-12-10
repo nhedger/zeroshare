@@ -3,8 +3,8 @@ use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 
 use super::share_pages::{sending, sign_in_first, visitor_limits};
-use super::shares::dropbox_limits;
 use crate::config::Shares;
+use crate::http::handlers::api::shares::dropbox_limits;
 use crate::models::{Dropbox, User, share_id};
 
 /// The form that creates a dropbox.
