@@ -1,7 +1,11 @@
 import { Button, Card, Heading, Link, Text } from '@fluxui-dev/react';
 import { ArrowRightIcon, CheckCircleIcon } from '@fluxui-dev/react/icons';
 import { Head } from '@inertiajs/react';
-import { type ReactNode, useState } from 'react';
+import { BarChart } from 'echarts/charts';
+import { GridComponent, TooltipComponent } from 'echarts/components';
+import { type ECharts, init, use } from 'echarts/core';
+import { CanvasRenderer } from 'echarts/renderers';
+import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
 import { type TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { AdminLayout } from '../../components/AdminLayout';
@@ -216,6 +220,69 @@ function Section({ title, aside, children }: { title: string; aside?: ReactNode;
     );
 }
 
+// The canvas renderer, since the SVG one writes style attributes the content security policy refuses.
+use([BarChart, GridComponent, TooltipComponent, CanvasRenderer]);
+
+/** Any CSS color, such as Tailwind's oklch ones, as the `rgba()` ECharts can lighten on hover. */
+function resolveColor(color: string): string {
+    const context = document.createElement('canvas').getContext('2d');
+    if (!context) return color;
+    context.fillStyle = color;
+    context.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = context.getImageData(0, 0, 1, 1).data;
+    return `rgba(${r}, ${g}, ${b}, ${(a ?? 255) / 255})`;
+}
+
+/** The chart's colors, read from the page's theme so they follow dark mode. */
+function chartColors(element: HTMLElement) {
+    const style = getComputedStyle(element);
+    const dark = document.documentElement.classList.contains('dark');
+    const color = (name: string) => resolveColor(style.getPropertyValue(name).trim());
+
+    return {
+        font: style.fontFamily,
+        accent: color('--color-accent'),
+        muted: color(dark ? '--color-zinc-400' : '--color-zinc-500'),
+        line: color(dark ? '--color-zinc-600' : '--color-zinc-200'),
+        tooltip: color(dark ? '--color-white' : '--color-zinc-900'),
+        tooltipText: color(dark ? '--color-zinc-900' : '--color-white'),
+    };
+}
+
+/** Whether the page is in dark mode, kept up to date as the admin switches it. */
+function useDark(): boolean {
+    const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'));
+
+    useEffect(() => {
+        const observer = new MutationObserver(() => setDark(document.documentElement.classList.contains('dark')));
+        observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+        return () => observer.disconnect();
+    }, []);
+
+    return dark;
+}
+
+/** An ECharts chart that fills its element, resizes with it, and is disposed with it. */
+function useChart(): [RefObject<HTMLDivElement | null>, ECharts | null] {
+    const ref = useRef<HTMLDivElement>(null);
+    const [chart, setChart] = useState<ECharts | null>(null);
+
+    useEffect(() => {
+        const element = ref.current;
+        if (!element) return;
+        const instance = init(element);
+        const observer = new ResizeObserver(() => instance.resize());
+        observer.observe(element);
+        setChart(instance);
+        return () => {
+            observer.disconnect();
+            instance.dispose();
+        };
+    }, []);
+
+    return [ref, chart];
+}
+
 interface Measure {
     key: string;
     label: string;
@@ -238,12 +305,98 @@ function DailyChart({
 }) {
     const { t } = useTranslation();
     const [key, setKey] = useState(measures[0].key);
-    const [active, setActive] = useState<number | null>(null);
     const measure = measures.find((option) => option.key === key) ?? measures[0];
-    const values = days.map(measure.value);
-    const max = Math.max(1, ...values.map((value) => value ?? 0));
-    const shown = active === null ? null : days[active];
-    const shownValue = active === null ? null : (values[active] ?? null);
+    const [ref, chart] = useChart();
+    const dark = useDark();
+
+    useEffect(() => {
+        if (!chart || !ref.current) return;
+        const colors = chartColors(ref.current);
+        const values = days.map(measure.value);
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        chart.setOption({
+            animation: !still,
+            textStyle: { fontFamily: colors.font },
+            grid: { top: 8, right: 0, bottom: 0, left: 0, outerBoundsMode: 'same', outerBoundsContain: 'axisLabel' },
+            xAxis: {
+                type: 'category',
+                data: days.map((day) => day.day),
+                axisTick: { show: false },
+                axisLine: { lineStyle: { color: colors.line } },
+                axisLabel: {
+                    color: colors.muted,
+                    fontSize: 12,
+                    // Only the first and last day, at the chart's edges.
+                    interval: (index: number) => index === 0 || index === days.length - 1,
+                    alignMinLabel: 'left',
+                    alignMaxLabel: 'right',
+                    formatter: (day: string) => formatChartDay(day),
+                },
+            },
+            yAxis: [
+                {
+                    type: 'value',
+                    splitNumber: 2,
+                    minInterval: 1,
+                    axisLabel: {
+                        // A scale over nothing but zeros says nothing.
+                        show: values.some((value) => (value ?? 0) > 0),
+                        color: colors.muted,
+                        fontSize: 12,
+                        formatter: (value: number) => measure.format(value),
+                    },
+                    splitLine: { lineStyle: { color: colors.line, type: 'dashed' } },
+                },
+                // The hatching's own scale, so it spans the chart's height whatever the values.
+                { type: 'value', show: false, min: 0, max: 1 },
+            ],
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: { type: 'shadow', z: 1, shadowStyle: { color: colors.line, opacity: 0.4 } },
+                backgroundColor: colors.tooltip,
+                borderWidth: 0,
+                padding: [4, 8],
+                textStyle: { color: colors.tooltipText, fontSize: 12, fontFamily: colors.font },
+                formatter: (params: unknown) => {
+                    const index = (params as { dataIndex: number }[])[0]?.dataIndex ?? 0;
+                    const value = values[index] ?? null;
+                    const day = formatChartDay(days[index]!.day, { weekday: 'short' });
+                    const amount = value === null ? t('admin.dashboard.notCounted') : measure.format(value);
+                    return `<b>${day}</b> · ${amount}`;
+                },
+            },
+            series: [
+                {
+                    type: 'bar',
+                    data: values.map((value) => value ?? 0),
+                    barCategoryGap: '10%',
+                    itemStyle: { color: colors.accent, borderRadius: [4, 4, 0, 0] },
+                    emphasis: { itemStyle: { opacity: 0.8 } },
+                },
+                {
+                    // Hatches the days that weren't counted, behind the bars, across the chart's height.
+                    type: 'bar',
+                    data: values.map((value) => (value === null ? 1 : 0)),
+                    yAxisIndex: 1,
+                    barGap: '-100%',
+                    silent: true,
+                    z: 0,
+                    itemStyle: {
+                        color: 'transparent',
+                        decal: {
+                            symbol: 'rect',
+                            color: colors.line,
+                            backgroundColor: 'transparent',
+                            dashArrayX: [1, 0],
+                            dashArrayY: [1, 4],
+                            rotation: -Math.PI / 4,
+                        },
+                    },
+                },
+            ],
+        });
+    }, [chart, ref, days, measure, dark, t]);
 
     return (
         <Section
@@ -267,57 +420,7 @@ function DailyChart({
             }
         >
             <Card>
-                <div className="relative">
-                    {shown && active !== null && (
-                        <div
-                            role="status"
-                            className={`pointer-events-none absolute -top-2 z-10 -translate-y-full rounded-md bg-zinc-900 px-2 py-1 text-xs whitespace-nowrap text-white shadow-sm dark:bg-white dark:text-zinc-900 ${
-                                active < 4 ? '' : active > days.length - 5 ? '-translate-x-full' : '-translate-x-1/2'
-                            }`}
-                            style={{
-                                left: `${active < 4 ? (active / days.length) * 100 : active > days.length - 5 ? ((active + 1) / days.length) * 100 : ((active + 0.5) / days.length) * 100}%`,
-                            }}
-                        >
-                            <span className="font-medium">{formatChartDay(shown.day, { weekday: 'short' })}</span>
-                            {' · '}
-                            {shownValue === null ? t('admin.dashboard.notCounted') : measure.format(shownValue)}
-                        </div>
-                    )}
-                    <div className="mb-1 h-4 text-xs text-zinc-500 tabular-nums dark:text-zinc-400" aria-hidden>
-                        {values.some((value) => (value ?? 0) > 0) && measure.format(max)}
-                    </div>
-                    <div
-                        className="flex h-40 items-end gap-[2px] border-t border-dashed border-zinc-200 dark:border-zinc-700"
-                        onPointerLeave={() => setActive(null)}
-                        aria-hidden
-                    >
-                        {days.map((day, index) => {
-                            const value = values[index] ?? null;
-                            return (
-                                <div
-                                    key={day.day}
-                                    className="flex h-full flex-1 items-end"
-                                    onPointerEnter={() => setActive(index)}
-                                >
-                                    {value === null ? (
-                                        <div className="h-full w-full bg-[repeating-linear-gradient(135deg,transparent_0_4px,var(--color-zinc-200)_4px_5px)] dark:bg-[repeating-linear-gradient(135deg,transparent_0_4px,var(--color-zinc-700)_4px_5px)]" />
-                                    ) : (
-                                        <div
-                                            className={`w-full rounded-t-[4px] ${
-                                                value === 0 ? 'h-[2px] bg-zinc-200 dark:bg-zinc-700' : 'bg-accent'
-                                            } ${active === index ? 'opacity-80' : ''}`}
-                                            style={value === 0 ? undefined : { height: `${(value / max) * 100}%` }}
-                                        />
-                                    )}
-                                </div>
-                            );
-                        })}
-                    </div>
-                    <div className="mt-2 flex justify-between text-xs text-zinc-500 dark:text-zinc-400" aria-hidden>
-                        <span>{days[0] && formatChartDay(days[0].day)}</span>
-                        <span>{days.at(-1) && formatChartDay(days.at(-1)!.day)}</span>
-                    </div>
-                </div>
+                <div ref={ref} className="h-48" aria-hidden />
                 <Text size="sm" className="mt-3">
                     {note}
                 </Text>
